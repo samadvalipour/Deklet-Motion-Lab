@@ -4,7 +4,7 @@ import { dirname, resolve } from 'node:path';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const read=p=>readFileSync(resolve(root,p),'utf8');
 // Explicit dependency order. This tiny offline bundler supports only named imports and export lists.
-const order=['core','assets','appearance','ribbon-rig','physics','renderer','deklet','lab'];
+const order=['core','assets','appearance','ribbon-rig','physics','renderer','deklet','i18n','lab'];
 const completed=new Set();
 const modules=order.map(name=>{
  let source=read('src/'+name+'.js');

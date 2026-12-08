@@ -1,7 +1,19 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Deklet — Motion Lab</title><style>
+<!doctype html><html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title data-i18n="title">Deklet — Motion Lab</title><style>
 :root{color-scheme:dark;--bg:#12101a;--panel:#1b1824;--line:#30293d;--muted:#aaa2b8;--accent:#c99af8;--fg:#f2ecfb}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 system-ui,-apple-system,sans-serif}button,input{font:inherit}button{cursor:pointer;color:var(--fg);border:1px solid var(--line);border-radius:9px;background:#25202f;padding:9px 12px}button:hover{background:#332841;border-color:#71528e}button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}button.primary{color:#1b1028;background:#d0a8fa;border-color:transparent;font-weight:650}header{height:72px;display:flex;align-items:center;justify-content:space-between;padding:0 28px;border-bottom:1px solid var(--line);gap:15px}h1{font-size:19px;letter-spacing:-.6px;margin:0;font-weight:680}header .sub{font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:var(--muted)}.status{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:12px}.dot{height:7px;width:7px;background:#bc95ed;border-radius:50%;box-shadow:0 0 12px #bc95ed}.layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;height:calc(100dvh - 72px);min-height:0}.stage{position:relative;min-height:0;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,#261a39 0%,#191224 56%,#110e19 100%)}canvas{display:block;width:100%;height:100%;position:absolute;inset:0;touch-action:none;cursor:crosshair}.stage-info{position:absolute;left:24px;top:22px;pointer-events:none}.stage-info h2{font-size:15px;margin:0 0 5px}.stage-info p{color:#b6abc5;font-size:12px;margin:0}.stage-bottom{position:absolute;bottom:18px;left:24px;right:24px;display:flex;justify-content:space-between;pointer-events:none;color:#a79ab9;font-size:11px;letter-spacing:.5px}.side{background:var(--panel);border-left:1px solid var(--line);padding:16px 20px;display:flex;flex-direction:column;gap:12px;overflow:auto;min-height:0}.side h2{font-size:14px;margin:0 0 5px}.side small{font-size:11px;color:var(--muted)}.section{border-top:1px solid var(--line);padding-top:14px}.control{margin:7px 0 9px}.control label{display:flex;justify-content:space-between;font-size:12px;gap:8px}.control output{font-variant-numeric:tabular-nums;color:var(--accent)}input[type=range]{width:100%;height:4px;margin:7px 0 0;accent-color:#c697f5;cursor:pointer}.buttons{display:grid;grid-template-columns:1fr 1fr;gap:8px}.buttons button{font-size:12px}.check{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--muted);margin:12px 0 0}.check input{accent-color:var(--accent)}.phase-track{height:4px;background:#3d314c;overflow:hidden;border-radius:5px;margin-top:10px}.phase-track span{height:100%;width:0;display:block;background:#c99af8}.tiny{color:#83788f;font-size:11px}.metrics{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.metric{padding:8px 9px;background:#211b2b;border:1px solid #322840;border-radius:7px}.metric b{display:block;font-size:15px;font-variant-numeric:tabular-nums}.metric small{font-size:10px}.footer{display:flex;justify-content:space-between;align-items:center}.ref{max-width:100%;height:125px;object-fit:contain;display:block;margin:auto;border-radius:8px}.reference{display:none}.reference.open{display:block}.phase{color:var(--accent);font-size:13px;font-weight:600}.hidden{display:none!important}@media(max-width:720px){header{padding:0 15px;height:60px}.layout{grid-template-columns:1fr;height:auto}.stage{height:64dvh;min-height:380px}.side{border-top:1px solid var(--line);border-left:0;display:grid;grid-template-columns:1fr 1fr;gap:16px}.side>div:first-child{grid-column:1/-1}.section{min-width:0}.status .desktop{display:none}}@media(max-width:440px){.side{grid-template-columns:1fr}.stage-info{left:14px;top:14px}.stage-bottom{left:14px;right:14px}}
 .palette{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:5px;margin-top:10px}.palette button{padding:0;width:100%;aspect-ratio:1;border-radius:7px;background:var(--swatch);border:2px solid transparent;min-width:0}.palette button:hover{background:var(--swatch);border-color:#ffffff80}.palette button[aria-pressed="true"]{outline:2px solid #f2ecfb;outline-offset:2px}.palette-label{display:flex;justify-content:space-between;gap:6px;margin-top:8px;color:var(--muted);font-size:11px}
-</style></head><body><header><div><h1>Deklet <span style="color:#b58cda;font-weight:400">/</span> Motion Lab</h1><div class="sub">Procedural character engine · 2.5D</div></div><div class="status"><span class="dot"></span><span class="desktop">Offline simulation</span><span id="fps">— FPS</span></div></header><main class="layout"><section class="stage" id="stage"><canvas id="canvas" aria-label="Interactive Deklet swimming sandbox"></canvas><div class="stage-info"><h2>Swimming sandbox</h2><p>Click anywhere to swim. Click again to redirect.</p></div><div class="stage-bottom"><span id="state">IDLE / FLOATING</span><span>4 RIBBONS · 20 LINKS EACH</span></div></section><aside class="side"><div><h2>Character color</h2><small>Vibrant Dark palette</small><div class="palette" id="palette" role="group" aria-label="Character color"></div><div class="palette-label"><span id="colorName">Lilac</span><span id="colorHex">#B9A0F5</span></div></div><div class="section"><h2>Motion controls</h2><small>Change the physics in real time.</small><div id="controls"></div></div><div class="section"><h2>Swim cycle</h2><div class="phase" id="phase">Expansion</div><div class="phase-track"><span id="phaseProgress"></span></div><div class="metrics"><div class="metric"><b id="velocity">0</b><small>Velocity · px/s</small></div><div class="metric"><b id="error">0%</b><small>Max link error</small></div></div></div><div class="section"><h2>Behavior</h2><div class="buttons"><button id="demo" class="primary">Swim demo</button><button id="stop">Glide / stop</button><button id="pose">Original pose</button><button id="idle">Idle</button><button id="pause">Pause</button><button id="reset">Reset settings</button></div><label class="check"><input type="checkbox" id="rig"> Show rig / velocity</label><label class="check"><input type="checkbox" id="referenceToggle"> Show original reference</label><div class="reference" id="reference"><img class="ref" id="refImage" alt="Original Deklet character reference"></div></div><div class="footer tiny"><span>Canvas 2D · fixed 120 Hz physics</span><span>v0.1.3</span></div></aside></main>
+
+/* Locale-aware UI; canvas coordinates and simulation remain unchanged. */
+#language{font:inherit;color:var(--fg);background:#25202f;border:1px solid var(--line);border-radius:7px;padding:5px 8px;cursor:pointer}
+#language:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+html[lang="fa"] body{font-family:Vazirmatn,Tahoma,system-ui,sans-serif}
+html[dir="rtl"] header .sub{letter-spacing:0;text-transform:none}
+html[dir="rtl"] h1,html[dir="rtl"] .stage-bottom{letter-spacing:0}
+html[dir="rtl"] .side{border-left:0;border-right:1px solid var(--line)}
+html[dir="rtl"] .stage-info{left:auto;right:24px;text-align:right}
+html[dir="rtl"] .control output,html[dir="rtl"] .metric b{direction:ltr;unicode-bidi:isolate}
+@media(max-width:720px){html[dir="rtl"] .side{border-right:0}header{gap:8px}.status{gap:6px}}
+@media(max-width:440px){header{height:auto;min-height:60px;padding-block:8px;flex-wrap:wrap}html[dir="rtl"] .stage-info{right:14px}}
+</style></head><body><header><div><h1>Deklet <span style="color:#b58cda;font-weight:400">/</span> <span data-i18n="lab">Motion Lab</span></h1><div class="sub" data-i18n="subtitle">Procedural character engine · 2.5D</div></div><div class="status"><span class="dot"></span><span class="desktop" data-i18n="offline">Offline simulation</span><span id="fps">— FPS</span><select id="language" data-i18n-aria="language" aria-label="Language"><option value="en" lang="en">English</option><option value="fa" lang="fa">فارسی</option></select></div></header><main class="layout"><section class="stage" id="stage"><canvas id="canvas" aria-label="Interactive Deklet swimming sandbox" data-i18n-aria="canvas"></canvas><div class="stage-info"><h2 data-i18n="sandbox">Swimming sandbox</h2><p data-i18n="hint">Click anywhere to swim. Click again to redirect.</p></div><div class="stage-bottom"><span id="state">IDLE / FLOATING</span><span data-i18n="links">4 RIBBONS · 20 LINKS EACH</span></div></section><aside class="side"><div><h2 data-i18n="color">Character color</h2><small data-i18n="palette">Vibrant Dark palette</small><div class="palette" id="palette" role="group" aria-label="Character color" data-i18n-aria="color"></div><div class="palette-label"><span id="colorName">Lilac</span><span id="colorHex" dir="ltr">#B9A0F5</span></div></div><div class="section"><h2 data-i18n="controls">Motion controls</h2><small data-i18n="controlHint">Change the physics in real time.</small><div id="controls"></div></div><div class="section"><h2 data-i18n="cycle">Swim cycle</h2><div class="phase" id="phase">Expansion</div><div class="phase-track"><span id="phaseProgress"></span></div><div class="metrics"><div class="metric"><b id="velocity">0</b><small data-i18n="velocity">Velocity · px/s</small></div><div class="metric"><b id="error">0%</b><small data-i18n="error">Max link error</small></div></div></div><div class="section"><h2 data-i18n="behavior">Behavior</h2><div class="buttons"><button id="demo" class="primary" data-i18n="demo">Swim demo</button><button id="stop" data-i18n="stop">Glide / stop</button><button id="pose" data-i18n="pose">Original pose</button><button id="idle" data-i18n="idle">Idle</button><button id="pause" data-i18n="pause">Pause</button><button id="reset" data-i18n="reset">Reset settings</button></div><label class="check"><input type="checkbox" id="rig"> <span data-i18n="rig">Show rig / velocity</span></label><label class="check"><input type="checkbox" id="referenceToggle"> <span data-i18n="reference">Show original reference</span></label><div class="reference" id="reference"><img class="ref" id="refImage" alt="Original Deklet character reference" data-i18n-alt="referenceAlt"></div></div><div class="footer tiny"><span data-i18n="footer">Canvas 2D · fixed 120 Hz physics</span><span>v0.1.4</span></div></aside></main>
 <script>
 (()=>{ 'use strict'; const modules=Object.create(null);
 modules["core"] = (()=>{
@@ -130,19 +142,167 @@ class Deklet {constructor(canvas){this.params={...DEFAULTS};this.appearance=new 
 return { Deklet };
 })();
 
+modules["i18n"] = (()=>{
+// UI translation tokens. Add the same keys to every supported locale.
+const TRANSLATIONS=Object.freeze({
+  "en": {
+    "title": "Deklet — Motion Lab",
+    "lab": "Motion Lab",
+    "subtitle": "Procedural character engine · 2.5D",
+    "offline": "Offline simulation",
+    "language": "Language",
+    "sandbox": "Swimming sandbox",
+    "hint": "Click anywhere to swim. Click again to redirect.",
+    "canvas": "Interactive Deklet swimming sandbox",
+    "links": "4 RIBBONS · 20 LINKS EACH",
+    "color": "Character color",
+    "palette": "Vibrant Dark palette",
+    "controls": "Motion controls",
+    "controlHint": "Change the physics in real time.",
+    "cycle": "Swim cycle",
+    "velocity": "Velocity · px/s",
+    "error": "Max link error",
+    "behavior": "Behavior",
+    "demo": "Swim demo",
+    "endDemo": "End demo",
+    "stop": "Glide / stop",
+    "pose": "Original pose",
+    "idle": "Idle",
+    "pause": "Pause",
+    "resume": "Resume",
+    "reset": "Reset settings",
+    "rig": "Show rig / velocity",
+    "reference": "Show original reference",
+    "referenceAlt": "Original Deklet character reference",
+    "footer": "Canvas 2D · fixed 120 Hz physics",
+    "fps": "{value} FPS",
+    "state.reference": "REFERENCE POSE",
+    "state.paused": "PAUSED",
+    "state.swim": "SWIMMING / STEERING",
+    "state.glide": "GLIDING",
+    "state.idle": "IDLE / FLOATING",
+    "phase.expansion": "Expansion",
+    "phase.contraction": "Contraction",
+    "phase.propulsion": "Propulsion",
+    "phase.recovery": "Recovery / glide",
+    "param.speed": "Swimming speed",
+    "param.propulsion": "Propulsion strength",
+    "param.contraction": "Bell contraction",
+    "param.wave": "Tentacle wave amplitude",
+    "param.flexibility": "Tentacle flexibility",
+    "param.resistance": "Fluid resistance",
+    "param.damping": "Damping",
+    "param.turning": "Turning speed",
+    "param.perspective": "Perspective intensity",
+    "color.Lilac": "Lilac",
+    "color.Green": "Green",
+    "color.Red": "Red",
+    "color.Yellow": "Yellow",
+    "color.Blue": "Blue",
+    "color.Purple": "Purple",
+    "color.Orange": "Orange",
+    "color.Pink": "Pink",
+    "color.Indigo": "Indigo"
+  },
+  "fa": {
+    "title": "دکلت — آزمایشگاه حرکت",
+    "lab": "آزمایشگاه حرکت",
+    "subtitle": "موتور انیمیشن رویه‌ای کاراکتر · ۲٫۵ بعدی",
+    "offline": "شبیه‌سازی آفلاین",
+    "language": "زبان",
+    "sandbox": "محیط آزمایش شنا",
+    "hint": "برای شنا کلیک کنید؛ برای تغییر مسیر دوباره کلیک کنید.",
+    "canvas": "محیط تعاملی شنای دکلت",
+    "links": "۴ شاخک · هرکدام ۲۰ اتصال",
+    "color": "رنگ کاراکتر",
+    "palette": "پالت رنگی Vibrant Dark",
+    "controls": "کنترل حرکت",
+    "controlHint": "تنظیم فیزیک در لحظه",
+    "cycle": "چرخه شنا",
+    "velocity": "سرعت · پیکسل بر ثانیه",
+    "error": "بیشترین خطای اتصال",
+    "behavior": "رفتار",
+    "demo": "نمایش آزمایشی شنا",
+    "endDemo": "پایان نمایش",
+    "stop": "حرکت آزاد / توقف",
+    "pose": "حالت اولیه",
+    "idle": "حالت سکون",
+    "pause": "مکث",
+    "resume": "ادامه",
+    "reset": "بازنشانی تنظیمات",
+    "rig": "نمایش ریگ و سرعت",
+    "reference": "نمایش تصویر مرجع",
+    "referenceAlt": "تصویر مرجع کاراکتر دکلت",
+    "footer": "رندر دوبعدی · فیزیک ثابت ۱۲۰ هرتز",
+    "fps": "{value} فریم/ثانیه",
+    "state.reference": "حالت مرجع",
+    "state.paused": "متوقف موقت",
+    "state.swim": "شنا / تغییر مسیر",
+    "state.glide": "حرکت با اینرسی",
+    "state.idle": "سکون / شناوری",
+    "phase.expansion": "انبساط",
+    "phase.contraction": "انقباض",
+    "phase.propulsion": "پیشرانش",
+    "phase.recovery": "بازیابی / حرکت آزاد",
+    "param.speed": "سرعت شنا",
+    "param.propulsion": "قدرت پیشرانش",
+    "param.contraction": "انقباض سر",
+    "param.wave": "دامنه موج شاخک‌ها",
+    "param.flexibility": "انعطاف شاخک‌ها",
+    "param.resistance": "مقاومت سیال",
+    "param.damping": "میرایی",
+    "param.turning": "سرعت چرخش",
+    "param.perspective": "شدت پرسپکتیو",
+    "color.Lilac": "یاسی",
+    "color.Green": "سبز",
+    "color.Red": "قرمز",
+    "color.Yellow": "زرد",
+    "color.Blue": "آبی",
+    "color.Purple": "بنفش",
+    "color.Orange": "نارنجی",
+    "color.Pink": "صورتی",
+    "color.Indigo": "نیلی"
+  }
+});
+const LOCALES=Object.freeze({en:{dir:'ltr'},fa:{dir:'rtl'}});
+function normalizeLocale(value){return Object.hasOwn(LOCALES,value)?value:'en';}
+function translate(locale,key,values={}){const token=TRANSLATIONS[normalizeLocale(locale)][key]??TRANSLATIONS.en[key]??key;return token.replace(/\{(\w+)\}/g,(match,name)=>Object.hasOwn(values,name)?String(values[name]):match);}
+return { TRANSLATIONS, LOCALES, normalizeLocale, translate };
+})();
+
 modules["lab"] = (()=>{
 const { DEFAULTS } = modules["core"];
 const { ASSETS } = modules["assets"];
 const { PALETTE } = modules["appearance"];
 const { Deklet } = modules["deklet"];
+const { LOCALES, normalizeLocale, translate } = modules["i18n"];
 
-const $=id=>document.getElementById(id),canvas=$('canvas'),deklet=new Deklet(canvas);window.deklet=deklet;const swatches=[];for(const choice of PALETTE){const button=document.createElement("button");button.type="button";button.style.setProperty("--swatch",choice.hex);button.title=choice.name+" · "+choice.hex;button.setAttribute("aria-label",button.title);button.addEventListener("click",()=>deklet.setColor(choice.hex));$("palette").append(button);swatches.push([button,choice]);}function syncColor(choice){for(const [button,item] of swatches)button.setAttribute("aria-pressed",String(choice===item));$("colorName").textContent=choice.name;$("colorHex").textContent=choice.hex;}deklet.onColorChange(syncColor);syncColor(deklet.getColor());const inputs={};const config=[['speed','Swimming speed',.3,2.3],['propulsion','Propulsion strength',.2,2],['contraction','Bell contraction',0,1.5],['wave','Tentacle wave amplitude',0,1.5],['flexibility','Tentacle flexibility',.15,1.5],['resistance','Fluid resistance',0,1.6],['damping','Damping',0,1.6],['turning','Turning speed',.2,2.2],['perspective','Perspective intensity',0,1.4]];
-for(const [k,name,min,max] of config){let div=document.createElement('div');div.className='control';let label=document.createElement('label'),text=document.createElement('span'),out=document.createElement('output'),input=document.createElement('input');text.textContent=name;input.type='range';input.id='param-'+k;label.htmlFor=input.id;input.min=min;input.max=max;input.step='.01';input.value=deklet.getParameter(k);out.value=Number(input.value).toFixed(2);label.append(text,out);input.addEventListener('input',()=>{deklet.setParameter(k,Number(input.value));out.value=Number(input.value).toFixed(2)});div.append(label,input);$('controls').append(div);inputs[k]={input,out};}
+const $=id=>document.getElementById(id),canvas=$('canvas'),deklet=new Deklet(canvas);window.deklet=deklet;const swatches=[];
+const LANGUAGE_KEY='deklet.motionLab.language';
+let locale='en';try{locale=normalizeLocale(localStorage.getItem(LANGUAGE_KEY));}catch{}
+const t=(key,values)=>translate(locale,key,values);
+const phaseKeys={'Expansion':'phase.expansion','Contraction':'phase.contraction','Propulsion':'phase.propulsion','Recovery / glide':'phase.recovery'};
+for(const choice of PALETTE){const button=document.createElement("button");button.type="button";button.style.setProperty("--swatch",choice.hex);button.title=t("color."+choice.name)+" · "+choice.hex;button.setAttribute("aria-label",button.title);button.addEventListener("click",()=>deklet.setColor(choice.hex));$("palette").append(button);swatches.push([button,choice]);}function syncColor(choice){for(const [button,item] of swatches){button.setAttribute("aria-pressed",String(choice===item));button.title=t("color."+item.name)+" · "+item.hex;button.setAttribute("aria-label",button.title);}$("colorName").textContent=t("color."+choice.name);$("colorHex").textContent=choice.hex;}deklet.onColorChange(syncColor);syncColor(deklet.getColor());const inputs={};const config=[['speed','param.speed',.3,2.3],['propulsion','param.propulsion',.2,2],['contraction','param.contraction',0,1.5],['wave','param.wave',0,1.5],['flexibility','param.flexibility',.15,1.5],['resistance','param.resistance',0,1.6],['damping','param.damping',0,1.6],['turning','param.turning',.2,2.2],['perspective','param.perspective',0,1.4]];
+for(const [k,name,min,max] of config){let div=document.createElement('div');div.className='control';let label=document.createElement('label'),text=document.createElement('span'),out=document.createElement('output'),input=document.createElement('input');text.textContent=t(name);text.dataset.i18n=name;input.type='range';input.id='param-'+k;label.htmlFor=input.id;input.min=min;input.max=max;input.step='.01';input.value=deklet.getParameter(k);out.value=Number(input.value).toFixed(2);label.append(text,out);input.addEventListener('input',()=>{deklet.setParameter(k,Number(input.value));out.value=Number(input.value).toFixed(2)});div.append(label,input);$('controls').append(div);inputs[k]={input,out};}
 function reset(){deklet.setColor("Lilac");for(let k in DEFAULTS){deklet.setParameter(k,DEFAULTS[k]);inputs[k].input.value=DEFAULTS[k];inputs[k].out.value=DEFAULTS[k].toFixed(2)}}
 new ResizeObserver(()=>{let r=canvas.getBoundingClientRect();const size=deklet.getSize();if(Math.abs(r.width-size.width)>1||Math.abs(r.height-size.height)>1)deklet.resize(r.width,r.height)}).observe($('stage'));
-let demo=false,step=0,lastDemo=0;function nextDemo(){let {width:w,height:h}=deklet.getSize(),targets=[[.73,.31],[.73,.70],[.28,.69],[.27,.29],[.51,.39]];let v=targets[step++%targets.length];deklet.swimTo(w*v[0],h*v[1]);lastDemo=performance.now();}function endDemo(){demo=false;$('demo').textContent='Swim demo';}
-canvas.addEventListener('pointerdown',e=>{endDemo();let r=canvas.getBoundingClientRect();deklet.swimTo(e.clientX-r.left,e.clientY-r.top)});$('demo').onclick=()=>{if(demo){endDemo();deklet.stop()}else{demo=true;step=0;$('demo').textContent='End demo';nextDemo()}};$('stop').onclick=()=>{endDemo();deklet.stop()};$('pose').onclick=()=>{endDemo();deklet.restoreOriginalPose()};$('idle').onclick=()=>{endDemo();deklet.idle()};$('pause').onclick=()=>{deklet.setRunning(!deklet.isRunning());$('pause').textContent=deklet.isRunning()?'Pause':'Resume'};$('reset').onclick=reset;$('rig').onchange=e=>deklet.setDebug(e.target.checked);$('refImage').src=ASSETS.reference;$('referenceToggle').onchange=e=>$('reference').classList.toggle('open',e.target.checked);
-setInterval(()=>{const state=deklet.getState();$('fps').textContent=Math.round(state.fps)+' FPS';$('phase').textContent=state.exact?'Original pose':state.phase;$('phaseProgress').style.width=(state.exact?0:state.phaseProgress*100)+'%';$('velocity').textContent=Math.round(state.speed);$('error').textContent=(state.maxLinkError*100).toFixed(1)+'%';$('state').textContent=state.exact?'REFERENCE POSE':!state.running?'PAUSED':state.mode==='swim'?'SWIMMING / STEERING':state.speed>8?'GLIDING':'IDLE / FLOATING';if(demo&&state.running&&(state.mode==='idle'||performance.now()-lastDemo>9000))nextDemo()},150);
+let demo=false,step=0,lastDemo=0;function nextDemo(){let {width:w,height:h}=deklet.getSize(),targets=[[.73,.31],[.73,.70],[.28,.69],[.27,.29],[.51,.39]];let v=targets[step++%targets.length];deklet.swimTo(w*v[0],h*v[1]);lastDemo=performance.now();}function endDemo(){demo=false;$('demo').textContent=t('demo');}
+canvas.addEventListener('pointerdown',e=>{endDemo();let r=canvas.getBoundingClientRect();deklet.swimTo(e.clientX-r.left,e.clientY-r.top)});$('demo').onclick=()=>{if(demo){endDemo();deklet.stop()}else{demo=true;step=0;$('demo').textContent=t('endDemo');nextDemo()}};$('stop').onclick=()=>{endDemo();deklet.stop()};$('pose').onclick=()=>{endDemo();deklet.restoreOriginalPose()};$('idle').onclick=()=>{endDemo();deklet.idle()};$('pause').onclick=()=>{deklet.setRunning(!deklet.isRunning());$('pause').textContent=t(deklet.isRunning()?'pause':'resume')};$('reset').onclick=reset;$('rig').onchange=e=>deklet.setDebug(e.target.checked);$('refImage').src=ASSETS.reference;$('referenceToggle').onchange=e=>$('reference').classList.toggle('open',e.target.checked);
+function renderStatus(state=deklet.getState()){$('fps').textContent=t('fps',{value:Math.round(state.fps)});$('phase').textContent=t(state.exact?'pose':phaseKeys[state.phase]??'phase.expansion');$('phaseProgress').style.width=(state.exact?0:state.phaseProgress*100)+'%';$('velocity').textContent=Math.round(state.speed);$('error').textContent=(state.maxLinkError*100).toFixed(1)+'%';$('state').textContent=t(state.exact?'state.reference':!state.running?'state.paused':state.mode==='swim'?'state.swim':state.speed>8?'state.glide':'state.idle');}
+function applyLanguage(value){
+ locale=normalizeLocale(value);
+ document.documentElement.lang=locale;document.documentElement.dir=LOCALES[locale].dir;
+ document.querySelectorAll('[data-i18n]').forEach(el=>{el.textContent=t(el.dataset.i18n);});
+ document.querySelectorAll('[data-i18n-aria]').forEach(el=>el.setAttribute('aria-label',t(el.dataset.i18nAria)));
+ document.querySelectorAll('[data-i18n-alt]').forEach(el=>el.setAttribute('alt',t(el.dataset.i18nAlt)));
+ $('language').value=locale;
+ $('demo').textContent=t(demo?'endDemo':'demo');$('pause').textContent=t(deklet.isRunning()?'pause':'resume');
+ syncColor(deklet.getColor());renderStatus();
+ try{localStorage.setItem(LANGUAGE_KEY,locale);}catch{}
+}
+$('language').addEventListener('change',e=>applyLanguage(e.target.value));
+applyLanguage(locale);
+setInterval(()=>{const state=deklet.getState();renderStatus(state);if(demo&&state.running&&(state.mode==='idle'||performance.now()-lastDemo>9000))nextDemo()},150);
 return {  };
 })();
 })();
