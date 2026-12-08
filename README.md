@@ -18,3 +18,7 @@ Node.js 18+; no dependencies or install step. Run `npm test` for the headless ph
 - `src/lab.js`, `src/lab.html`, `src/lab.css`: sandbox controls, markup and styles.
 
 The lab uses the engine facade for state, parameters, colors, pause, debug, resize and motion commands. Future feature toggles belong in the engine, not in the lab. The existing Motion API remains compatible (`window.deklet`).
+
+## Localization
+
+`src/i18n.js` is the single source of truth for English and Persian UI strings. Add keys to both catalogs and use `data-i18n`, `data-i18n-aria`, or `data-i18n-alt` for markup; use `translate(locale,key,values)` for dynamic UI strings. Language selection is stored locally when browser storage is available, defaults to English, and mirrors the UI for Persian (RTL). The engine and public motion API remain language-independent. Persian uses installed Vazirmatn, Tahoma or the system fallback; no remote fonts are loaded.
