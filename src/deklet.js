@@ -11,13 +11,14 @@ import { EyeTracking } from './eye-tracking.js';
 import { EyeExpressions, EYE_EXPRESSIONS } from './eye-expressions.js';
 import { EmotiveOverlays } from './emotive-overlays.js';
 import { Anticipation } from './anticipation.js';
+import { AutonomousMovement } from './autonomous-movement.js';
 
 const CHARACTER_SCALE=Object.freeze({min:.5,max:2,default:1,step:.01});
 
 class Deklet {constructor(canvas){this.characterScale=CHARACTER_SCALE.default;this.params={...DEFAULTS};this.features=new FeatureManager(FEATURE_DEFINITIONS,this.params);this.effectiveParams={...this.params};this.appearance=new Appearance();this.renderer=new Renderer(canvas,this.appearance);this.body=new Body(0,0,.85);this.cycle=new SwimCycle();this.rigs=RIBBONS.map(r=>new RibbonRig(r));this.behavior=new Behavior(this.body,this.effectiveParams);this.time=0;this.exact=false;this.running=true;this.acc=0;this.fps=60;this.last=0;this.ready=this.appearance.ready;this.resize(canvas.clientWidth,canvas.clientHeight,true);this.restoreOriginalPose();this.exact=false;this.ready.then(()=>requestAnimationFrame(this.frame.bind(this)));}
  resize(w,h,first=false){let oldW=this.renderer.w,oldH=this.renderer.h;this.renderer.resize(w,h);let s=clamp(Math.min(w/650,h/520),.50,1.03)*.86;this.body.baseScale=s;if(first){this.body.x=w*.52;this.body.y=h*.38;this.body.scale=s;}else{let dx=(w-oldW)*.5,dy=(h-oldH)*.5;this.body.x+=dx;this.body.y+=dy;this.behavior.idleMotion.shift(dx,dy);for(let r of this.rigs)for(let q of r.points){q.x+=dx;q.ox+=dx;q.y+=dy;q.oy+=dy;}}}
- swimTo(x,y){if(!Number.isFinite(x+y))return this;this.exact=false;this.behavior.target={x,y};this.behavior.mode='swim';this.behavior.angleTarget=null;return this;}
- turnTo(angle){if(!Number.isFinite(angle))return this;this.exact=false;this.behavior.target=null;this.behavior.mode='idle';this.behavior.angleTarget=angle;return this;}
+ swimTo(x,y){if(!Number.isFinite(x+y))return this;this.exact=false;this.autonomousMovement.manual();this.behavior.target={x,y};this.behavior.mode='swim';this.behavior.angleTarget=null;return this;}
+ turnTo(angle){if(!Number.isFinite(angle))return this;this.exact=false;this.autonomousMovement.manual(true);this.behavior.target=null;this.behavior.mode='idle';this.behavior.angleTarget=angle;return this;}
  lookAt(x,y){if(!Number.isFinite(x)||!Number.isFinite(y))return this;this.exact=false;this.behavior.lookTarget={x,y};return this;}
  clearLook(){this.behavior.lookTarget=null;return this;}
  setEyeExpression(name){const index=EYE_EXPRESSIONS.indexOf(name);if(index<0)throw new RangeError('Unknown eye expression: '+name);this.features.setParameter('eyeExpressions','expression',index);return this;}
@@ -25,10 +26,10 @@ class Deklet {constructor(canvas){this.characterScale=CHARACTER_SCALE.default;th
  setColor(value){this.appearance.setColor(value);return this;}
  setSpeed(v){this.params.speed=clamp(Number(v)||1,.25,2.5);return this;}
  setDepth(v){this.exact=false;this.body.depth=clamp(Number(v)||0,-1,1);return this;}
- stop(){this.exact=false;this.behavior.mode='idle';this.behavior.target=null;this.behavior.angleTarget=null;return this;}
- idle(){return this.stop();}
+ stop(){this.exact=false;this.autonomousMovement.manual(true);this.behavior.mode='idle';this.behavior.target=null;this.behavior.angleTarget=null;return this;}
+ idle(){this.stop();this.autonomousMovement.manual(false);return this;}
  settle(){this.stop();this.behavior.mode='settle';return this;}
- restoreOriginalPose(){this.anticipation??=new Anticipation();this.anticipation.reset();this.emotiveOverlays??=new EmotiveOverlays();this.emotiveOverlays.reset();this.eyeExpressions??=new EyeExpressions();this.eyeExpressions.reset();this.features.setParameter('eyeExpressions','expression',0);this.eyeTracking??=new EyeTracking();this.eyeTracking.reset();this.autoBlink??=new AutoBlink();this.autoBlink.reset();this.behavior.idleMotion.reset();this.softBody??=new SoftBody();this.softBody.reset(this.body);let b=this.body;b.vx=b.vy=b.omega=b.yaw=b.pitch=b.roll=b.turnLag=b.effort=0;b.angle=REST_HEADING;b.depth=0;b.calm=1;b.scale=b.baseScale;this.behavior.target=this.behavior.angleTarget=this.behavior.lookTarget=null;this.behavior.mode='idle';this.cycle.phase=.02;this.cycle.squeeze=0;this.exact=true;for(let r of this.rigs){r.targets(b,this.cycle,this.params,0,0,true);r.reset();}return this;}
+ restoreOriginalPose(){this.autonomousMovement??=new AutonomousMovement();this.autonomousMovement.reset(true);this.autonomousMovement.wasEnabled=this.features.isEnabled('autonomousMovement');this.anticipation??=new Anticipation();this.anticipation.reset();this.emotiveOverlays??=new EmotiveOverlays();this.emotiveOverlays.reset();this.eyeExpressions??=new EyeExpressions();this.eyeExpressions.reset();this.features.setParameter('eyeExpressions','expression',0);this.eyeTracking??=new EyeTracking();this.eyeTracking.reset();this.autoBlink??=new AutoBlink();this.autoBlink.reset();this.behavior.idleMotion.reset();this.softBody??=new SoftBody();this.softBody.reset(this.body);let b=this.body;b.vx=b.vy=b.omega=b.yaw=b.pitch=b.roll=b.turnLag=b.effort=0;b.angle=REST_HEADING;b.depth=0;b.calm=1;b.scale=b.baseScale;this.behavior.target=this.behavior.angleTarget=this.behavior.lookTarget=null;this.behavior.mode='idle';this.cycle.phase=.02;this.cycle.squeeze=0;this.exact=true;for(let r of this.rigs){r.targets(b,this.cycle,this.params,0,0,true);r.reset();}return this;}
  getColor(){return this.appearance.color;}
  onColorChange(listener){this.appearance.onColorChange=listener;return this;}
  getParameter(key){return this.params[key];}
@@ -37,6 +38,7 @@ class Deklet {constructor(canvas){this.characterScale=CHARACTER_SCALE.default;th
  setCharacterScale(value){if(Number.isFinite(value))this.characterScale=clamp(value,CHARACTER_SCALE.min,CHARACTER_SCALE.max);return this;}
  getCharacterScale(){return this.characterScale;}
  getSize(){return {width:this.renderer.w,height:this.renderer.h};}
+ isAutonomousSwimming(){return Boolean(this.autonomousMovement.owner&&this.behavior.target===this.autonomousMovement.owner);}
  setRunning(value){this.running=Boolean(value);return this;}
  isRunning(){return this.running;}
  setDebug(value){this.renderer.debug=Boolean(value);return this;}
@@ -57,6 +59,7 @@ class Deklet {constructor(canvas){this.characterScale=CHARACTER_SCALE.default;th
   p.dynamicDepth=this.features.weight('dynamicDepth')*this.features.getParameter('dynamicDepth','intensity');
   const previousVx=this.body.vx,previousVy=this.body.vy;
   this.time+=dt;p.currentTime=this.time;
+  this.autonomousMovement.update(dt,this.behavior,this.features.isEnabled('autonomousMovement'),this.features.getParameter('autonomousMovement','activity'),this.renderer?.w??0,this.renderer?.h??0,this.getCharacterScale()??1);
   p.anticipationDrive=this.anticipation.update(dt,this.body,this.behavior.mode==='swim'?this.behavior.target:null,this.features.weight('anticipation'),this.features.getParameter('anticipation','intensity'));
   this.behavior.update(dt,this.cycle);
   this.softBody.update(dt,this.body,previousVx,previousVy,p.softBody);

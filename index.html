@@ -63,7 +63,7 @@ html[dir="rtl"] .feature-toggle input:checked::after{transform:translateX(-15px)
 <details class="panel" id="featuresPanel"><summary><span data-i18n="features">Features</span><span class="panel-chevron" aria-hidden="true"></span></summary><div class="panel-body"><div id="featureControls"></div></div></details>
 <details class="panel" id="behaviorPanel"><summary><span data-i18n="behavior">Behavior</span><span class="panel-chevron" aria-hidden="true"></span></summary><div class="panel-body"><div class="buttons"><button id="stop" data-i18n="stop">Glide / stop</button><button id="pose" data-i18n="pose">Original pose</button><button id="idle" data-i18n="idle">Idle</button></div></div></details>
 <details class="panel" id="diagnosticsPanel"><summary><span data-i18n="diagnostics">Diagnostics</span><span class="panel-chevron" aria-hidden="true"></span></summary><div class="panel-body"><h3 data-i18n="cycle">Swim cycle</h3><div class="phase" id="phase">Expansion</div><div class="phase-track"><span id="phaseProgress"></span></div><div class="metrics"><div class="metric"><b id="velocity">0</b><small data-i18n="velocity">Velocity · px/s</small></div><div class="metric"><b id="error">0%</b><small data-i18n="error">Max link error</small></div></div><label class="check"><input type="checkbox" id="rig"> <span data-i18n="rig">Show rig / velocity</span></label><label class="check"><input type="checkbox" id="referenceToggle"> <span data-i18n="reference">Show original reference</span></label><div class="reference" id="reference"><img class="ref" id="refImage" alt="Original Deklet character reference" data-i18n-alt="referenceAlt"></div></div></details>
-<div class="sidebar-bottom"><button id="reset" data-i18n="reset">Reset settings</button><div class="footer tiny"><span data-i18n="footer">Canvas 2D · fixed 120 Hz physics</span><span>v0.2.13</span></div></div>
+<div class="sidebar-bottom"><button id="reset" data-i18n="reset">Reset settings</button><div class="footer tiny"><span data-i18n="footer">Canvas 2D · fixed 120 Hz physics</span><span>v0.2.14</span></div></div>
 </aside></main>
 <script>
 (()=>{ 'use strict'; const modules=Object.create(null);
@@ -667,6 +667,57 @@ class Anticipation {
 return { Anticipation };
 })();
 
+modules["autonomous-movement"] = (()=>{
+const { clamp, TAU } = modules["core"];
+
+// Self-directed swims use the same steering pipeline as manual commands.
+// Ownership is tracked by target identity so manual requests cannot be cancelled.
+class AutonomousMovement {
+ constructor(){this.reset();}
+ reset(suspended=false){this.seed=0x6f4bd219;this.wait=5;this.owner=null;this.age=0;this.suspended=suspended;this.wasEnabled=false;}
+ random(){this.seed=(Math.imul(this.seed,1664525)+1013904223)>>>0;return this.seed/4294967296;}
+ delay(){return 5+this.random()*5;}
+ manual(suspended=false){this.owner=null;this.age=0;this.wait=this.delay();this.suspended=suspended;}
+ cancel(behavior){
+  if(this.owner&&behavior.target===this.owner){behavior.target=null;behavior.mode='idle';}
+  this.owner=null;this.age=0;
+ }
+ destination(body,width,height,visualScale,activity){
+  if(!Number.isFinite(width+height)||width<240||height<260)return null;
+  // Generous margins for the head and long ribbons; no collision guarantee.
+  const margin=Math.max(55,Math.min(170,145*body.scale*visualScale));
+  const mx=Math.min(margin,width*.30),my=Math.min(margin,height*.31);
+  const radius=(65+100*activity)*Math.max(.65,Math.min(1.2,Math.min(width,height)/480));
+  for(let attempt=0;attempt<10;attempt++){
+   const angle=this.random()*TAU,r=radius*(.55+.45*this.random());
+   const x=clamp(body.x+Math.cos(angle)*r,mx,width-mx),y=clamp(body.y+Math.sin(angle)*r,my,height-my);
+   if(Math.hypot(x-body.x,y-body.y)>35)return {x,y};
+  }
+  return null;
+ }
+ update(dt,behavior,enabled,activity,width,height,visualScale=1){
+  if(!enabled){
+   if(this.wasEnabled)this.cancel(behavior);
+   this.wasEnabled=false;this.wait=5;return;
+  }
+  if(!this.wasEnabled){this.wasEnabled=true;this.suspended=false;this.wait=5;}
+  if(this.owner){
+   if(behavior.target!==this.owner){this.owner=null;this.age=0;this.wait=this.delay();}
+   else if((this.age+=dt)>14){this.cancel(behavior);this.wait=this.delay();}
+   else return;
+  }
+  if(this.suspended||behavior.mode!=='idle'||behavior.target||behavior.angleTarget!==null||behavior.lookTarget)return;
+  if(Math.hypot(behavior.body.vx,behavior.body.vy)>18)return;
+  this.wait-=Math.max(0,dt)*clamp(activity,.35,1.5);
+  if(this.wait>0)return;
+  const target=this.destination(behavior.body,width,height,visualScale,activity);
+  this.wait=this.delay();
+  if(target){this.owner=target;this.age=0;behavior.target=target;behavior.mode='swim';behavior.angleTarget=null;}
+ }
+}
+return { AutonomousMovement };
+})();
+
 modules["renderer"] = (()=>{
 const { TAU, clamp, REST_HEADING } = modules["core"];
 const { drawBlinkEye } = modules["auto-blink"];
@@ -687,7 +738,7 @@ class Renderer {constructor(canvas,appearance){this.canvas=canvas;this.ctx=canva
  drawBlinkEye(c,im.eye1,e1.x,e1.y,e1.w,e1.h,blink,lid);drawBlinkEye(c,im.eye2,e2.x,e2.y,e2.w,e2.h,blink,lid);}
  if(!exact&&overlays?.active)drawEmotiveOverlays(c,overlays,hex=>this.appearance.tint(hex),eyeShift,eyeY);
  c.restore();}
- draw(engine){let c=this.ctx,b=engine.body,p=engine.params;c.setTransform(this.dpr,0,0,this.dpr,0,0);c.clearRect(0,0,this.w,this.h);if(engine.behavior.target){let t=engine.behavior.target;c.save();c.strokeStyle='#bba0e58c';c.lineWidth=1;c.beginPath();c.arc(t.x,t.y,8,0,TAU);c.stroke();c.beginPath();c.moveTo(t.x-13,t.y);c.lineTo(t.x-6,t.y);c.moveTo(t.x+6,t.y);c.lineTo(t.x+13,t.y);c.moveTo(t.x,t.y-13);c.lineTo(t.x,t.y-6);c.moveTo(t.x,t.y+6);c.lineTo(t.x,t.y+13);c.stroke();c.restore();}
+ draw(engine){let c=this.ctx,b=engine.body,p=engine.params;c.setTransform(this.dpr,0,0,this.dpr,0,0);c.clearRect(0,0,this.w,this.h);if(engine.behavior.target&&!engine.isAutonomousSwimming()){let t=engine.behavior.target;c.save();c.strokeStyle='#bba0e58c';c.lineWidth=1;c.beginPath();c.arc(t.x,t.y,8,0,TAU);c.stroke();c.beginPath();c.moveTo(t.x-13,t.y);c.lineTo(t.x-6,t.y);c.moveTo(t.x+6,t.y);c.lineTo(t.x+13,t.y);c.moveTo(t.x,t.y-13);c.lineTo(t.x,t.y-6);c.moveTo(t.x,t.y+6);c.lineTo(t.x,t.y+13);c.stroke();c.restore();}
 // Scale the entire character around its bell center; leave physics and target marker in world coordinates.
 c.save();const scale=engine.getCharacterScale();if(scale!==1){c.translate(b.x,b.y);c.scale(scale,scale);c.translate(-b.x,-b.y);}
 this.order.length=0;for(let r of engine.rigs)this.order.push(r);this.order.sort((a,b)=>a.depth-b.depth);for(let r of this.order)this.ribbon(r,b,p);this.head(b,engine.cycle,p,engine.behavior.lookTarget,engine.exact,engine.autoBlink?.closure??0,engine.eyeTracking,engine.eyeExpressions,engine.emotiveOverlays);if(this.debug){c.save();c.lineWidth=1;c.strokeStyle='#d3ffb5';c.fillStyle='#ddffc8';for(let r of engine.rigs){c.beginPath();r.points.forEach((q,i)=>i?c.lineTo(q.x,q.y):c.moveTo(q.x,q.y));c.stroke();for(let q of r.points){c.beginPath();c.arc(q.x,q.y,2,0,TAU);c.fill();}}c.strokeStyle='#f8d6ff';c.beginPath();c.arc(b.x,b.y,7,0,TAU);c.moveTo(b.x,b.y);c.lineTo(b.x+Math.cos(b.angle)*75,b.y+Math.sin(b.angle)*75);c.stroke();c.restore();}c.restore();if(this.debug){c.save();c.strokeStyle='#6cdbff';c.beginPath();c.moveTo(b.x,b.y);c.lineTo(b.x+b.vx*.5,b.y+b.vy*.5);c.stroke();c.restore();}}
@@ -782,7 +833,8 @@ const FEATURE_DEFINITIONS=Object.freeze([
  Object.freeze({id:'eyeTracking',labelKey:'feature.eyeTracking',enabled:true,transitionSeconds:.35,parameters:Object.freeze({intensity:Object.freeze({labelKey:'feature.intensity',min:0,max:1,step:.01,default:.8})})}),
  Object.freeze({id:'eyeExpressions',labelKey:'feature.eyeExpressions',enabled:true,transitionSeconds:.35,parameters:Object.freeze({expression:Object.freeze({labelKey:'feature.expression',min:0,max:4,step:1,default:0,choices:Object.freeze(['expression.neutral','expression.happy','expression.surprised','expression.tired','expression.curious'])}),intensity:Object.freeze({labelKey:'feature.intensity',min:0,max:1,step:.01,default:.85})})}),
  Object.freeze({id:'emotiveOverlays',labelKey:'feature.emotiveOverlays',enabled:true,transitionSeconds:.35,parameters:Object.freeze({intensity:Object.freeze({labelKey:'feature.intensity',min:0,max:1,step:.01,default:.7}),style:Object.freeze({labelKey:'feature.overlayStyle',min:0,max:1,step:1,default:0,choices:Object.freeze(['overlay.minimal','overlay.playful'])})})}),
- Object.freeze({id:'anticipation',labelKey:'feature.anticipation',enabled:true,transitionSeconds:.35,parameters:Object.freeze({intensity:Object.freeze({labelKey:'feature.intensity',min:0,max:1,step:.01,default:.8})})})
+ Object.freeze({id:'anticipation',labelKey:'feature.anticipation',enabled:true,transitionSeconds:.35,parameters:Object.freeze({intensity:Object.freeze({labelKey:'feature.intensity',min:0,max:1,step:.01,default:.8})})}),
+ Object.freeze({id:'autonomousMovement',labelKey:'feature.autonomousMovement',enabled:false,transitionSeconds:.35,parameters:Object.freeze({activity:Object.freeze({labelKey:'feature.activity',min:.35,max:1.5,step:.05,default:.8})})})
 ]);
 return { FEATURE_DEFINITIONS };
 })();
@@ -801,13 +853,14 @@ const { EyeTracking } = modules["eye-tracking"];
 const { EyeExpressions, EYE_EXPRESSIONS } = modules["eye-expressions"];
 const { EmotiveOverlays } = modules["emotive-overlays"];
 const { Anticipation } = modules["anticipation"];
+const { AutonomousMovement } = modules["autonomous-movement"];
 
 const CHARACTER_SCALE=Object.freeze({min:.5,max:2,default:1,step:.01});
 
 class Deklet {constructor(canvas){this.characterScale=CHARACTER_SCALE.default;this.params={...DEFAULTS};this.features=new FeatureManager(FEATURE_DEFINITIONS,this.params);this.effectiveParams={...this.params};this.appearance=new Appearance();this.renderer=new Renderer(canvas,this.appearance);this.body=new Body(0,0,.85);this.cycle=new SwimCycle();this.rigs=RIBBONS.map(r=>new RibbonRig(r));this.behavior=new Behavior(this.body,this.effectiveParams);this.time=0;this.exact=false;this.running=true;this.acc=0;this.fps=60;this.last=0;this.ready=this.appearance.ready;this.resize(canvas.clientWidth,canvas.clientHeight,true);this.restoreOriginalPose();this.exact=false;this.ready.then(()=>requestAnimationFrame(this.frame.bind(this)));}
  resize(w,h,first=false){let oldW=this.renderer.w,oldH=this.renderer.h;this.renderer.resize(w,h);let s=clamp(Math.min(w/650,h/520),.50,1.03)*.86;this.body.baseScale=s;if(first){this.body.x=w*.52;this.body.y=h*.38;this.body.scale=s;}else{let dx=(w-oldW)*.5,dy=(h-oldH)*.5;this.body.x+=dx;this.body.y+=dy;this.behavior.idleMotion.shift(dx,dy);for(let r of this.rigs)for(let q of r.points){q.x+=dx;q.ox+=dx;q.y+=dy;q.oy+=dy;}}}
- swimTo(x,y){if(!Number.isFinite(x+y))return this;this.exact=false;this.behavior.target={x,y};this.behavior.mode='swim';this.behavior.angleTarget=null;return this;}
- turnTo(angle){if(!Number.isFinite(angle))return this;this.exact=false;this.behavior.target=null;this.behavior.mode='idle';this.behavior.angleTarget=angle;return this;}
+ swimTo(x,y){if(!Number.isFinite(x+y))return this;this.exact=false;this.autonomousMovement.manual();this.behavior.target={x,y};this.behavior.mode='swim';this.behavior.angleTarget=null;return this;}
+ turnTo(angle){if(!Number.isFinite(angle))return this;this.exact=false;this.autonomousMovement.manual(true);this.behavior.target=null;this.behavior.mode='idle';this.behavior.angleTarget=angle;return this;}
  lookAt(x,y){if(!Number.isFinite(x)||!Number.isFinite(y))return this;this.exact=false;this.behavior.lookTarget={x,y};return this;}
  clearLook(){this.behavior.lookTarget=null;return this;}
  setEyeExpression(name){const index=EYE_EXPRESSIONS.indexOf(name);if(index<0)throw new RangeError('Unknown eye expression: '+name);this.features.setParameter('eyeExpressions','expression',index);return this;}
@@ -815,10 +868,10 @@ class Deklet {constructor(canvas){this.characterScale=CHARACTER_SCALE.default;th
  setColor(value){this.appearance.setColor(value);return this;}
  setSpeed(v){this.params.speed=clamp(Number(v)||1,.25,2.5);return this;}
  setDepth(v){this.exact=false;this.body.depth=clamp(Number(v)||0,-1,1);return this;}
- stop(){this.exact=false;this.behavior.mode='idle';this.behavior.target=null;this.behavior.angleTarget=null;return this;}
- idle(){return this.stop();}
+ stop(){this.exact=false;this.autonomousMovement.manual(true);this.behavior.mode='idle';this.behavior.target=null;this.behavior.angleTarget=null;return this;}
+ idle(){this.stop();this.autonomousMovement.manual(false);return this;}
  settle(){this.stop();this.behavior.mode='settle';return this;}
- restoreOriginalPose(){this.anticipation??=new Anticipation();this.anticipation.reset();this.emotiveOverlays??=new EmotiveOverlays();this.emotiveOverlays.reset();this.eyeExpressions??=new EyeExpressions();this.eyeExpressions.reset();this.features.setParameter('eyeExpressions','expression',0);this.eyeTracking??=new EyeTracking();this.eyeTracking.reset();this.autoBlink??=new AutoBlink();this.autoBlink.reset();this.behavior.idleMotion.reset();this.softBody??=new SoftBody();this.softBody.reset(this.body);let b=this.body;b.vx=b.vy=b.omega=b.yaw=b.pitch=b.roll=b.turnLag=b.effort=0;b.angle=REST_HEADING;b.depth=0;b.calm=1;b.scale=b.baseScale;this.behavior.target=this.behavior.angleTarget=this.behavior.lookTarget=null;this.behavior.mode='idle';this.cycle.phase=.02;this.cycle.squeeze=0;this.exact=true;for(let r of this.rigs){r.targets(b,this.cycle,this.params,0,0,true);r.reset();}return this;}
+ restoreOriginalPose(){this.autonomousMovement??=new AutonomousMovement();this.autonomousMovement.reset(true);this.autonomousMovement.wasEnabled=this.features.isEnabled('autonomousMovement');this.anticipation??=new Anticipation();this.anticipation.reset();this.emotiveOverlays??=new EmotiveOverlays();this.emotiveOverlays.reset();this.eyeExpressions??=new EyeExpressions();this.eyeExpressions.reset();this.features.setParameter('eyeExpressions','expression',0);this.eyeTracking??=new EyeTracking();this.eyeTracking.reset();this.autoBlink??=new AutoBlink();this.autoBlink.reset();this.behavior.idleMotion.reset();this.softBody??=new SoftBody();this.softBody.reset(this.body);let b=this.body;b.vx=b.vy=b.omega=b.yaw=b.pitch=b.roll=b.turnLag=b.effort=0;b.angle=REST_HEADING;b.depth=0;b.calm=1;b.scale=b.baseScale;this.behavior.target=this.behavior.angleTarget=this.behavior.lookTarget=null;this.behavior.mode='idle';this.cycle.phase=.02;this.cycle.squeeze=0;this.exact=true;for(let r of this.rigs){r.targets(b,this.cycle,this.params,0,0,true);r.reset();}return this;}
  getColor(){return this.appearance.color;}
  onColorChange(listener){this.appearance.onColorChange=listener;return this;}
  getParameter(key){return this.params[key];}
@@ -827,6 +880,7 @@ class Deklet {constructor(canvas){this.characterScale=CHARACTER_SCALE.default;th
  setCharacterScale(value){if(Number.isFinite(value))this.characterScale=clamp(value,CHARACTER_SCALE.min,CHARACTER_SCALE.max);return this;}
  getCharacterScale(){return this.characterScale;}
  getSize(){return {width:this.renderer.w,height:this.renderer.h};}
+ isAutonomousSwimming(){return Boolean(this.autonomousMovement.owner&&this.behavior.target===this.autonomousMovement.owner);}
  setRunning(value){this.running=Boolean(value);return this;}
  isRunning(){return this.running;}
  setDebug(value){this.renderer.debug=Boolean(value);return this;}
@@ -847,6 +901,7 @@ class Deklet {constructor(canvas){this.characterScale=CHARACTER_SCALE.default;th
   p.dynamicDepth=this.features.weight('dynamicDepth')*this.features.getParameter('dynamicDepth','intensity');
   const previousVx=this.body.vx,previousVy=this.body.vy;
   this.time+=dt;p.currentTime=this.time;
+  this.autonomousMovement.update(dt,this.behavior,this.features.isEnabled('autonomousMovement'),this.features.getParameter('autonomousMovement','activity'),this.renderer?.w??0,this.renderer?.h??0,this.getCharacterScale()??1);
   p.anticipationDrive=this.anticipation.update(dt,this.body,this.behavior.mode==='swim'?this.behavior.target:null,this.features.weight('anticipation'),this.features.getParameter('anticipation','intensity'));
   this.behavior.update(dt,this.cycle);
   this.softBody.update(dt,this.body,previousVx,previousVy,p.softBody);
@@ -890,6 +945,8 @@ const TRANSLATIONS=Object.freeze({
     "feature.eyeExpressions": "Eye expressions",
     "feature.emotiveOverlays": "Emotive overlays",
     "feature.anticipation": "Anticipation",
+    "feature.autonomousMovement": "Autonomous movement",
+    "feature.activity": "Activity level",
     "feature.overlayStyle": "Overlay style",
     "overlay.minimal": "Minimal",
     "overlay.playful": "Playful",
@@ -983,6 +1040,8 @@ const TRANSLATIONS=Object.freeze({
     "feature.eyeExpressions": "حالت‌های چشم",
     "feature.emotiveOverlays": "المان‌های احساسی",
     "feature.anticipation": "آمادگی پیش از حرکت",
+    "feature.autonomousMovement": "شنای خودمختار",
+    "feature.activity": "میزان فعالیت",
     "feature.overlayStyle": "سبک المان‌ها",
     "overlay.minimal": "مینیمال",
     "overlay.playful": "بازیگوش",
