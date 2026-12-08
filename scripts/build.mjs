@@ -1,0 +1,20 @@
+import { readFileSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, resolve } from 'node:path';
+const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
+const read=p=>readFileSync(resolve(root,p),'utf8');
+// Explicit dependency order. This tiny offline bundler supports only named imports and export lists.
+const order=['core','assets','appearance','ribbon-rig','physics','renderer','deklet','lab'];
+const completed=new Set();
+const modules=order.map(name=>{
+ let source=read('src/'+name+'.js');
+ source=source.replace(/^import \{ ([^}]+) \} from '\.\/([\w-]+)\.js';$/gm,(_,names,dep)=>{if(!completed.has(dep))throw Error('Invalid dependency order: '+name+' -> '+dep);return 'const { '+names+' } = modules['+JSON.stringify(dep)+'];';});
+ let exports='';source=source.replace(/^export \{ ([^}]+) \};$/gm,(_,names)=>{exports=names;return '';});
+ if(/^\s*(?:import|export)\s/m.test(source))throw Error('Unsupported module syntax: '+name);
+ completed.add(name);
+ return 'modules['+JSON.stringify(name)+'] = (()=>{\n'+source.trim()+'\nreturn { '+exports+' };\n})();';
+});
+const script="(()=>{ 'use strict'; const modules=Object.create(null);\n"+modules.join('\n\n')+'\n})();';
+if(/<\/script/i.test(script))throw Error('Unsafe inline script terminator');
+const html=read('src/lab.html').replace('<!-- LAB_CSS -->',()=>read('src/lab.css').trim()).replace('<!-- LAB_JS -->',()=>script);
+writeFileSync(resolve(root,'index.html'),html);
