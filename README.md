@@ -166,6 +166,6 @@ deklet.features.setParameter('emotiveOverlays','style',1); // Playful
 
 `breathing` is enabled at 0.75 intensity and 1x rate (four seconds per cycle; adjustable 0.5–1.5x). A slow local head expansion/contraction fades in while resting and fades out during swimming or explicit turns. The additional scale is bounded to ±1.8% horizontally and ±3% vertically at full intensity; it composes with Soft Body, not with propulsion forces. Roots and hidden collars receive the exact same local scale before the existing elastic deformation. Ribbon physical lengths/widths, motion equations, eye controls, and palette remain unchanged. Exact pose and disabled state remove the extra transform. The phase uses simulation time, so pause freezes breathing. This completes the six planned living-character features; Collision Avoidance remains deferred and Emotive Overlays remains experimental.
 
-## Animation Library (planned)
+## Animation Library (v0.3.2)
 
-See the [animation design standard](docs/animation-principles.md) and [four-phase implementation plan](docs/animation-library-plan.md). Engine and clips are not yet implemented in this documentation commit.
+See the [animation design standard](docs/animation-principles.md) and [four-phase implementation plan](docs/animation-library-plan.md). The Animation Library panel exposes all 12 clips, play/stop/replay, pause, speed, repeat, seeking and Play All. See [acting sheets](docs/animation-clips.md). API: `deklet.listAnimations()`, `deklet.playAnimation(id,{speed:1,repeat:false})`, `deklet.pauseAnimation()`, `deklet.seekAnimation(seconds)`, `deklet.stopAnimation()`, `deklet.getAnimationState()`, `deklet.drainAnimationEvents()`. Browser visual acceptance remains pending.

@@ -37,7 +37,7 @@ class Deklet {constructor(canvas){this.characterScale=CHARACTER_SCALE.default;th
  playAnimation(id,{speed=this.animation.speed,repeat=false}={}){const clip=getAnimation(id);this.exact=false;this.running=true;this.behavior.target=this.behavior.angleTarget=null;this.behavior.mode='idle';this.autonomousMovement.manual(true);this.animation.setSpeed(speed);this.animation.repeat=Boolean(repeat);this.animation.play(clip,this.body,this.renderer?.w??800,this.renderer?.h??600,this.characterScale??1);return this;}
  stopAnimation(){this.animation?.stop();return this;}
  pauseAnimation(value=true){if(this.animation.clip)this.animation.paused=Boolean(value);return this;}
- seekAnimation(time){this.animation.seek(time);return this;}
+ seekAnimation(time){this.animation.seek(time);if(!this.running&&this.animation.pendingSeek)this.update(FIXED);return this;}
  setAnimationSpeed(v){this.animation.setSpeed(v);return this;}
  setAnimationRepeat(v){this.animation.repeat=Boolean(v);return this;}
  getAnimationState(){return this.animation.state();}

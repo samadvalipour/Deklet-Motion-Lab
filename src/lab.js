@@ -59,8 +59,51 @@ syncCharacterSize();
 function reset(){deklet.features.reset();syncFeatures();deklet.setCharacterScale(CHARACTER_SCALE.default);syncCharacterSize();deklet.setColor("Lilac");for(let k in DEFAULTS){deklet.setParameter(k,DEFAULTS[k]);if(inputs[k]){inputs[k].input.value=DEFAULTS[k];inputs[k].out.value=DEFAULTS[k].toFixed(2)}}}
 new ResizeObserver(()=>{let r=canvas.getBoundingClientRect();const size=deklet.getSize();if(Math.abs(r.width-size.width)>1||Math.abs(r.height-size.height)>1)deklet.resize(r.width,r.height)}).observe($('stage'));
 let demo=false,step=0,lastDemo=0;function nextDemo(){let {width:w,height:h}=deklet.getSize(),targets=[[.73,.31],[.73,.70],[.28,.69],[.27,.29],[.51,.39]];let v=targets[step++%targets.length];deklet.swimTo(w*v[0],h*v[1]);lastDemo=performance.now();}function endDemo(){demo=false;$('demo').textContent=t('demo');}
-canvas.addEventListener('pointerdown',e=>{endDemo();let r=canvas.getBoundingClientRect();deklet.swimTo(e.clientX-r.left,e.clientY-r.top)});$('demo').onclick=()=>{if(demo){endDemo();deklet.stop()}else{demo=true;step=0;$('demo').textContent=t('endDemo');nextDemo()}};$('stop').onclick=()=>{endDemo();deklet.stop()};$('pose').onclick=()=>{endDemo();deklet.restoreOriginalPose()};$('idle').onclick=()=>{endDemo();deklet.idle()};$('pause').onclick=()=>{deklet.setRunning(!deklet.isRunning());$('pause').textContent=t(deklet.isRunning()?'pause':'resume')};$('reset').onclick=reset;$('rig').onchange=e=>deklet.setDebug(e.target.checked);$('refImage').src=ASSETS.reference;$('referenceToggle').onchange=e=>$('reference').classList.toggle('open',e.target.checked);
-function renderStatus(state=deklet.getState()){syncFeatures();syncCharacterSize();$('fps').textContent=t('fps',{value:Math.round(state.fps)});$('phase').textContent=t(state.exact?'pose':phaseKeys[state.phase]??'phase.expansion');$('phaseProgress').style.width=(state.exact?0:state.phaseProgress*100)+'%';$('velocity').textContent=Math.round(state.speed);$('error').textContent=(state.maxLinkError*100).toFixed(1)+'%';$('state').textContent=t(state.exact?'state.reference':!state.running?'state.paused':state.mode==='swim'?'state.swim':state.speed>8?'state.glide':'state.idle');}
+// Animation UI is registry-driven. No clip IDs or choreography in the inspector.
+const clips=deklet.listAnimations(),choice=$('animationChoice'),timeline=$('animationTimeline');
+let sequence=null,finished=false;
+for(const c of clips){const option=document.createElement('option');option.value=c.id;option.textContent=c.names[locale];choice.append(option);}
+function selectedIndex(){return Math.max(0,clips.findIndex(c=>c.id===choice.value));}
+function translateClips(){for(const option of choice.options){const c=clips.find(x=>x.id===option.value);option.textContent=c.names[locale];}}
+function cancelSequence(){sequence=null;finished=false;}
+function startClip(index,all=false){if(!all)cancelSequence();endDemo();const c=clips[index];choice.value=c.id;finished=false;deklet.playAnimation(c.id,{speed:Number($('animationSpeed').value),repeat:!all&&$('animationRepeat').checked});$('pause').textContent=t('pause');syncAnimation();}
+function syncAnimation(){
+ const s=deklet.getAnimationState(),playing=s.id!==null,paused=playing&&(s.paused||!deklet.isRunning());
+ if(playing&&choice.value!==s.id)choice.value=s.id;
+ const selected=clips[selectedIndex()],duration=playing?s.duration:selected.duration,time=playing?s.time:finished?duration:0;
+ timeline.max=duration;timeline.value=time;timeline.disabled=!playing;
+ $('animationCount').textContent=(selectedIndex()+1)+' / '+clips.length;
+ $('animationTime').textContent=time.toFixed(2)+' / '+duration.toFixed(2)+' s';
+ $('animationSpeedValue').value=Number($('animationSpeed').value).toFixed(2)+'×';
+ $('animationPause').disabled=!playing;$('animationPause').textContent=t(paused?'resume':'pause');
+ $('animationStop').disabled=!s.active&&!sequence;$('animationRepeat').disabled=Boolean(sequence);
+ $('animationAll').textContent=t(sequence?'animation.stopAll':'animation.playAll');
+ $('animationStatus').textContent=sequence?t('animation.sequence',{current:sequence.index+1,total:clips.length}):t(playing?(paused?'animation.paused':'animation.playing'):finished?'animation.finished':'animation.ready');
+}
+choice.addEventListener('change',()=>startClip(selectedIndex()));
+$('animationPlay').onclick=()=>startClip(selectedIndex());
+$('animationReplay').onclick=()=>startClip(selectedIndex());
+$('animationPrevious').onclick=()=>startClip((selectedIndex()+clips.length-1)%clips.length);
+$('animationNext').onclick=()=>startClip((selectedIndex()+1)%clips.length);
+$('animationPause').onclick=()=>{const s=deklet.getAnimationState();if(!s.id)return;if(!deklet.isRunning()){deklet.setRunning(true);deklet.pauseAnimation(false);$('pause').textContent=t('pause');}else deklet.pauseAnimation(!s.paused);syncAnimation();};
+$('animationStop').onclick=()=>{cancelSequence();deklet.stopAnimation();syncAnimation();};
+$('animationSpeed').oninput=()=>{deklet.setAnimationSpeed(Number($('animationSpeed').value));syncAnimation();};
+$('animationRepeat').onchange=()=>deklet.setAnimationRepeat($('animationRepeat').checked);
+timeline.oninput=()=>deklet.seekAnimation(Number(timeline.value));
+$('animationAll').onclick=()=>{if(sequence){cancelSequence();deklet.stopAnimation();syncAnimation();return;}sequence={index:0};$('animationRepeat').checked=false;startClip(0,true);};
+function advanceSequence(){
+ const events=deklet.drainAnimationEvents();
+ for(const event of events){
+  if(event.type==='stop'){cancelSequence();continue;}
+  if(event.type!=='end')continue;
+  if(sequence&&clips[sequence.index].id===event.id){if(sequence.index+1<clips.length){sequence.index++;startClip(sequence.index,true);}else{sequence=null;finished=true;}}
+  else if(!deklet.getAnimationState().id)finished=true;
+ }
+ if(sequence&&!deklet.getAnimationState().id&&!events.some(e=>e.type==='end'))cancelSequence();
+}
+
+canvas.addEventListener('pointerdown',e=>{cancelSequence();endDemo();let r=canvas.getBoundingClientRect();deklet.swimTo(e.clientX-r.left,e.clientY-r.top)});$('demo').onclick=()=>{cancelSequence();if(demo){endDemo();deklet.stop()}else{demo=true;step=0;$('demo').textContent=t('endDemo');nextDemo()}};$('stop').onclick=()=>{cancelSequence();endDemo();deklet.stop()};$('pose').onclick=()=>{cancelSequence();endDemo();deklet.restoreOriginalPose()};$('idle').onclick=()=>{cancelSequence();endDemo();deklet.idle()};$('pause').onclick=()=>{deklet.setRunning(!deklet.isRunning());$('pause').textContent=t(deklet.isRunning()?'pause':'resume')};$('reset').onclick=()=>{cancelSequence();deklet.stopAnimation();reset();};$('rig').onchange=e=>deklet.setDebug(e.target.checked);$('refImage').src=ASSETS.reference;$('referenceToggle').onchange=e=>$('reference').classList.toggle('open',e.target.checked);
+function renderStatus(state=deklet.getState()){syncAnimation();syncFeatures();syncCharacterSize();$('fps').textContent=t('fps',{value:Math.round(state.fps)});$('phase').textContent=t(state.exact?'pose':phaseKeys[state.phase]??'phase.expansion');$('phaseProgress').style.width=(state.exact?0:state.phaseProgress*100)+'%';$('velocity').textContent=Math.round(state.speed);$('error').textContent=(state.maxLinkError*100).toFixed(1)+'%';$('state').textContent=t(state.exact?'state.reference':!state.running||deklet.getAnimationState().paused?'state.paused':deklet.getAnimationState().id?'state.animation':state.mode==='swim'?'state.swim':state.speed>8?'state.glide':'state.idle');}
 function applyLanguage(value){
  locale=normalizeLocale(value);
  document.documentElement.lang=locale;document.documentElement.dir=LOCALES[locale].dir;
@@ -69,10 +112,10 @@ function applyLanguage(value){
  document.querySelectorAll('[data-i18n-alt]').forEach(el=>el.setAttribute('alt',t(el.dataset.i18nAlt)));
  $('language').value=locale;
  $('demo').textContent=t(demo?'endDemo':'demo');$('pause').textContent=t(deklet.isRunning()?'pause':'resume');
- syncColor(deklet.getColor());renderStatus();
+ translateClips();syncColor(deklet.getColor());renderStatus();
  try{localStorage.setItem(LANGUAGE_KEY,locale);}catch{}
 }
 $('collapseSections').addEventListener('click',()=>{document.querySelectorAll('.side details.panel').forEach(panel=>{panel.open=false;});});
 $('language').addEventListener('change',e=>applyLanguage(e.target.value));
 applyLanguage(locale);
-setInterval(()=>{const state=deklet.getState();renderStatus(state);if(demo&&state.running&&(state.mode==='idle'||performance.now()-lastDemo>9000))nextDemo()},150);
+setInterval(()=>{advanceSequence();const state=deklet.getState();renderStatus(state);if(demo&&state.running&&(state.mode==='idle'||performance.now()-lastDemo>9000))nextDemo()},150);

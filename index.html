@@ -55,15 +55,28 @@ html[dir="rtl"] .feature-toggle input:checked::after{transform:translateX(-15px)
 @media(prefers-reduced-motion:reduce){.feature-toggle input,.feature-toggle input::after{transition:none}}
 
 .feature-parameter select{width:100%;margin-top:6px;padding:7px 8px;border:1px solid var(--line);border-radius:7px;background:#25202f;color:var(--fg);font:inherit;font-size:12px;cursor:pointer}.feature-parameter select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.feature-parameter select:disabled{cursor:default}
+
+/* Animation inspector */
+.animation-controls{display:grid;gap:9px}.animation-controls>label{font-size:12px;color:var(--muted)}.animation-controls select{width:100%;min-width:0;padding:8px;border:1px solid var(--line);border-radius:8px;background:#25202f;color:var(--fg);font:inherit;font-size:12px}.animation-controls select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.animation-controls .check,.animation-controls .control{margin:2px 0}.animation-meta{display:flex;justify-content:space-between;gap:5px;color:var(--muted);font-size:11px;font-variant-numeric:tabular-nums}.animation-controls input:disabled,.animation-controls button:disabled{opacity:.45;cursor:default}.animation-controls .buttons{gap:6px}.animation-controls button{padding:7px 8px;font-size:12px}#animationTimeline{direction:ltr}#animationStatus{min-height:17px;color:var(--accent)}
 </style></head><body><header><div><h1>Deklet <span style="color:#b58cda;font-weight:400">/</span> <span data-i18n="lab">Motion Lab</span></h1><div class="sub" data-i18n="subtitle">Procedural character engine · 2.5D</div></div><div class="status"><span class="dot"></span><span class="desktop" data-i18n="offline">Offline simulation</span><span id="fps">— FPS</span><select id="language" data-i18n-aria="language" aria-label="Language"><option value="en" lang="en">English</option><option value="fa" lang="fa">فارسی</option></select></div></header><main class="layout"><section class="stage" id="stage"><canvas id="canvas" aria-label="Interactive Deklet swimming sandbox" data-i18n-aria="canvas"></canvas><div class="stage-info"><h2 data-i18n="sandbox">Swimming sandbox</h2><p data-i18n="hint">Click anywhere to swim. Click again to redirect.</p></div><div class="stage-bottom"><span id="state">IDLE / FLOATING</span><span data-i18n="links">4 RIBBONS · 20 LINKS EACH</span></div></section><aside class="side" data-i18n-aria="settings" aria-label="Settings">
 <div class="sidebar-heading"><h2 data-i18n="settings">Settings</h2><button type="button" id="collapseSections" class="quiet-button" data-i18n="collapseSections">Collapse all</button></div>
 <div class="buttons quick-actions"><button id="demo" class="primary" data-i18n="demo">Swim demo</button><button id="pause" data-i18n="pause">Pause</button></div>
+<details class="panel" id="animationPanel" open><summary><span data-i18n="animations">Animation library</span><span class="panel-chevron" aria-hidden="true"></span></summary><div class="panel-body animation-controls">
+<label for="animationChoice" data-i18n="animation.choose">Choose animation</label><select id="animationChoice"></select>
+<div class="animation-meta"><span id="animationCount" dir="ltr">1 / 12</span><span id="animationTime" dir="ltr">0.00 / 2.80 s</span></div>
+<input id="animationTimeline" type="range" min="0" max="2.8" step=".01" value="0" disabled data-i18n-aria="animation.timeline" aria-label="Timeline">
+<div class="buttons"><button id="animationPlay" class="primary" data-i18n="animation.play">Play</button><button id="animationPause" data-i18n="pause">Pause</button><button id="animationStop" data-i18n="animation.stop">Stop</button><button id="animationReplay" data-i18n="animation.replay">Replay</button></div>
+<div class="buttons"><button id="animationPrevious" data-i18n="animation.previous">Previous</button><button id="animationNext" data-i18n="animation.next">Next</button></div>
+<div class="control"><label for="animationSpeed"><span data-i18n="animation.speed">Playback speed</span><output id="animationSpeedValue" dir="ltr">1.00×</output></label><input id="animationSpeed" type="range" min=".5" max="1.5" step=".05" value="1"></div>
+<label class="check"><input type="checkbox" id="animationRepeat"><span data-i18n="animation.repeat">Repeat</span></label>
+<button type="button" id="animationAll" data-i18n="animation.playAll">Play all</button>
+<small id="animationStatus" role="status" data-i18n="animation.ready">Ready</small></div></details>
 <details class="panel" id="appearancePanel" open><summary><span data-i18n="appearance">Appearance</span><span class="panel-chevron" aria-hidden="true"></span></summary><div class="panel-body"><h2 data-i18n="color">Character color</h2><small data-i18n="palette">Vibrant Dark palette</small><div class="palette" id="palette" role="group" aria-label="Character color" data-i18n-aria="color"></div><div class="palette-label"><span id="colorName">Lilac</span><span id="colorHex" dir="ltr">#B9A0F5</span></div><div class="control"><label for="characterSize"><span data-i18n="characterSize">Character size</span><output id="characterSizeValue" for="characterSize" dir="ltr">100%</output></label><input type="range" id="characterSize" min="0.5" max="2" step="0.01" value="1"></div></div></details>
 <details class="panel" id="motionPanel"><summary><span data-i18n="controls">Motion controls</span><span class="panel-chevron" aria-hidden="true"></span></summary><div class="panel-body"><small data-i18n="controlHint">Change the physics in real time.</small><div id="controls"><div class="control-group"><h3 data-i18n="bodyMotion">Body & swimming</h3><div id="bodyControls"></div></div><div class="control-group"><h3 data-i18n="tentacleMotion">Tentacles</h3><div id="tentacleControls"></div></div><div class="control-group"><h3 data-i18n="environmentMotion">Fluid & depth</h3><div id="environmentControls"></div></div></div></div></details>
 <details class="panel" id="featuresPanel"><summary><span data-i18n="features">Features</span><span class="panel-chevron" aria-hidden="true"></span></summary><div class="panel-body"><div id="featureControls"></div></div></details>
 <details class="panel" id="behaviorPanel"><summary><span data-i18n="behavior">Behavior</span><span class="panel-chevron" aria-hidden="true"></span></summary><div class="panel-body"><div class="buttons"><button id="stop" data-i18n="stop">Glide / stop</button><button id="pose" data-i18n="pose">Original pose</button><button id="idle" data-i18n="idle">Idle</button></div></div></details>
 <details class="panel" id="diagnosticsPanel"><summary><span data-i18n="diagnostics">Diagnostics</span><span class="panel-chevron" aria-hidden="true"></span></summary><div class="panel-body"><h3 data-i18n="cycle">Swim cycle</h3><div class="phase" id="phase">Expansion</div><div class="phase-track"><span id="phaseProgress"></span></div><div class="metrics"><div class="metric"><b id="velocity">0</b><small data-i18n="velocity">Velocity · px/s</small></div><div class="metric"><b id="error">0%</b><small data-i18n="error">Max link error</small></div></div><label class="check"><input type="checkbox" id="rig"> <span data-i18n="rig">Show rig / velocity</span></label><label class="check"><input type="checkbox" id="referenceToggle"> <span data-i18n="reference">Show original reference</span></label><div class="reference" id="reference"><img class="ref" id="refImage" alt="Original Deklet character reference" data-i18n-alt="referenceAlt"></div></div></details>
-<div class="sidebar-bottom"><button id="reset" data-i18n="reset">Reset settings</button><div class="footer tiny"><span data-i18n="footer">Canvas 2D · fixed 120 Hz physics</span><span>v0.3.1</span></div></div>
+<div class="sidebar-bottom"><button id="reset" data-i18n="reset">Reset settings</button><div class="footer tiny"><span data-i18n="footer">Canvas 2D · fixed 120 Hz physics</span><span>v0.3.2</span></div></div>
 </aside></main>
 <script>
 (()=>{ 'use strict'; const modules=Object.create(null);
@@ -1065,7 +1078,7 @@ class Deklet {constructor(canvas){this.characterScale=CHARACTER_SCALE.default;th
  playAnimation(id,{speed=this.animation.speed,repeat=false}={}){const clip=getAnimation(id);this.exact=false;this.running=true;this.behavior.target=this.behavior.angleTarget=null;this.behavior.mode='idle';this.autonomousMovement.manual(true);this.animation.setSpeed(speed);this.animation.repeat=Boolean(repeat);this.animation.play(clip,this.body,this.renderer?.w??800,this.renderer?.h??600,this.characterScale??1);return this;}
  stopAnimation(){this.animation?.stop();return this;}
  pauseAnimation(value=true){if(this.animation.clip)this.animation.paused=Boolean(value);return this;}
- seekAnimation(time){this.animation.seek(time);return this;}
+ seekAnimation(time){this.animation.seek(time);if(!this.running&&this.animation.pendingSeek)this.update(FIXED);return this;}
  setAnimationSpeed(v){this.animation.setSpeed(v);return this;}
  setAnimationRepeat(v){this.animation.repeat=Boolean(v);return this;}
  getAnimationState(){return this.animation.state();}
@@ -1120,6 +1133,24 @@ modules["i18n"] = (()=>{
 // UI translation tokens. Add the same keys to every supported locale.
 const TRANSLATIONS=Object.freeze({
   "en": {
+    "animations": "Animation library",
+    "animation.choose": "Choose animation",
+    "animation.timeline": "Animation timeline",
+    "animation.play": "Play",
+    "animation.stop": "Stop",
+    "animation.replay": "Replay",
+    "animation.previous": "Previous",
+    "animation.next": "Next",
+    "animation.speed": "Playback speed",
+    "animation.repeat": "Repeat",
+    "animation.playAll": "Play all",
+    "animation.stopAll": "Stop sequence",
+    "animation.ready": "Ready",
+    "animation.playing": "Playing",
+    "animation.paused": "Paused",
+    "animation.finished": "Finished",
+    "animation.sequence": "Sequence: {current} of {total}",
+    "state.animation": "ANIMATION PLAYBACK",
     "title": "Deklet — Motion Lab",
     "lab": "Motion Lab",
     "subtitle": "Procedural character engine · 2.5D",
@@ -1217,6 +1248,24 @@ const TRANSLATIONS=Object.freeze({
     "color.Indigo": "Indigo"
   },
   "fa": {
+    "animations": "کتابخانه انیمیشن",
+    "animation.choose": "انتخاب انیمیشن",
+    "animation.timeline": "نوار زمان انیمیشن",
+    "animation.play": "پخش",
+    "animation.stop": "توقف",
+    "animation.replay": "اجرای دوباره",
+    "animation.previous": "قبلی",
+    "animation.next": "بعدی",
+    "animation.speed": "سرعت پخش",
+    "animation.repeat": "تکرار",
+    "animation.playAll": "اجرای همه",
+    "animation.stopAll": "توقف اجرای همه",
+    "animation.ready": "آماده",
+    "animation.playing": "در حال پخش",
+    "animation.paused": "مکث",
+    "animation.finished": "پایان اجرا",
+    "animation.sequence": "اجرای {current} از {total}",
+    "state.animation": "در حال اجرای انیمیشن",
     "title": "دکلت — آزمایشگاه حرکت",
     "lab": "آزمایشگاه حرکت",
     "subtitle": "موتور انیمیشن رویه‌ای کاراکتر · ۲٫۵ بعدی",
@@ -1382,8 +1431,51 @@ syncCharacterSize();
 function reset(){deklet.features.reset();syncFeatures();deklet.setCharacterScale(CHARACTER_SCALE.default);syncCharacterSize();deklet.setColor("Lilac");for(let k in DEFAULTS){deklet.setParameter(k,DEFAULTS[k]);if(inputs[k]){inputs[k].input.value=DEFAULTS[k];inputs[k].out.value=DEFAULTS[k].toFixed(2)}}}
 new ResizeObserver(()=>{let r=canvas.getBoundingClientRect();const size=deklet.getSize();if(Math.abs(r.width-size.width)>1||Math.abs(r.height-size.height)>1)deklet.resize(r.width,r.height)}).observe($('stage'));
 let demo=false,step=0,lastDemo=0;function nextDemo(){let {width:w,height:h}=deklet.getSize(),targets=[[.73,.31],[.73,.70],[.28,.69],[.27,.29],[.51,.39]];let v=targets[step++%targets.length];deklet.swimTo(w*v[0],h*v[1]);lastDemo=performance.now();}function endDemo(){demo=false;$('demo').textContent=t('demo');}
-canvas.addEventListener('pointerdown',e=>{endDemo();let r=canvas.getBoundingClientRect();deklet.swimTo(e.clientX-r.left,e.clientY-r.top)});$('demo').onclick=()=>{if(demo){endDemo();deklet.stop()}else{demo=true;step=0;$('demo').textContent=t('endDemo');nextDemo()}};$('stop').onclick=()=>{endDemo();deklet.stop()};$('pose').onclick=()=>{endDemo();deklet.restoreOriginalPose()};$('idle').onclick=()=>{endDemo();deklet.idle()};$('pause').onclick=()=>{deklet.setRunning(!deklet.isRunning());$('pause').textContent=t(deklet.isRunning()?'pause':'resume')};$('reset').onclick=reset;$('rig').onchange=e=>deklet.setDebug(e.target.checked);$('refImage').src=ASSETS.reference;$('referenceToggle').onchange=e=>$('reference').classList.toggle('open',e.target.checked);
-function renderStatus(state=deklet.getState()){syncFeatures();syncCharacterSize();$('fps').textContent=t('fps',{value:Math.round(state.fps)});$('phase').textContent=t(state.exact?'pose':phaseKeys[state.phase]??'phase.expansion');$('phaseProgress').style.width=(state.exact?0:state.phaseProgress*100)+'%';$('velocity').textContent=Math.round(state.speed);$('error').textContent=(state.maxLinkError*100).toFixed(1)+'%';$('state').textContent=t(state.exact?'state.reference':!state.running?'state.paused':state.mode==='swim'?'state.swim':state.speed>8?'state.glide':'state.idle');}
+// Animation UI is registry-driven. No clip IDs or choreography in the inspector.
+const clips=deklet.listAnimations(),choice=$('animationChoice'),timeline=$('animationTimeline');
+let sequence=null,finished=false;
+for(const c of clips){const option=document.createElement('option');option.value=c.id;option.textContent=c.names[locale];choice.append(option);}
+function selectedIndex(){return Math.max(0,clips.findIndex(c=>c.id===choice.value));}
+function translateClips(){for(const option of choice.options){const c=clips.find(x=>x.id===option.value);option.textContent=c.names[locale];}}
+function cancelSequence(){sequence=null;finished=false;}
+function startClip(index,all=false){if(!all)cancelSequence();endDemo();const c=clips[index];choice.value=c.id;finished=false;deklet.playAnimation(c.id,{speed:Number($('animationSpeed').value),repeat:!all&&$('animationRepeat').checked});$('pause').textContent=t('pause');syncAnimation();}
+function syncAnimation(){
+ const s=deklet.getAnimationState(),playing=s.id!==null,paused=playing&&(s.paused||!deklet.isRunning());
+ if(playing&&choice.value!==s.id)choice.value=s.id;
+ const selected=clips[selectedIndex()],duration=playing?s.duration:selected.duration,time=playing?s.time:finished?duration:0;
+ timeline.max=duration;timeline.value=time;timeline.disabled=!playing;
+ $('animationCount').textContent=(selectedIndex()+1)+' / '+clips.length;
+ $('animationTime').textContent=time.toFixed(2)+' / '+duration.toFixed(2)+' s';
+ $('animationSpeedValue').value=Number($('animationSpeed').value).toFixed(2)+'×';
+ $('animationPause').disabled=!playing;$('animationPause').textContent=t(paused?'resume':'pause');
+ $('animationStop').disabled=!s.active&&!sequence;$('animationRepeat').disabled=Boolean(sequence);
+ $('animationAll').textContent=t(sequence?'animation.stopAll':'animation.playAll');
+ $('animationStatus').textContent=sequence?t('animation.sequence',{current:sequence.index+1,total:clips.length}):t(playing?(paused?'animation.paused':'animation.playing'):finished?'animation.finished':'animation.ready');
+}
+choice.addEventListener('change',()=>startClip(selectedIndex()));
+$('animationPlay').onclick=()=>startClip(selectedIndex());
+$('animationReplay').onclick=()=>startClip(selectedIndex());
+$('animationPrevious').onclick=()=>startClip((selectedIndex()+clips.length-1)%clips.length);
+$('animationNext').onclick=()=>startClip((selectedIndex()+1)%clips.length);
+$('animationPause').onclick=()=>{const s=deklet.getAnimationState();if(!s.id)return;if(!deklet.isRunning()){deklet.setRunning(true);deklet.pauseAnimation(false);$('pause').textContent=t('pause');}else deklet.pauseAnimation(!s.paused);syncAnimation();};
+$('animationStop').onclick=()=>{cancelSequence();deklet.stopAnimation();syncAnimation();};
+$('animationSpeed').oninput=()=>{deklet.setAnimationSpeed(Number($('animationSpeed').value));syncAnimation();};
+$('animationRepeat').onchange=()=>deklet.setAnimationRepeat($('animationRepeat').checked);
+timeline.oninput=()=>deklet.seekAnimation(Number(timeline.value));
+$('animationAll').onclick=()=>{if(sequence){cancelSequence();deklet.stopAnimation();syncAnimation();return;}sequence={index:0};$('animationRepeat').checked=false;startClip(0,true);};
+function advanceSequence(){
+ const events=deklet.drainAnimationEvents();
+ for(const event of events){
+  if(event.type==='stop'){cancelSequence();continue;}
+  if(event.type!=='end')continue;
+  if(sequence&&clips[sequence.index].id===event.id){if(sequence.index+1<clips.length){sequence.index++;startClip(sequence.index,true);}else{sequence=null;finished=true;}}
+  else if(!deklet.getAnimationState().id)finished=true;
+ }
+ if(sequence&&!deklet.getAnimationState().id&&!events.some(e=>e.type==='end'))cancelSequence();
+}
+
+canvas.addEventListener('pointerdown',e=>{cancelSequence();endDemo();let r=canvas.getBoundingClientRect();deklet.swimTo(e.clientX-r.left,e.clientY-r.top)});$('demo').onclick=()=>{cancelSequence();if(demo){endDemo();deklet.stop()}else{demo=true;step=0;$('demo').textContent=t('endDemo');nextDemo()}};$('stop').onclick=()=>{cancelSequence();endDemo();deklet.stop()};$('pose').onclick=()=>{cancelSequence();endDemo();deklet.restoreOriginalPose()};$('idle').onclick=()=>{cancelSequence();endDemo();deklet.idle()};$('pause').onclick=()=>{deklet.setRunning(!deklet.isRunning());$('pause').textContent=t(deklet.isRunning()?'pause':'resume')};$('reset').onclick=()=>{cancelSequence();deklet.stopAnimation();reset();};$('rig').onchange=e=>deklet.setDebug(e.target.checked);$('refImage').src=ASSETS.reference;$('referenceToggle').onchange=e=>$('reference').classList.toggle('open',e.target.checked);
+function renderStatus(state=deklet.getState()){syncAnimation();syncFeatures();syncCharacterSize();$('fps').textContent=t('fps',{value:Math.round(state.fps)});$('phase').textContent=t(state.exact?'pose':phaseKeys[state.phase]??'phase.expansion');$('phaseProgress').style.width=(state.exact?0:state.phaseProgress*100)+'%';$('velocity').textContent=Math.round(state.speed);$('error').textContent=(state.maxLinkError*100).toFixed(1)+'%';$('state').textContent=t(state.exact?'state.reference':!state.running||deklet.getAnimationState().paused?'state.paused':deklet.getAnimationState().id?'state.animation':state.mode==='swim'?'state.swim':state.speed>8?'state.glide':'state.idle');}
 function applyLanguage(value){
  locale=normalizeLocale(value);
  document.documentElement.lang=locale;document.documentElement.dir=LOCALES[locale].dir;
@@ -1392,13 +1484,13 @@ function applyLanguage(value){
  document.querySelectorAll('[data-i18n-alt]').forEach(el=>el.setAttribute('alt',t(el.dataset.i18nAlt)));
  $('language').value=locale;
  $('demo').textContent=t(demo?'endDemo':'demo');$('pause').textContent=t(deklet.isRunning()?'pause':'resume');
- syncColor(deklet.getColor());renderStatus();
+ translateClips();syncColor(deklet.getColor());renderStatus();
  try{localStorage.setItem(LANGUAGE_KEY,locale);}catch{}
 }
 $('collapseSections').addEventListener('click',()=>{document.querySelectorAll('.side details.panel').forEach(panel=>{panel.open=false;});});
 $('language').addEventListener('change',e=>applyLanguage(e.target.value));
 applyLanguage(locale);
-setInterval(()=>{const state=deklet.getState();renderStatus(state);if(demo&&state.running&&(state.mode==='idle'||performance.now()-lastDemo>9000))nextDemo()},150);
+setInterval(()=>{advanceSequence();const state=deklet.getState();renderStatus(state);if(demo&&state.running&&(state.mode==='idle'||performance.now()-lastDemo>9000))nextDemo()},150);
 return {  };
 })();
 })();
