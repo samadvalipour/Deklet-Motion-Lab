@@ -51,3 +51,12 @@ deklet.features.set('freeTentacles', false);
 deklet.features.set('freeTentacles', true);
 deklet.features.setParameter('freeTentacles', 'intensity', 0.85);
 ```
+
+## Organic idle (v0.2.2)
+
+The independent `organicIdle` effect (enabled by default, 0.75 intensity) adds bounded whole-body buoyancy in idle mode. It waits until the previous glide slows, then ramps in over 1.4 seconds. Two slow oscillations per axis give a varied local float, with small pitch/roll offsets; the body is accelerated through the existing fluid integrator, so the attached rig follows naturally. No autonomous navigation or random frame jitter. Swim, explicit turn, settle, and exact reference pose take precedence. Switching off releases the local attraction through the Feature Manager's 350 ms transition; remaining momentum and tilt decay normally. Pause freezes simulation. Resizing shifts the idle anchor with the body. Motion can extend slightly beyond a nearby stage edge (no new boundary collision system).
+
+```js
+deklet.features.set('organicIdle', false);
+deklet.features.setParameter('organicIdle','intensity',0.75);
+```
