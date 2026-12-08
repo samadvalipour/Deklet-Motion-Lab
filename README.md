@@ -69,3 +69,12 @@ The independent `independentTentacles` effect (enabled by default, intensity 0.7
 deklet.features.set('independentTentacles', false);
 deklet.features.setParameter('independentTentacles','intensity',0.7);
 ```
+
+## Water current (v0.2.4)
+
+The independent `waterCurrent` feature is enabled at 0.65 intensity by default. A deterministic, slowly reversing two-dimensional flow produces fluid forces in world coordinates. The body receives the broad flow; ribbons receive local spatial shear interpolated between two samples per ribbon, with influence increasing past the two guided root links. Forces are integrated through the existing physics, not direct position writes. During navigation the body force is reduced to at most 30% and approaches zero at the target; explicit turns and settle suppress body current. Settle gradually suppresses ribbon current through the existing calm factor. The existing length and curvature constraints remain active, with additional iterations if needed. Turning the feature off fades it over 350 ms; zero influence skips flow sampling and restores prior equations. Reference pose and pause freeze simulation. This is a lightweight procedural approximation, not a full fluid simulation or a stage-boundary collision system.
+
+```js
+deklet.features.set('waterCurrent', false);
+deklet.features.setParameter('waterCurrent','intensity',0.65);
+```

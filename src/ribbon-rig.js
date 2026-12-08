@@ -1,6 +1,7 @@
 import { TAU, clamp, mix, wrap, REST_HEADING, N, CURVE_SAMPLES, ROOT_OVERLAP } from './core.js';
 import { GUIDED_LINKS, distalFreedom, freeDirection, freeSpring } from './free-tentacles.js';
 import { IndependentTentacle } from './independent-tentacles.js';
+import { sampleCurrent, ribbonCurrentGain } from './water-current.js';
 
 function cat(a,b,c,d,t){return .5*((2*b)+(-a+c)*t+(2*a-5*b+4*c-d)*t*t+(-a+3*b-3*c+d)*t*t*t)}
 function sampleRibbon(spec){const raw=[],p=spec.points,w=spec.width;let total=0;for(let i=0;i<p.length-1;i++)for(let j=0;j<12;j++){let t=j/12,a=p[Math.max(0,i-1)],b=p[i],c=p[i+1],d=p[Math.min(p.length-1,i+2)],x=cat(a[0],b[0],c[0],d[0],t)-157,y=cat(a[1],b[1],c[1],d[1],t)-110;if(raw.length)total+=Math.hypot(x-raw.at(-1).x,y-raw.at(-1).y);raw.push({x,y,w:mix(w[i],w[i+1],t),l:total})}let last=p.at(-1),q=raw.at(-1);total+=Math.hypot(last[0]-157-q.x,last[1]-110-q.y);raw.push({x:last[0]-157,y:last[1]-110,w:w.at(-1),l:total});let out=[],i=1;for(let j=0;j<=N;j++){let l=total*j/N;while(i<raw.length-1&&raw[i].l<l)i++;let a=raw[i-1],b=raw[i],t=(l-a.l)/(b.l-a.l||1);out.push({x:mix(a.x,b.x,t),y:mix(a.y,b.y,t),w:mix(a.w,b.w,t)})}return out}
@@ -28,12 +29,19 @@ class RibbonRig {constructor(spec){this.spec=spec;this.independent=new Independe
  if(independent>0)ang+=this.independent.offset(i,body);
  let q=pts[i];q.tx=prev.tx+Math.cos(ang)*len;q.ty=prev.ty+Math.sin(ang)*len;prev=q;}}
  reset(){for(const q of this.points){q.x=q.ox=q.tx;q.y=q.oy=q.ty;}}
- step(dt,body,p){let pts=this.points,s=body.scale,root=pts[0];root.x=root.ox=root.tx;root.y=root.oy=root.ty;const freedom=(p.freeTentacles??0)*body.calm;let drag=Math.exp(-dt*(3.3+4.0*p.damping+2*p.resistance)),k=28+44*(1-p.flexibility/1.5);for(let i=1;i<=N;i++){let q=pts[i],localDrag=this.independent.active?Math.pow(drag,this.independent.drag(i)):drag,vx=(q.x-q.ox)*localDrag,vy=(q.y-q.oy)*localDrag;q.ox=q.x;q.oy=q.y;let strength=k*(1.08-.40*i/N);
+ step(dt,body,p){let pts=this.points,s=body.scale,root=pts[0];root.x=root.ox=root.tx;root.y=root.oy=root.ty;const freedom=(p.freeTentacles??0)*body.calm;
+ const current=(p.waterCurrent??0)*body.calm;
+ // Two samples per ribbon per step; interpolate spatial shear along its length.
+ const tip=pts[N];
+ const rootFlow=current>0?sampleCurrent(p.currentTime??0,root.x,root.y,this.depth):null;
+ const tipFlow=current>0?sampleCurrent(p.currentTime??0,tip.x,tip.y,this.depth):null;
+ let drag=Math.exp(-dt*(3.3+4.0*p.damping+2*p.resistance)),k=28+44*(1-p.flexibility/1.5);for(let i=1;i<=N;i++){let q=pts[i],localDrag=this.independent.active?Math.pow(drag,this.independent.drag(i)):drag,vx=(q.x-q.ox)*localDrag,vy=(q.y-q.oy)*localDrag;q.ox=q.x;q.oy=q.y;let strength=k*(1.08-.40*i/N);
  if(freedom>0)strength*=freeSpring(i,freedom);
- if(this.independent.active)strength*=this.independent.stiffness(i);q.x+=vx+(q.tx-q.x)*strength*dt*dt;q.y+=vy+(q.ty-q.y)*strength*dt*dt;}
+ if(this.independent.active)strength*=this.independent.stiffness(i);q.x+=vx+(q.tx-q.x)*strength*dt*dt;q.y+=vy+(q.ty-q.y)*strength*dt*dt;
+ if(current>0){const gain=ribbonCurrentGain(i,current),u=i/N;q.x+=mix(rootFlow.x,tipFlow.x,u)*gain*dt*dt;q.y+=mix(rootFlow.y,tipFlow.y,u)*gain*dt*dt;}}
  // PBD constraints. Each segment keeps its rest length; smooth angular bounds avoid kinks.
  // Additional iterations are used only while free dynamics have influence.
- const passes=8+Math.ceil(12*Math.max(freedom,this.independent.strength*.65));
+ const passes=8+Math.ceil(12*Math.max(freedom,this.independent.strength*.65,current*.65));
  for(let pass=0;pass<passes;pass++){for(let i=1;i<=N;i++){let a=pts[i-1],b=pts[i],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||.0001,c=(d-this.lengths[i-1]*s)/d,wa=i===1?0:.5,wb=1-wa;a.x+=dx*c*wa;a.y+=dy*c*wa;b.x-=dx*c*wb;b.y-=dy*c*wb;}for(let i=1;i<N;i++){let a=pts[i-1],b=pts[i],c=pts[i+1],a1=Math.atan2(b.y-a.y,b.x-a.x),a2=Math.atan2(c.y-b.y,c.x-b.x),dif=wrap(a2-a1),max=Math.min(.48,1.45*Math.min(this.lengths[i-1],this.lengths[i])/(Math.max(a.w,b.w,c.w)*Math.max(1,this.scale)));if(Math.abs(dif)>max){let desired=a1+clamp(dif,-max,max),len=this.lengths[i]*s;c.x=mix(c.x,b.x+Math.cos(desired)*len,.45);c.y=mix(c.y,b.y+Math.sin(desired)*len,.45);}}} }
  geometry(body,p){
  // C1 quadratic B-spline through segment midpoints; evaluate the tangent analytically.
