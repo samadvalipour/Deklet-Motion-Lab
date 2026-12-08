@@ -43,7 +43,7 @@ class RibbonRig {constructor(spec){this.spec=spec;this.independent=new Independe
  // PBD constraints. Each segment keeps its rest length; smooth angular bounds avoid kinks.
  // Additional iterations are used only while free dynamics have influence.
  const passes=8+Math.ceil(12*Math.max(freedom,this.independent.strength*.65,current*.65));
- solveRibbonConstraints(pts,this.lengths,s,this.scale,passes); }
+ solveRibbonConstraints(pts,this.lengths,s,this.scale,passes,this.collar); }
 
  geometry(body,p){
  // C1 quadratic B-spline through segment midpoints; evaluate the tangent analytically.

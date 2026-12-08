@@ -30,6 +30,15 @@ test('idle and swim curvature remains smooth while retaining free tip motion',()
    for(const [k,r] of rigs.entries()){
     r.targets(b,cycle,p,p.currentTime,b.effort,false,FIXED);r.step(FIXED,b,p);
     assert.ok(delta(r.points)<.24);
+    const g=r.geometry(b,p);
+    for(let j=1;j<g.length;j++){
+     const a=g[j-1],q=g[j],dx=q.x-a.x,dy=q.y-a.y;
+     if(Math.hypot(dx,dy)<1e-8)continue;
+     for(const side of [-1,1]){
+      const ex=dx+side*(q.nx*q.w-a.nx*a.w),ey=dy+side*(q.ny*q.w-a.ny*a.w);
+      assert.ok(ex*dx+ey*dy>=-1e-8,'offset edge folds');
+     }
+    }
     assert.equal(r.points[0].x,r.points[0].tx);assert.equal(r.points[0].y,r.points[0].ty);
     for(let j=1;j<=N;j++){const a=r.points[j-1],q=r.points[j],len=r.lengths[j-1]*b.scale;assert.ok(Number.isFinite(q.x+q.y));assert.ok(Math.abs(Math.hypot(q.x-a.x,q.y-a.y)-len)/len<.08);}
     const x=r.points[N].x-b.x;ranges[k][0]=Math.min(ranges[k][0],x);ranges[k][1]=Math.max(ranges[k][1],x);

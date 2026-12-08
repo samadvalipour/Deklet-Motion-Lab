@@ -28,11 +28,21 @@ function projectCurvature(pts,i){
  const den=wa*(ax*ax+ay*ay)+bx*bx+by*by+cx*cx+cy*cy+dx*dx+dy*dy,k=-error/den*.85;
  a.x+=wa*k*ax;a.y+=wa*k*ay;b.x+=k*bx;b.y+=k*by;c.x+=k*cx;c.y+=k*cy;d.x+=k*dx;d.y+=k*dy;
 }
-function solveRibbonConstraints(pts,lengths,s,widthScale,passes){
+// Keep the first physical segment compatible with the hidden attachment collar.
+// The root and collar stay fixed; only excessive tangent mismatch is corrected.
+function projectCollar(pts,lengths,s,collar){
+ const a=pts[0],b=pts[1],x=a.x-collar.x,y=a.y-collar.y,u=b.x-a.x,v=b.y-a.y;
+ const angle=Math.atan2(x*v-y*u,x*u+y*v),error=angle-clamp(angle,-.45,.45);
+ if(Math.abs(error)<1e-6)return;
+ const theta=Math.atan2(v,u)-error*.85,L=lengths[0]*s;
+ b.x=a.x+Math.cos(theta)*L;b.y=a.y+Math.sin(theta)*L;
+}
+function solveRibbonConstraints(pts,lengths,s,widthScale,passes,collar){
  const n=pts.length-1;
  // Alternate traversal to avoid the previous one-sided downstream correction.
  for(let pass=0;pass<passes;pass++){
   const reverse=pass%2===1;
+  if(collar)projectCollar(pts,lengths,s,collar);
   for(let j=1;j<=n;j++)projectLength(pts,lengths,s,reverse?n+1-j:j);
   for(let j=1;j<n;j++)projectBend(pts,lengths,widthScale,reverse?n-j:j);
   for(let j=1;j<n-1;j++)projectCurvature(pts,reverse?n-1-j:j);
