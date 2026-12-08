@@ -4,7 +4,9 @@ import { Renderer } from './renderer.js';
 import { Body, Behavior, SwimCycle } from './physics.js';
 import { RibbonRig } from './ribbon-rig.js';
 
-class Deklet {constructor(canvas){this.params={...DEFAULTS};this.appearance=new Appearance();this.renderer=new Renderer(canvas,this.appearance);this.body=new Body(0,0,.85);this.cycle=new SwimCycle();this.rigs=RIBBONS.map(r=>new RibbonRig(r));this.behavior=new Behavior(this.body,this.params);this.time=0;this.exact=false;this.running=true;this.acc=0;this.fps=60;this.last=0;this.ready=this.appearance.ready;this.resize(canvas.clientWidth,canvas.clientHeight,true);this.restoreOriginalPose();this.exact=false;this.ready.then(()=>requestAnimationFrame(this.frame.bind(this)));}
+const CHARACTER_SCALE=Object.freeze({min:.5,max:2,default:1,step:.01});
+
+class Deklet {constructor(canvas){this.characterScale=CHARACTER_SCALE.default;this.params={...DEFAULTS};this.appearance=new Appearance();this.renderer=new Renderer(canvas,this.appearance);this.body=new Body(0,0,.85);this.cycle=new SwimCycle();this.rigs=RIBBONS.map(r=>new RibbonRig(r));this.behavior=new Behavior(this.body,this.params);this.time=0;this.exact=false;this.running=true;this.acc=0;this.fps=60;this.last=0;this.ready=this.appearance.ready;this.resize(canvas.clientWidth,canvas.clientHeight,true);this.restoreOriginalPose();this.exact=false;this.ready.then(()=>requestAnimationFrame(this.frame.bind(this)));}
  resize(w,h,first=false){let oldW=this.renderer.w,oldH=this.renderer.h;this.renderer.resize(w,h);let s=clamp(Math.min(w/650,h/520),.50,1.03)*.86;this.body.baseScale=s;if(first){this.body.x=w*.52;this.body.y=h*.38;this.body.scale=s;}else{let dx=(w-oldW)*.5,dy=(h-oldH)*.5;this.body.x+=dx;this.body.y+=dy;for(let r of this.rigs)for(let q of r.points){q.x+=dx;q.ox+=dx;q.y+=dy;q.oy+=dy;}}}
  swimTo(x,y){if(!Number.isFinite(x+y))return this;this.exact=false;this.behavior.target={x,y};this.behavior.mode='swim';this.behavior.angleTarget=null;return this;}
  turnTo(angle){if(!Number.isFinite(angle))return this;this.exact=false;this.behavior.target=null;this.behavior.mode='idle';this.behavior.angleTarget=angle;return this;}
@@ -20,6 +22,9 @@ class Deklet {constructor(canvas){this.params={...DEFAULTS};this.appearance=new 
  onColorChange(listener){this.appearance.onColorChange=listener;return this;}
  getParameter(key){return this.params[key];}
  setParameter(key,value){if(Object.hasOwn(DEFAULTS,key)&&Number.isFinite(value))this.params[key]=value;return this;}
+ // Visual size is independent of the simulation scale and viewport size.
+ setCharacterScale(value){if(Number.isFinite(value))this.characterScale=clamp(value,CHARACTER_SCALE.min,CHARACTER_SCALE.max);return this;}
+ getCharacterScale(){return this.characterScale;}
  getSize(){return {width:this.renderer.w,height:this.renderer.h};}
  setRunning(value){this.running=Boolean(value);return this;}
  isRunning(){return this.running;}
@@ -28,4 +33,4 @@ class Deklet {constructor(canvas){this.params={...DEFAULTS};this.appearance=new 
  update(dt){if(this.exact)return;this.time+=dt;this.behavior.update(dt,this.cycle);for(let r of this.rigs){r.targets(this.body,this.cycle,this.params,this.time,this.body.effort);r.step(dt,this.body,this.params);}}
  frame(now){if(!this.last)this.last=now;let dt=clamp((now-this.last)/1000,0,.05);this.last=now;if(dt>0)this.fps=mix(this.fps,1/dt,.05);if(this.running){this.acc+=dt;while(this.acc>=FIXED){this.update(FIXED);this.acc-=FIXED;}}this.renderer.draw(this);requestAnimationFrame(this.frame.bind(this));}}
 
-export { Deklet };
+export { Deklet, CHARACTER_SCALE };

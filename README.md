@@ -22,3 +22,7 @@ The lab uses the engine facade for state, parameters, colors, pause, debug, resi
 ## Localization
 
 `src/i18n.js` is the single source of truth for English and Persian UI strings. Add keys to both catalogs and use `data-i18n`, `data-i18n-aria`, or `data-i18n-alt` for markup; use `translate(locale,key,values)` for dynamic UI strings. Language selection is stored locally when browser storage is available, defaults to English, and mirrors the UI for Persian (RTL). The engine and public motion API remain language-independent. Persian uses installed Vazirmatn, Tahoma or the system fallback; no remote fonts are loaded.
+
+## Character size
+
+`deklet.setCharacterScale(value)` sets visual size from 0.5 to 2 (default 1); `deklet.getCharacterScale()` returns it. The lab slider displays the multiplier as a percentage. Scaling is a single canvas transform around the bell center, independent of simulation, depth, speed, destination, and viewport size. The full rig overlay scales with the character, while the target marker and velocity vector stay in world coordinates. Reset settings restores 100%. Large sizes may be clipped at the stage boundary.
