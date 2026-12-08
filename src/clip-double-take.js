@@ -1,0 +1,3 @@
+import { makeClip } from './animation-timeline.js';
+const doubleTake=makeClip("double-take",{"en":"Double Take","fa":"بازگشت ناگهانی نگاه"},3.5,"Pass, register a surprise, snap attention back, ease toward the original spot.",[[0,"pass"],[0.85,"recognize"],[1.12,"hold"],[1.55,"turn back"],[2.4,"inspect"],[3.15,"settle"]],{"x":[[0.85,48],[1.12,50],[1.55,28],[2.35,-14],[2.9,-8]],"y":[[0.85,-8],[1.12,-8],[1.6,-14],[2.35,4]],"rotation":[[0.85,0.16],[1.12,0.16],[1.6,-1.05],[2.3,-0.8],[2.95,0.1]],"stretch":[[0.85,0.04],[1.12,-0.09],[1.6,0.12],[2.3,-0.03]],"g1":[[1.12,0.45],[1.6,-0.5],[2.3,0.3]],"g3":[[1.12,-0.4],[1.6,0.5],[2.3,-0.3]],"expression":[[0,0],[0.85,2],[1.65,4],[3.15,0]]});
+export { doubleTake };

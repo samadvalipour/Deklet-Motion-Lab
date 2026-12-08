@@ -1,0 +1,3 @@
+import { makeClip } from './animation-timeline.js';
+const playfulLoop=makeClip("playful-loop",{"en":"Playful Loop","fa":"حلقه بازیگوشانه"},5.2,"Coil into one curved loop, complete a body revolution and float out.",[[0,"coil"],[0.65,"launch"],[1.5,"climb"],[2.5,"crest"],[3.6,"dive"],[4.6,"exit"]],{"x":[[0.65,-8],[1.5,55],[2.5,90],[3.6,30],[4.2,-28],[4.6,-12]],"y":[[0.65,8],[1.5,32],[2.5,-42],[3.6,-78],[4.2,-30],[4.6,8]],"rotation":[[0.65,-0.15],[1.5,1.25],[2.5,2.9],[3.6,4.7],[4.6,6.4],[5.2,6.283185307179586]],"stretch":[[0.65,-0.1],[1.5,0.09],[3.6,0.1],[4.6,-0.07]],"g1":[[1.5,-0.4],[2.5,0.3],[3.6,-0.4]],"g3":[[1.5,0.4],[2.5,-0.3],[3.6,0.4]],"expression":[[0,1],[4.7,0]]});
+export { playfulLoop };

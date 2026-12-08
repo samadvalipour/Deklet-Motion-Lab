@@ -50,4 +50,5 @@ Keep one active choreography in v1 rather than a general-purpose graph editor or
 - Phase 1 documentation: recorded.
 - Phase 1 engine schema/contract: design contract recorded above; code pending Phase 2.
 - Phase 2: engine and two proof clips implemented; visual review pending.
-- Phase 3, 4: pending.
+- Phase 3: all 12 clip modules registered and exercised at three playback speeds; visual review pending.
+- Phase 4: pending.

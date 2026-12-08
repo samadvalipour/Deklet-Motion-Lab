@@ -9,6 +9,7 @@ class AnimationPlayer {
   const extent=k=>Math.max(0,...(clip.tracks[k]??[]).map(v=>Math.abs(v[1])));
   const margin=Math.min(100,65*body.scale*scale),ax=Math.max(0,Math.min(body.x-margin,w-margin-body.x)),ay=Math.max(0,Math.min(body.y-margin,h-margin-body.y));
   this.anchor={x:body.x,y:body.y,angle:body.angle,travel:Math.min(1,extent('x')?ax/extent('x'):1,extent('y')?ay/extent('y'):1)};
+  if(clip.stageEdge==='left')this.anchor.travelX=Math.max(0,(body.x-24)/Math.max(1,extent('x')));
   this.entry=previous?{pose:previous,elapsed:0}:null;this.last=sampleClip(clip,0);this.events.push({type:'start',id:clip.id});
  }
  setSpeed(v){if(Number.isFinite(v))this.speed=clamp(v,.25,1.5);}
@@ -32,7 +33,7 @@ class AnimationPlayer {
   return {pose,release:false,seek};
  }
  apply(body,frame,dt,previous){
-  const p=frame.pose;if(!frame.release){const a=this.anchor,x=a.x+p.x*a.travel,y=a.y+p.y*a.travel,angle=a.angle+p.rotation;body.vx=frame.seek?0:clamp((x-previous.x)/dt,-320,320);body.vy=frame.seek?0:clamp((y-previous.y)/dt,-320,320);body.omega=frame.seek?0:clamp(wrap(angle-previous.angle)/dt,-6,6);body.x=x;body.y=y;body.angle=angle;}
+  const p=frame.pose;if(!frame.release){const a=this.anchor,x=a.x+p.x*(a.travelX??a.travel),y=a.y+p.y*a.travel,angle=a.angle+p.rotation;body.vx=frame.seek?0:clamp((x-previous.x)/dt,-320,320);body.vy=frame.seek?0:clamp((y-previous.y)/dt,-320,320);body.omega=frame.seek?0:clamp(wrap(angle-previous.angle)/dt,-6,6);body.x=x;body.y=y;body.angle=angle;}
   body.clipShape={sx:1/(1+p.stretch),sy:1+p.stretch};
  }
 }
