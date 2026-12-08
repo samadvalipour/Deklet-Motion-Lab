@@ -5,6 +5,7 @@ import { Body, Behavior, SwimCycle } from './physics.js';
 import { RibbonRig } from './ribbon-rig.js';
 import { FeatureManager } from './feature-manager.js';
 import { FEATURE_DEFINITIONS } from './feature-definitions.js';
+import { SoftBody } from './soft-body.js';
 
 const CHARACTER_SCALE=Object.freeze({min:.5,max:2,default:1,step:.01});
 
@@ -19,7 +20,7 @@ class Deklet {constructor(canvas){this.characterScale=CHARACTER_SCALE.default;th
  stop(){this.exact=false;this.behavior.mode='idle';this.behavior.target=null;this.behavior.angleTarget=null;return this;}
  idle(){return this.stop();}
  settle(){this.stop();this.behavior.mode='settle';return this;}
- restoreOriginalPose(){this.behavior.idleMotion.reset();let b=this.body;b.vx=b.vy=b.omega=b.yaw=b.pitch=b.roll=b.turnLag=b.effort=0;b.angle=REST_HEADING;b.depth=0;b.calm=1;b.scale=b.baseScale;this.behavior.target=this.behavior.angleTarget=this.behavior.lookTarget=null;this.behavior.mode='idle';this.cycle.phase=.02;this.cycle.squeeze=0;this.exact=true;for(let r of this.rigs){r.targets(b,this.cycle,this.params,0,0,true);r.reset();}return this;}
+ restoreOriginalPose(){this.behavior.idleMotion.reset();this.softBody??=new SoftBody();this.softBody.reset(this.body);let b=this.body;b.vx=b.vy=b.omega=b.yaw=b.pitch=b.roll=b.turnLag=b.effort=0;b.angle=REST_HEADING;b.depth=0;b.calm=1;b.scale=b.baseScale;this.behavior.target=this.behavior.angleTarget=this.behavior.lookTarget=null;this.behavior.mode='idle';this.cycle.phase=.02;this.cycle.squeeze=0;this.exact=true;for(let r of this.rigs){r.targets(b,this.cycle,this.params,0,0,true);r.reset();}return this;}
  getColor(){return this.appearance.color;}
  onColorChange(listener){this.appearance.onColorChange=listener;return this;}
  getParameter(key){return this.params[key];}
@@ -44,7 +45,10 @@ class Deklet {constructor(canvas){this.characterScale=CHARACTER_SCALE.default;th
   p.independentTentacles=this.features.weight('independentTentacles')*this.features.getParameter('independentTentacles','intensity');
   p.waterCurrent=this.features.weight('waterCurrent')*this.features.getParameter('waterCurrent','intensity');
   p.organicPropulsion=this.features.weight('organicPropulsion')*this.features.getParameter('organicPropulsion','intensity');
+  p.softBody=this.features.weight('softBody')*this.features.getParameter('softBody','intensity');
+  const previousVx=this.body.vx,previousVy=this.body.vy;
   this.time+=dt;p.currentTime=this.time;this.behavior.update(dt,this.cycle);
+  this.softBody.update(dt,this.body,previousVx,previousVy,p.softBody);
   for(const r of this.rigs){r.targets(this.body,this.cycle,p,this.time,this.body.effort,false,dt);r.step(dt,this.body,p);}
  }
  frame(now){if(!this.last)this.last=now;let dt=clamp((now-this.last)/1000,0,.05);this.last=now;if(dt>0)this.fps=mix(this.fps,1/dt,.05);if(this.running){this.acc+=dt;while(this.acc>=FIXED){this.update(FIXED);this.acc-=FIXED;}}this.renderer.draw(this);requestAnimationFrame(this.frame.bind(this));}}

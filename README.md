@@ -93,3 +93,12 @@ deklet.features.setParameter('organicPropulsion','intensity',0.8);
 Structural bug fix, always active: `src/ribbon-constraints.js` replaces the one-sided bend correction with symmetric position-based projections and adds a signed curvature-variation constraint across four neighboring particles. Only excess variation beyond 0.12 radians is projected, allowing broad bends and preserving free/independent motion. Solver traversal alternates direction and ends with a length pass. Root inverse mass remains zero. Feature intensities, target functions, spring/drag coefficients, render spline, body physics and original pose are unchanged. No new toggle: rig stability is not an animation style. The threshold is a solver target, not an absolute bound after interacting finite-iteration projections. This adds work per pass; browser profiling remains necessary.
 
 The attachment collar additionally limits excessive first-link tangent mismatch (0.45 rad target), avoiding folded offset edges during rapid turns while leaving distal freedom untouched. In the tested 30-second idle and redirect scenarios, the maximum signed curvature variation fell to approximately 6.94° and 11.34° respectively; all roots remained attached. No offset-edge reversals were detected in the sampled idle, normal swim or high-speed stress scenarios. This does not establish collision-free ribbons or replace browser visual QA.
+
+## Soft body (v0.2.7)
+
+The independent `softBody` feature is enabled at 0.65 intensity by default. A damped spring responds to longitudinal/lateral acceleration and angular velocity; bounded local stretch and shear relax elastically when acceleration subsides. The extra affine matrix has determinant one and applies to the complete bell, including eyes and highlights. All four attachment roots and hidden collars use the identical local deformation before the existing bell contraction/perspective transform. Maximum extra stretch is 6.5% on the local horizontal axis, with reciprocal vertical scale, and shear is bounded by 0.045 at full intensity. Existing body trajectory, rest ribbon widths/lengths, curvature solver, and bell contraction control are unchanged. Exact pose resets the spring. Off fades through the Feature Manager's 350 ms weight and restores legacy equations; paused simulation freezes the state. This is a lightweight elastic affine approximation, not a volumetric soft-body mesh.
+
+```js
+deklet.features.set('softBody', false);
+deklet.features.setParameter('softBody','intensity',0.65);
+```
