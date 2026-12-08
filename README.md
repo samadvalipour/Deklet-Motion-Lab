@@ -26,3 +26,7 @@ The lab uses the engine facade for state, parameters, colors, pause, debug, resi
 ## Character size
 
 `deklet.setCharacterScale(value)` sets visual size from 0.5 to 2 (default 1); `deklet.getCharacterScale()` returns it. The lab slider displays the multiplier as a percentage. Scaling is a single canvas transform around the bell center, independent of simulation, depth, speed, destination, and viewport size. The full rig overlay scales with the character, while the target marker and velocity vector stay in world coordinates. Reset settings restores 100%. Large sizes may be clipped at the stage boundary.
+
+## Sidebar
+
+The Motion Lab inspector uses native HTML disclosure panels: Appearance (open by default), Motion controls, Behavior, and Diagnostics. Motion sliders are grouped into body/swimming, tentacles, and fluid/depth. Demo and pause remain accessible above the panels; reset remains below. Collapse all closes every panel without changing engine state. No JavaScript framework or engine changes are needed. All labels use the shared English/Persian catalog.

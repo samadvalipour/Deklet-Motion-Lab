@@ -13,7 +13,43 @@ html[dir="rtl"] .stage-info{left:auto;right:24px;text-align:right}
 html[dir="rtl"] .control output,html[dir="rtl"] .metric b{direction:ltr;unicode-bidi:isolate}
 @media(max-width:720px){html[dir="rtl"] .side{border-right:0}header{gap:8px}.status{gap:6px}}
 @media(max-width:440px){header{height:auto;min-height:60px;padding-block:8px;flex-wrap:wrap}html[dir="rtl"] .stage-info{right:14px}}
-</style></head><body><header><div><h1>Deklet <span style="color:#b58cda;font-weight:400">/</span> <span data-i18n="lab">Motion Lab</span></h1><div class="sub" data-i18n="subtitle">Procedural character engine · 2.5D</div></div><div class="status"><span class="dot"></span><span class="desktop" data-i18n="offline">Offline simulation</span><span id="fps">— FPS</span><select id="language" data-i18n-aria="language" aria-label="Language"><option value="en" lang="en">English</option><option value="fa" lang="fa">فارسی</option></select></div></header><main class="layout"><section class="stage" id="stage"><canvas id="canvas" aria-label="Interactive Deklet swimming sandbox" data-i18n-aria="canvas"></canvas><div class="stage-info"><h2 data-i18n="sandbox">Swimming sandbox</h2><p data-i18n="hint">Click anywhere to swim. Click again to redirect.</p></div><div class="stage-bottom"><span id="state">IDLE / FLOATING</span><span data-i18n="links">4 RIBBONS · 20 LINKS EACH</span></div></section><aside class="side"><div><h2 data-i18n="color">Character color</h2><small data-i18n="palette">Vibrant Dark palette</small><div class="palette" id="palette" role="group" aria-label="Character color" data-i18n-aria="color"></div><div class="palette-label"><span id="colorName">Lilac</span><span id="colorHex" dir="ltr">#B9A0F5</span></div><div class="control"><label for="characterSize"><span data-i18n="characterSize">Character size</span><output id="characterSizeValue" for="characterSize" dir="ltr">100%</output></label><input type="range" id="characterSize" min="0.5" max="2" step="0.01" value="1"></div></div><div class="section"><h2 data-i18n="controls">Motion controls</h2><small data-i18n="controlHint">Change the physics in real time.</small><div id="controls"></div></div><div class="section"><h2 data-i18n="cycle">Swim cycle</h2><div class="phase" id="phase">Expansion</div><div class="phase-track"><span id="phaseProgress"></span></div><div class="metrics"><div class="metric"><b id="velocity">0</b><small data-i18n="velocity">Velocity · px/s</small></div><div class="metric"><b id="error">0%</b><small data-i18n="error">Max link error</small></div></div></div><div class="section"><h2 data-i18n="behavior">Behavior</h2><div class="buttons"><button id="demo" class="primary" data-i18n="demo">Swim demo</button><button id="stop" data-i18n="stop">Glide / stop</button><button id="pose" data-i18n="pose">Original pose</button><button id="idle" data-i18n="idle">Idle</button><button id="pause" data-i18n="pause">Pause</button><button id="reset" data-i18n="reset">Reset settings</button></div><label class="check"><input type="checkbox" id="rig"> <span data-i18n="rig">Show rig / velocity</span></label><label class="check"><input type="checkbox" id="referenceToggle"> <span data-i18n="reference">Show original reference</span></label><div class="reference" id="reference"><img class="ref" id="refImage" alt="Original Deklet character reference" data-i18n-alt="referenceAlt"></div></div><div class="footer tiny"><span data-i18n="footer">Canvas 2D · fixed 120 Hz physics</span><span>v0.1.5</span></div></aside></main>
+
+/* Compact disclosure-based inspector. All controls remain mounted when closed. */
+.side{padding:16px;gap:10px;display:flex;flex-direction:column;align-items:stretch}
+.side>*{flex-shrink:0}
+.sidebar-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sidebar-heading h2{margin:0;font-size:14px}
+.quiet-button{background:transparent;color:var(--muted);border:0;padding:5px 3px;font-size:11px;white-space:nowrap}
+.quiet-button:hover{background:transparent;color:var(--fg)}
+.quick-actions{margin-bottom:2px}
+.panel{border:1px solid var(--line);border-radius:9px;background:rgba(255,255,255,.015);min-width:0}
+.panel summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;font-weight:600;font-size:13px;border-radius:8px;user-select:none}
+.panel summary::-webkit-details-marker{display:none}
+.panel summary:hover{background:#25202f}
+.panel summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.panel-chevron{width:7px;height:7px;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:rotate(45deg);margin-inline:3px;flex:none}
+.panel[open]>.summary,.panel[open]>summary{border-bottom:1px solid var(--line);border-radius:8px 8px 0 0}
+.panel[open]>summary .panel-chevron{transform:rotate(225deg)}
+.panel-body{padding:12px}
+.panel-body h2,.panel-body h3{font-size:12px;font-weight:600;margin:0 0 5px;color:var(--muted)}
+.panel-body .control:last-child{margin-bottom:2px}
+.control-group{margin-top:14px}
+.control-group+.control-group{border-top:1px solid var(--line);padding-top:12px}
+.control-group h3{font-size:11px}
+.sidebar-bottom{display:grid;gap:12px;margin-top:auto;padding-top:4px}
+.sidebar-bottom>button{width:100%;font-size:12px;background:transparent;color:var(--muted)}
+.sidebar-bottom>button:hover{background:#25202f;color:var(--fg)}
+.sidebar-bottom .footer{gap:6px;align-items:flex-start}
+@media(max-width:720px){.side{display:flex;gap:10px;overflow:visible}.sidebar-bottom{margin-top:0}}
+</style></head><body><header><div><h1>Deklet <span style="color:#b58cda;font-weight:400">/</span> <span data-i18n="lab">Motion Lab</span></h1><div class="sub" data-i18n="subtitle">Procedural character engine · 2.5D</div></div><div class="status"><span class="dot"></span><span class="desktop" data-i18n="offline">Offline simulation</span><span id="fps">— FPS</span><select id="language" data-i18n-aria="language" aria-label="Language"><option value="en" lang="en">English</option><option value="fa" lang="fa">فارسی</option></select></div></header><main class="layout"><section class="stage" id="stage"><canvas id="canvas" aria-label="Interactive Deklet swimming sandbox" data-i18n-aria="canvas"></canvas><div class="stage-info"><h2 data-i18n="sandbox">Swimming sandbox</h2><p data-i18n="hint">Click anywhere to swim. Click again to redirect.</p></div><div class="stage-bottom"><span id="state">IDLE / FLOATING</span><span data-i18n="links">4 RIBBONS · 20 LINKS EACH</span></div></section><aside class="side" data-i18n-aria="settings" aria-label="Settings">
+<div class="sidebar-heading"><h2 data-i18n="settings">Settings</h2><button type="button" id="collapseSections" class="quiet-button" data-i18n="collapseSections">Collapse all</button></div>
+<div class="buttons quick-actions"><button id="demo" class="primary" data-i18n="demo">Swim demo</button><button id="pause" data-i18n="pause">Pause</button></div>
+<details class="panel" id="appearancePanel" open><summary><span data-i18n="appearance">Appearance</span><span class="panel-chevron" aria-hidden="true"></span></summary><div class="panel-body"><h2 data-i18n="color">Character color</h2><small data-i18n="palette">Vibrant Dark palette</small><div class="palette" id="palette" role="group" aria-label="Character color" data-i18n-aria="color"></div><div class="palette-label"><span id="colorName">Lilac</span><span id="colorHex" dir="ltr">#B9A0F5</span></div><div class="control"><label for="characterSize"><span data-i18n="characterSize">Character size</span><output id="characterSizeValue" for="characterSize" dir="ltr">100%</output></label><input type="range" id="characterSize" min="0.5" max="2" step="0.01" value="1"></div></div></details>
+<details class="panel" id="motionPanel"><summary><span data-i18n="controls">Motion controls</span><span class="panel-chevron" aria-hidden="true"></span></summary><div class="panel-body"><small data-i18n="controlHint">Change the physics in real time.</small><div id="controls"><div class="control-group"><h3 data-i18n="bodyMotion">Body & swimming</h3><div id="bodyControls"></div></div><div class="control-group"><h3 data-i18n="tentacleMotion">Tentacles</h3><div id="tentacleControls"></div></div><div class="control-group"><h3 data-i18n="environmentMotion">Fluid & depth</h3><div id="environmentControls"></div></div></div></div></details>
+<details class="panel" id="behaviorPanel"><summary><span data-i18n="behavior">Behavior</span><span class="panel-chevron" aria-hidden="true"></span></summary><div class="panel-body"><div class="buttons"><button id="stop" data-i18n="stop">Glide / stop</button><button id="pose" data-i18n="pose">Original pose</button><button id="idle" data-i18n="idle">Idle</button></div></div></details>
+<details class="panel" id="diagnosticsPanel"><summary><span data-i18n="diagnostics">Diagnostics</span><span class="panel-chevron" aria-hidden="true"></span></summary><div class="panel-body"><h3 data-i18n="cycle">Swim cycle</h3><div class="phase" id="phase">Expansion</div><div class="phase-track"><span id="phaseProgress"></span></div><div class="metrics"><div class="metric"><b id="velocity">0</b><small data-i18n="velocity">Velocity · px/s</small></div><div class="metric"><b id="error">0%</b><small data-i18n="error">Max link error</small></div></div><label class="check"><input type="checkbox" id="rig"> <span data-i18n="rig">Show rig / velocity</span></label><label class="check"><input type="checkbox" id="referenceToggle"> <span data-i18n="reference">Show original reference</span></label><div class="reference" id="reference"><img class="ref" id="refImage" alt="Original Deklet character reference" data-i18n-alt="referenceAlt"></div></div></details>
+<div class="sidebar-bottom"><button id="reset" data-i18n="reset">Reset settings</button><div class="footer tiny"><span data-i18n="footer">Canvas 2D · fixed 120 Hz physics</span><span>v0.1.6</span></div></div>
+</aside></main>
 <script>
 (()=>{ 'use strict'; const modules=Object.create(null);
 modules["core"] = (()=>{
@@ -165,6 +201,13 @@ const TRANSLATIONS=Object.freeze({
     "links": "4 RIBBONS · 20 LINKS EACH",
     "color": "Character color",
     "characterSize": "Character size",
+    "settings": "Settings",
+    "collapseSections": "Collapse all",
+    "appearance": "Appearance",
+    "bodyMotion": "Body & swimming",
+    "tentacleMotion": "Tentacles",
+    "environmentMotion": "Fluid & depth",
+    "diagnostics": "Diagnostics",
     "palette": "Vibrant Dark palette",
     "controls": "Motion controls",
     "controlHint": "Change the physics in real time.",
@@ -225,6 +268,13 @@ const TRANSLATIONS=Object.freeze({
     "links": "۴ شاخک · هرکدام ۲۰ اتصال",
     "color": "رنگ کاراکتر",
     "characterSize": "اندازه کاراکتر",
+    "settings": "تنظیمات",
+    "collapseSections": "بستن همه",
+    "appearance": "ظاهر",
+    "bodyMotion": "بدن و شنا",
+    "tentacleMotion": "شاخک‌ها",
+    "environmentMotion": "سیال و عمق",
+    "diagnostics": "ابزارهای آزمایش",
     "palette": "پالت رنگی Vibrant Dark",
     "controls": "کنترل حرکت",
     "controlHint": "تنظیم فیزیک در لحظه",
@@ -293,7 +343,8 @@ let locale='en';try{locale=normalizeLocale(localStorage.getItem(LANGUAGE_KEY));}
 const t=(key,values)=>translate(locale,key,values);
 const phaseKeys={'Expansion':'phase.expansion','Contraction':'phase.contraction','Propulsion':'phase.propulsion','Recovery / glide':'phase.recovery'};
 for(const choice of PALETTE){const button=document.createElement("button");button.type="button";button.style.setProperty("--swatch",choice.hex);button.title=t("color."+choice.name)+" · "+choice.hex;button.setAttribute("aria-label",button.title);button.addEventListener("click",()=>deklet.setColor(choice.hex));$("palette").append(button);swatches.push([button,choice]);}function syncColor(choice){for(const [button,item] of swatches){button.setAttribute("aria-pressed",String(choice===item));button.title=t("color."+item.name)+" · "+item.hex;button.setAttribute("aria-label",button.title);}$("colorName").textContent=t("color."+choice.name);$("colorHex").textContent=choice.hex;}deklet.onColorChange(syncColor);syncColor(deklet.getColor());const inputs={};const config=[['speed','param.speed',.3,2.3],['propulsion','param.propulsion',.2,2],['contraction','param.contraction',0,1.5],['wave','param.wave',0,1.5],['flexibility','param.flexibility',.15,1.5],['resistance','param.resistance',0,1.6],['damping','param.damping',0,1.6],['turning','param.turning',.2,2.2],['perspective','param.perspective',0,1.4]];
-for(const [k,name,min,max] of config){let div=document.createElement('div');div.className='control';let label=document.createElement('label'),text=document.createElement('span'),out=document.createElement('output'),input=document.createElement('input');text.textContent=t(name);text.dataset.i18n=name;input.type='range';input.id='param-'+k;label.htmlFor=input.id;input.min=min;input.max=max;input.step='.01';input.value=deklet.getParameter(k);out.value=Number(input.value).toFixed(2);label.append(text,out);input.addEventListener('input',()=>{deklet.setParameter(k,Number(input.value));out.value=Number(input.value).toFixed(2)});div.append(label,input);$('controls').append(div);inputs[k]={input,out};}
+const controlGroups={speed:'bodyControls',propulsion:'bodyControls',contraction:'bodyControls',turning:'bodyControls',wave:'tentacleControls',flexibility:'tentacleControls',resistance:'environmentControls',damping:'environmentControls',perspective:'environmentControls'};
+for(const [k,name,min,max] of config){let div=document.createElement('div');div.className='control';let label=document.createElement('label'),text=document.createElement('span'),out=document.createElement('output'),input=document.createElement('input');text.textContent=t(name);text.dataset.i18n=name;input.type='range';input.id='param-'+k;label.htmlFor=input.id;input.min=min;input.max=max;input.step='.01';input.value=deklet.getParameter(k);out.value=Number(input.value).toFixed(2);label.append(text,out);input.addEventListener('input',()=>{deklet.setParameter(k,Number(input.value));out.value=Number(input.value).toFixed(2)});div.append(label,input);$(controlGroups[k]).append(div);inputs[k]={input,out};}
 const sizeInput=$('characterSize'),sizeOutput=$('characterSizeValue');
 sizeInput.min=CHARACTER_SCALE.min;sizeInput.max=CHARACTER_SCALE.max;sizeInput.step=CHARACTER_SCALE.step;
 function syncCharacterSize(){const value=deklet.getCharacterScale();if(Number(sizeInput.value)!==value)sizeInput.value=value;sizeOutput.value=Math.round(value*100)+'%';}
@@ -315,6 +366,7 @@ function applyLanguage(value){
  syncColor(deklet.getColor());renderStatus();
  try{localStorage.setItem(LANGUAGE_KEY,locale);}catch{}
 }
+$('collapseSections').addEventListener('click',()=>{document.querySelectorAll('.side details.panel').forEach(panel=>{panel.open=false;});});
 $('language').addEventListener('change',e=>applyLanguage(e.target.value));
 applyLanguage(locale);
 setInterval(()=>{const state=deklet.getState();renderStatus(state);if(demo&&state.running&&(state.mode==='idle'||performance.now()-lastDemo>9000))nextDemo()},150);
