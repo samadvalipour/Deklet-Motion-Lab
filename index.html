@@ -61,7 +61,7 @@ html[dir="rtl"] .feature-toggle input:checked::after{transform:translateX(-15px)
 <details class="panel" id="featuresPanel"><summary><span data-i18n="features">Features</span><span class="panel-chevron" aria-hidden="true"></span></summary><div class="panel-body"><div id="featureControls"></div></div></details>
 <details class="panel" id="behaviorPanel"><summary><span data-i18n="behavior">Behavior</span><span class="panel-chevron" aria-hidden="true"></span></summary><div class="panel-body"><div class="buttons"><button id="stop" data-i18n="stop">Glide / stop</button><button id="pose" data-i18n="pose">Original pose</button><button id="idle" data-i18n="idle">Idle</button></div></div></details>
 <details class="panel" id="diagnosticsPanel"><summary><span data-i18n="diagnostics">Diagnostics</span><span class="panel-chevron" aria-hidden="true"></span></summary><div class="panel-body"><h3 data-i18n="cycle">Swim cycle</h3><div class="phase" id="phase">Expansion</div><div class="phase-track"><span id="phaseProgress"></span></div><div class="metrics"><div class="metric"><b id="velocity">0</b><small data-i18n="velocity">Velocity · px/s</small></div><div class="metric"><b id="error">0%</b><small data-i18n="error">Max link error</small></div></div><label class="check"><input type="checkbox" id="rig"> <span data-i18n="rig">Show rig / velocity</span></label><label class="check"><input type="checkbox" id="referenceToggle"> <span data-i18n="reference">Show original reference</span></label><div class="reference" id="reference"><img class="ref" id="refImage" alt="Original Deklet character reference" data-i18n-alt="referenceAlt"></div></div></details>
-<div class="sidebar-bottom"><button id="reset" data-i18n="reset">Reset settings</button><div class="footer tiny"><span data-i18n="footer">Canvas 2D · fixed 120 Hz physics</span><span>v0.2.4</span></div></div>
+<div class="sidebar-bottom"><button id="reset" data-i18n="reset">Reset settings</button><div class="footer tiny"><span data-i18n="footer">Canvas 2D · fixed 120 Hz physics</span><span>v0.2.5</span></div></div>
 </aside></main>
 <script>
 (()=>{ 'use strict'; const modules=Object.create(null);
@@ -278,20 +278,45 @@ class OrganicIdle {
 return { OrganicIdle };
 })();
 
+modules["organic-propulsion"] = (()=>{
+const { clamp, mix, smooth } = modules["core"];
+
+// The contraction's rising edge creates the jet; recovery is mostly passive.
+// A small continuous drive retains steering authority between pulses.
+function organicSqueeze(phase){
+ return phase<.22?0:phase<.43?smooth((phase-.22)/.21):phase<.96?1-smooth((phase-.43)/.53):0;
+}
+function organicPulse(phase){
+ return phase<=.22||phase>=.51?0:phase<.33?smooth((phase-.22)/.11):1-smooth((phase-.33)/.18);
+}
+function propulsionBlend(amount,distance){return clamp(amount,0,1)*smooth((distance-20)/85);}
+function organicThrust(goalSpeed,drag,phase){return goalSpeed*drag*(.12+4.3*organicPulse(phase));}
+function glideDrag(drag,phase,blend){return drag*mix(1,.72+.28*organicPulse(phase),blend);}
+return { organicSqueeze, organicPulse, propulsionBlend, organicThrust, glideDrag };
+})();
+
 modules["physics"] = (()=>{
 const { clamp, mix, smooth, wrap, REST_HEADING } = modules["core"];
 const { OrganicIdle } = modules["organic-idle"];
 const { bodyCurrent } = modules["water-current"];
+const { organicSqueeze, propulsionBlend, organicThrust, glideDrag } = modules["organic-propulsion"];
 
 // A continuous, asymmetric pulse. Rapid contraction, then long recovery/glide.
-class SwimCycle {constructor(){this.phase=.02;this.squeeze=0;this.thrust=0;this.label='Expansion'} update(dt,effort,p){this.phase=(this.phase+dt*(.41+.52*effort)*Math.sqrt(p.speed))%1;let t=this.phase;let c=t<.22?0:t<.41?smooth((t-.22)/.19):t<.54?1-smooth((t-.41)/.13)*.20: .8*(1-smooth((t-.54)/.46));this.squeeze=c*p.contraction*(.18+.82*effort);this.thrust=t>.25&&t<.55?Math.sin(Math.PI*(t-.25)/.30)**1.5:0;this.label=t<.22?'Expansion':t<.41?'Contraction':t<.55?'Propulsion':'Recovery / glide';}}
+class SwimCycle {constructor(){this.phase=.02;this.squeeze=0;this.thrust=0;this.label='Expansion'} update(dt,effort,p){this.phase=(this.phase+dt*(.41+.52*effort)*Math.sqrt(p.speed))%1;let t=this.phase;let c=t<.22?0:t<.41?smooth((t-.22)/.19):t<.54?1-smooth((t-.41)/.13)*.20: .8*(1-smooth((t-.54)/.46));const organic=(p.organicPropulsion??0)*smooth(effort/.25);
+ if(organic>0)c=mix(c,organicSqueeze(t),organic);
+ this.squeeze=c*p.contraction*(.18+.82*effort);this.thrust=t>.25&&t<.55?Math.sin(Math.PI*(t-.25)/.30)**1.5:0;this.label=t<.22?'Expansion':t<.41?'Contraction':t<.55?'Propulsion':'Recovery / glide';}}
 
 class Body {constructor(x,y,s){this.x=x;this.y=y;this.vx=0;this.vy=0;this.angle=REST_HEADING;this.omega=0;this.scale=this.baseScale=s;this.yaw=0;this.pitch=0;this.roll=0;this.turnLag=0;this.depth=0;this.effort=0;this.calm=1;}}
 class Behavior {constructor(body,p){this.body=body;this.p=p;this.mode='idle';this.target=null;this.angleTarget=null;this.lookTarget=null;this.idleMotion=new OrganicIdle();}
  update(dt,cycle){let b=this.body,p=this.p;let dx=this.target?this.target.x-b.x:0,dy=this.target?this.target.y-b.y:0,dist=Math.hypot(dx,dy),vel=Math.hypot(b.vx,b.vy);let active=this.mode==='swim'&&this.target;
  const floating=this.idleMotion.update(dt,b,this.mode==='idle'&&!this.target&&this.angleTarget===null,p.organicIdle??0);
  let desired=active?Math.atan2(dy,dx):this.angleTarget??b.angle;let maxSpeed=155*p.speed,brake=125+80*p.resistance;let goalSpeed=active?Math.min(maxSpeed,Math.sqrt(2*brake*Math.max(0,dist-5)),dist*2.3):0;let effort=active?clamp((goalSpeed-vel*.36)/maxSpeed,0,1):0;b.effort=mix(b.effort,effort,1-Math.exp(-dt*4));let error=wrap(desired-b.angle);let turnK=12*p.turning,turnD=5.8*Math.sqrt(p.turning);b.omega=clamp(b.omega+(error*turnK-b.omega*turnD)*dt,-3.3*p.turning,3.3*p.turning);b.angle+=b.omega*dt;b.turnLag=mix(b.turnLag,b.omega,1-Math.exp(-dt*3));b.calm=mix(b.calm,this.mode==='settle'?0:1,1-Math.exp(-dt*2));cycle.update(dt,b.effort,p);cycle.squeeze*=b.calm;let yawGoal=clamp(Math.sin(b.angle-REST_HEADING)*.85+b.omega*.12,-1,1),pitchGoal=clamp(-Math.cos(b.angle)*.24+vel/maxSpeed*.17,-.45,.45);if(floating)pitchGoal+=this.idleMotion.pitch;
- b.yaw=mix(b.yaw,yawGoal,1-Math.exp(-dt*4));b.pitch=mix(b.pitch,pitchGoal,1-Math.exp(-dt*3));b.roll=mix(b.roll,floating?b.omega*.07+this.idleMotion.roll:b.omega*.07,1-Math.exp(-dt*5));b.scale=mix(b.scale,b.baseScale*(1+b.depth*.22),1-Math.exp(-dt*3));let drag=1.12+1.55*p.resistance;let ax=0,ay=0;if(active&&dist>2){let ux=dx/dist,uy=dy/dist;let alignment=clamp((Math.cos(error)+.25)/1.25,0,1);let thrust=(goalSpeed*drag*.56+cycle.thrust*maxSpeed*drag*1.5)*p.propulsion*alignment*clamp(dist/62,0,1);let forward=b.vx*Math.cos(b.angle)+b.vy*Math.sin(b.angle);thrust*=clamp((goalSpeed*1.25-forward)/(Math.max(25,goalSpeed*.8)),0,1);ax=Math.cos(b.angle)*thrust;ay=Math.sin(b.angle)*thrust;let cross=-Math.sin(b.angle)*b.vx+Math.cos(b.angle)*b.vy;ax+=Math.sin(b.angle)*cross*1.15;ay-=Math.cos(b.angle)*cross*1.15;if(dist<85){ax+=(ux*goalSpeed-b.vx)*2.5;ay+=(uy*goalSpeed-b.vy)*2.5;}}else if(this.mode==='settle')drag+=4;
+ b.yaw=mix(b.yaw,yawGoal,1-Math.exp(-dt*4));b.pitch=mix(b.pitch,pitchGoal,1-Math.exp(-dt*3));b.roll=mix(b.roll,floating?b.omega*.07+this.idleMotion.roll:b.omega*.07,1-Math.exp(-dt*5));b.scale=mix(b.scale,b.baseScale*(1+b.depth*.22),1-Math.exp(-dt*3));let drag=1.12+1.55*p.resistance;let ax=0,ay=0;if(active&&dist>2){let ux=dx/dist,uy=dy/dist;let alignment=clamp((Math.cos(error)+.25)/1.25,0,1);let drive=goalSpeed*drag*.56+cycle.thrust*maxSpeed*drag*1.5;
+ const organic=propulsionBlend(p.organicPropulsion??0,dist);
+ if(organic>0)drive=mix(drive,organicThrust(goalSpeed,drag,cycle.phase),organic);
+ let thrust=drive*p.propulsion*alignment*clamp(dist/62,0,1);let forward=b.vx*Math.cos(b.angle)+b.vy*Math.sin(b.angle);thrust*=clamp((goalSpeed*1.25-forward)/(Math.max(25,goalSpeed*.8)),0,1);ax=Math.cos(b.angle)*thrust;ay=Math.sin(b.angle)*thrust;let cross=-Math.sin(b.angle)*b.vx+Math.cos(b.angle)*b.vy;ax+=Math.sin(b.angle)*cross*1.15;ay-=Math.cos(b.angle)*cross*1.15;if(dist<85){ax+=(ux*goalSpeed-b.vx)*2.5;ay+=(uy*goalSpeed-b.vy)*2.5;}
+ if(organic>0)drag=glideDrag(drag,cycle.phase,organic);
+ }else if(this.mode==='settle')drag+=4;
  if(floating){ax+=this.idleMotion.ax;ay+=this.idleMotion.ay;}
  if(p.waterCurrent>0){const force=bodyCurrent(p.currentTime??0,p.waterCurrent,this.mode,dist,this.angleTarget!==null);ax+=force.x;ay+=force.y;}
  b.vx+=(ax-b.vx*drag)*dt;b.vy+=(ay-b.vy*drag)*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;if(active&&dist<6&&vel<10){this.mode='idle';this.target=null;} }
@@ -394,7 +419,8 @@ const FEATURE_DEFINITIONS=Object.freeze([
  Object.freeze({id:'freeTentacles',labelKey:'feature.freeTentacles',enabled:true,transitionSeconds:.35,parameters:Object.freeze({intensity:Object.freeze({labelKey:'feature.intensity',min:0,max:1,step:.01,default:.85})})}),
  Object.freeze({id:'organicIdle',labelKey:'feature.organicIdle',enabled:true,transitionSeconds:.35,parameters:Object.freeze({intensity:Object.freeze({labelKey:'feature.intensity',min:0,max:1,step:.01,default:.75})})}),
  Object.freeze({id:'independentTentacles',labelKey:'feature.independentTentacles',enabled:true,transitionSeconds:.35,parameters:Object.freeze({intensity:Object.freeze({labelKey:'feature.intensity',min:0,max:1,step:.01,default:.7})})}),
- Object.freeze({id:'waterCurrent',labelKey:'feature.waterCurrent',enabled:true,transitionSeconds:.35,parameters:Object.freeze({intensity:Object.freeze({labelKey:'feature.intensity',min:0,max:1,step:.01,default:.65})})})
+ Object.freeze({id:'waterCurrent',labelKey:'feature.waterCurrent',enabled:true,transitionSeconds:.35,parameters:Object.freeze({intensity:Object.freeze({labelKey:'feature.intensity',min:0,max:1,step:.01,default:.65})})}),
+ Object.freeze({id:'organicPropulsion',labelKey:'feature.organicPropulsion',enabled:true,transitionSeconds:.35,parameters:Object.freeze({intensity:Object.freeze({labelKey:'feature.intensity',min:0,max:1,step:.01,default:.8})})})
 ]);
 return { FEATURE_DEFINITIONS };
 })();
@@ -445,6 +471,7 @@ class Deklet {constructor(canvas){this.characterScale=CHARACTER_SCALE.default;th
   p.organicIdle=this.features.weight('organicIdle')*this.features.getParameter('organicIdle','intensity');
   p.independentTentacles=this.features.weight('independentTentacles')*this.features.getParameter('independentTentacles','intensity');
   p.waterCurrent=this.features.weight('waterCurrent')*this.features.getParameter('waterCurrent','intensity');
+  p.organicPropulsion=this.features.weight('organicPropulsion')*this.features.getParameter('organicPropulsion','intensity');
   this.time+=dt;p.currentTime=this.time;this.behavior.update(dt,this.cycle);
   for(const r of this.rigs){r.targets(this.body,this.cycle,p,this.time,this.body.effort,false,dt);r.step(dt,this.body,p);}
  }
@@ -474,6 +501,7 @@ const TRANSLATIONS=Object.freeze({
     "feature.organicIdle": "Organic idle",
     "feature.independentTentacles": "Independent tentacles",
     "feature.waterCurrent": "Water current",
+    "feature.organicPropulsion": "Organic propulsion",
     "feature.intensity": "Intensity",
     "settings": "Settings",
     "collapseSections": "Collapse all",
@@ -549,6 +577,7 @@ const TRANSLATIONS=Object.freeze({
     "feature.organicIdle": "شناوری طبیعی بدن",
     "feature.independentTentacles": "حرکت مستقل شاخک‌ها",
     "feature.waterCurrent": "جریان آب",
+    "feature.organicPropulsion": "پیشرانش طبیعی",
     "feature.intensity": "شدت",
     "settings": "تنظیمات",
     "collapseSections": "بستن همه",

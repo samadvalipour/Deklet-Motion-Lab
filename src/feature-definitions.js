@@ -7,6 +7,7 @@ const FEATURE_DEFINITIONS=Object.freeze([
  Object.freeze({id:'freeTentacles',labelKey:'feature.freeTentacles',enabled:true,transitionSeconds:.35,parameters:Object.freeze({intensity:Object.freeze({labelKey:'feature.intensity',min:0,max:1,step:.01,default:.85})})}),
  Object.freeze({id:'organicIdle',labelKey:'feature.organicIdle',enabled:true,transitionSeconds:.35,parameters:Object.freeze({intensity:Object.freeze({labelKey:'feature.intensity',min:0,max:1,step:.01,default:.75})})}),
  Object.freeze({id:'independentTentacles',labelKey:'feature.independentTentacles',enabled:true,transitionSeconds:.35,parameters:Object.freeze({intensity:Object.freeze({labelKey:'feature.intensity',min:0,max:1,step:.01,default:.7})})}),
- Object.freeze({id:'waterCurrent',labelKey:'feature.waterCurrent',enabled:true,transitionSeconds:.35,parameters:Object.freeze({intensity:Object.freeze({labelKey:'feature.intensity',min:0,max:1,step:.01,default:.65})})})
+ Object.freeze({id:'waterCurrent',labelKey:'feature.waterCurrent',enabled:true,transitionSeconds:.35,parameters:Object.freeze({intensity:Object.freeze({labelKey:'feature.intensity',min:0,max:1,step:.01,default:.65})})}),
+ Object.freeze({id:'organicPropulsion',labelKey:'feature.organicPropulsion',enabled:true,transitionSeconds:.35,parameters:Object.freeze({intensity:Object.freeze({labelKey:'feature.intensity',min:0,max:1,step:.01,default:.8})})})
 ]);
 export { FEATURE_DEFINITIONS };

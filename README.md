@@ -78,3 +78,12 @@ The independent `waterCurrent` feature is enabled at 0.65 intensity by default. 
 deklet.features.set('waterCurrent', false);
 deklet.features.setParameter('waterCurrent','intensity',0.65);
 ```
+
+## Organic propulsion (v0.2.5)
+
+The independent `organicPropulsion` effect is enabled at 0.80 intensity by default. The bell contracts rapidly and recovers more slowly; the jet pulse peaks during contraction, followed by a low-drive, lower-drag glide. Phase remains continuous and the existing steering, propulsion-strength setting, alignment, speed cap and destination braking are retained. The new force fades toward the legacy drive near the destination; the visual squeeze still respects the separate Bell Contraction feature. At zero intensity or after the 350 ms disable blend, legacy equations apply exactly. No new force is applied in idle or settle. Existing positions and momentum are never teleported. This is a stylized physical approximation, not a measured jellyfish hydrodynamic model.
+
+```js
+deklet.features.set('organicPropulsion', false);
+deklet.features.setParameter('organicPropulsion','intensity',0.8);
+```

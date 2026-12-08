@@ -43,6 +43,7 @@ class Deklet {constructor(canvas){this.characterScale=CHARACTER_SCALE.default;th
   p.organicIdle=this.features.weight('organicIdle')*this.features.getParameter('organicIdle','intensity');
   p.independentTentacles=this.features.weight('independentTentacles')*this.features.getParameter('independentTentacles','intensity');
   p.waterCurrent=this.features.weight('waterCurrent')*this.features.getParameter('waterCurrent','intensity');
+  p.organicPropulsion=this.features.weight('organicPropulsion')*this.features.getParameter('organicPropulsion','intensity');
   this.time+=dt;p.currentTime=this.time;this.behavior.update(dt,this.cycle);
   for(const r of this.rigs){r.targets(this.body,this.cycle,p,this.time,this.body.effort,false,dt);r.step(dt,this.body,p);}
  }
