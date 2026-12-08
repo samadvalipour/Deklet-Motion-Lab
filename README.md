@@ -169,3 +169,5 @@ deklet.features.setParameter('emotiveOverlays','style',1); // Playful
 ## Animation Library (v0.3.2)
 
 See the [animation design standard](docs/animation-principles.md) and [four-phase implementation plan](docs/animation-library-plan.md). The Animation Library panel exposes all 12 clips, play/stop/replay, pause, speed, repeat, seeking and Play All. See [acting sheets](docs/animation-clips.md). API: `deklet.listAnimations()`, `deklet.playAnimation(id,{speed:1,repeat:false})`, `deklet.pauseAnimation()`, `deklet.seekAnimation(seconds)`, `deklet.stopAnimation()`, `deklet.getAnimationState()`, `deklet.drainAnimationEvents()`. Browser visual acceptance remains pending.
+
+[Animation Library validation report](docs/animation-validation.md): executed checks and remaining visual acceptance.
