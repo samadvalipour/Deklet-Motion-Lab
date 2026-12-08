@@ -41,3 +41,13 @@ deklet.features.set('bellContraction', true);
 deklet.features.setParameter('bellContraction', 'intensity', 0.8);
 deklet.features.get('bellContraction');
 ```
+
+## Free tentacles (v0.2.1)
+
+The independent `freeTentacles` feature is enabled at 0.85 intensity by default. The two short root links receive additional guidance, preserving the existing attachment collar. Further down each ribbon, rest-pose attraction progressively decreases and the target direction blends toward a slow phase-offset sway and velocity-dependent trailing direction. The original wave effect remains separately controllable. Length/curvature constraints are retained with additional solver iterations while the effect is active. Rendering geometry, width profiles and head/body physics are unchanged. Turning the feature off fades its influence over 350 ms; with zero influence, the original target and constraint formulas are used. Existing positions and momentum settle naturally rather than being teleported. Exact reference pose bypasses the feature. Controls and labels appear automatically in the bilingual Features panel.
+
+```js
+deklet.features.set('freeTentacles', false);
+deklet.features.set('freeTentacles', true);
+deklet.features.setParameter('freeTentacles', 'intensity', 0.85);
+```

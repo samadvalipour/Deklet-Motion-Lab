@@ -39,6 +39,7 @@ class Deklet {constructor(canvas){this.characterScale=CHARACTER_SCALE.default;th
   const p=Object.assign(this.effectiveParams,this.params);
   p.contraction*=this.features.weight('bellContraction');
   p.wave*=this.features.weight('tentacleWave');
+  p.freeTentacles=this.features.weight('freeTentacles')*this.features.getParameter('freeTentacles','intensity');
   this.time+=dt;this.behavior.update(dt,this.cycle);
   for(const r of this.rigs){r.targets(this.body,this.cycle,p,this.time,this.body.effort);r.step(dt,this.body,p);}
  }

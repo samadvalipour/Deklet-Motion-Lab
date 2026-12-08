@@ -1,4 +1,5 @@
 import { TAU, clamp, mix, wrap, REST_HEADING, N, CURVE_SAMPLES, ROOT_OVERLAP } from './core.js';
+import { GUIDED_LINKS, distalFreedom, freeDirection, freeSpring } from './free-tentacles.js';
 
 function cat(a,b,c,d,t){return .5*((2*b)+(-a+c)*t+(2*a-5*b+4*c-d)*t*t+(-a+3*b-3*c+d)*t*t*t)}
 function sampleRibbon(spec){const raw=[],p=spec.points,w=spec.width;let total=0;for(let i=0;i<p.length-1;i++)for(let j=0;j<12;j++){let t=j/12,a=p[Math.max(0,i-1)],b=p[i],c=p[i+1],d=p[Math.min(p.length-1,i+2)],x=cat(a[0],b[0],c[0],d[0],t)-157,y=cat(a[1],b[1],c[1],d[1],t)-110;if(raw.length)total+=Math.hypot(x-raw.at(-1).x,y-raw.at(-1).y);raw.push({x,y,w:mix(w[i],w[i+1],t),l:total})}let last=p.at(-1),q=raw.at(-1);total+=Math.hypot(last[0]-157-q.x,last[1]-110-q.y);raw.push({x:last[0]-157,y:last[1]-110,w:w.at(-1),l:total});let out=[],i=1;for(let j=0;j<=N;j++){let l=total*j/N;while(i<raw.length-1&&raw[i].l<l)i++;let a=raw[i-1],b=raw[i],t=(l-a.l)/(b.l-a.l||1);out.push({x:mix(a.x,b.x,t),y:mix(a.y,b.y,t),w:mix(a.w,b.w,t)})}return out}
@@ -8,11 +9,27 @@ class RibbonRig {constructor(spec){this.spec=spec;this.rest=sampleRibbon(spec);t
  // A short render-only collar lies under the opaque bell. No additional physics links are pinned.
  let cx=root.x*.94,cy=root.y-ROOT_OVERLAP;
  let crx=cx*(1-.13*cycle.squeeze)*(1-.10*Math.abs(yy))+cy*yy*.10,cry=cy*(1+.15*cycle.squeeze)*(1-.09*Math.abs(pp));
- this.collar.x=body.x+(crx*rc-cry*rs)*s;this.collar.y=body.y+(crx*rs+cry*rc)*s;let prev=pts[0],gather=cycle.squeeze*.30*effort;for(let i=1;i<=N;i++){let u=i/N,lag=TAU*(cycle.phase-u*.57),wave=(Math.sin(lag+depth*.72)+.24*Math.sin(t*2.1-u*5+depth*2))*(.15+.85*u)*p.wave*(.23+.77*effort)*body.calm;let a=this.angles[i-1];if(!exact){a+=wave*(.53+.22*p.flexibility);a+=wrap(Math.PI/2-a)*gather*(.3+.7*u);a+=Math.sin(t*1.1+depth*2)*.035*u*(1-effort)*body.calm;a+=body.turnLag*.20*u;}let len=this.lengths[i-1]*s;let ang=a+rot;let q=pts[i];q.tx=prev.tx+Math.cos(ang)*len;q.ty=prev.ty+Math.sin(ang)*len;prev=q;}}
+ this.collar.x=body.x+(crx*rc-cry*rs)*s;this.collar.y=body.y+(crx*rs+cry*rc)*s;let prev=pts[0],gather=cycle.squeeze*.30*effort;
+ const freedom=exact?0:(p.freeTentacles??0)*body.calm;
+ const rootAngle=this.angles[0]+rot+body.roll;
+ const direction=freedom>0?freeDirection(body,rootAngle,depth,root.x,t):0;
+ for(let i=1;i<=N;i++){let u=i/N,lag=TAU*(cycle.phase-u*.57),wave=(Math.sin(lag+depth*.72)+.24*Math.sin(t*2.1-u*5+depth*2))*(.15+.85*u)*p.wave*(.23+.77*effort)*body.calm;let a=this.angles[i-1];if(!exact){a+=wave*(.53+.22*p.flexibility);a+=wrap(Math.PI/2-a)*gather*(.3+.7*u);a+=Math.sin(t*1.1+depth*2)*.035*u*(1-effort)*body.calm;a+=body.turnLag*.20*u;}let len=this.lengths[i-1]*s;let ang=a+rot;
+ if(freedom>0){
+  if(i<=GUIDED_LINKS)ang+=body.roll*freedom;
+  else{
+   const release=distalFreedom(i,freedom);
+   const freeAngle=direction+wave*(.53+.22*p.flexibility)+.13*Math.sin(t*.92-u*3+depth*2)*u*body.calm;
+   ang+=wrap(freeAngle-ang)*release;
+  }
+ }
+ let q=pts[i];q.tx=prev.tx+Math.cos(ang)*len;q.ty=prev.ty+Math.sin(ang)*len;prev=q;}}
  reset(){for(const q of this.points){q.x=q.ox=q.tx;q.y=q.oy=q.ty;}}
- step(dt,body,p){let pts=this.points,s=body.scale,root=pts[0];root.x=root.ox=root.tx;root.y=root.oy=root.ty;let drag=Math.exp(-dt*(3.3+4.0*p.damping+2*p.resistance)),k=28+44*(1-p.flexibility/1.5);for(let i=1;i<=N;i++){let q=pts[i],vx=(q.x-q.ox)*drag,vy=(q.y-q.oy)*drag;q.ox=q.x;q.oy=q.y;let strength=k*(1.08-.40*i/N);q.x+=vx+(q.tx-q.x)*strength*dt*dt;q.y+=vy+(q.ty-q.y)*strength*dt*dt;}
+ step(dt,body,p){let pts=this.points,s=body.scale,root=pts[0];root.x=root.ox=root.tx;root.y=root.oy=root.ty;const freedom=(p.freeTentacles??0)*body.calm;let drag=Math.exp(-dt*(3.3+4.0*p.damping+2*p.resistance)),k=28+44*(1-p.flexibility/1.5);for(let i=1;i<=N;i++){let q=pts[i],vx=(q.x-q.ox)*drag,vy=(q.y-q.oy)*drag;q.ox=q.x;q.oy=q.y;let strength=k*(1.08-.40*i/N);
+ if(freedom>0)strength*=freeSpring(i,freedom);q.x+=vx+(q.tx-q.x)*strength*dt*dt;q.y+=vy+(q.ty-q.y)*strength*dt*dt;}
  // PBD constraints. Each segment keeps its rest length; smooth angular bounds avoid kinks.
- for(let pass=0;pass<8;pass++){for(let i=1;i<=N;i++){let a=pts[i-1],b=pts[i],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||.0001,c=(d-this.lengths[i-1]*s)/d,wa=i===1?0:.5,wb=1-wa;a.x+=dx*c*wa;a.y+=dy*c*wa;b.x-=dx*c*wb;b.y-=dy*c*wb;}for(let i=1;i<N;i++){let a=pts[i-1],b=pts[i],c=pts[i+1],a1=Math.atan2(b.y-a.y,b.x-a.x),a2=Math.atan2(c.y-b.y,c.x-b.x),dif=wrap(a2-a1),max=Math.min(.48,1.45*Math.min(this.lengths[i-1],this.lengths[i])/(Math.max(a.w,b.w,c.w)*Math.max(1,this.scale)));if(Math.abs(dif)>max){let desired=a1+clamp(dif,-max,max),len=this.lengths[i]*s;c.x=mix(c.x,b.x+Math.cos(desired)*len,.45);c.y=mix(c.y,b.y+Math.sin(desired)*len,.45);}}} }
+ // Additional iterations are used only while free dynamics have influence.
+ const passes=8+Math.ceil(12*freedom);
+ for(let pass=0;pass<passes;pass++){for(let i=1;i<=N;i++){let a=pts[i-1],b=pts[i],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||.0001,c=(d-this.lengths[i-1]*s)/d,wa=i===1?0:.5,wb=1-wa;a.x+=dx*c*wa;a.y+=dy*c*wa;b.x-=dx*c*wb;b.y-=dy*c*wb;}for(let i=1;i<N;i++){let a=pts[i-1],b=pts[i],c=pts[i+1],a1=Math.atan2(b.y-a.y,b.x-a.x),a2=Math.atan2(c.y-b.y,c.x-b.x),dif=wrap(a2-a1),max=Math.min(.48,1.45*Math.min(this.lengths[i-1],this.lengths[i])/(Math.max(a.w,b.w,c.w)*Math.max(1,this.scale)));if(Math.abs(dif)>max){let desired=a1+clamp(dif,-max,max),len=this.lengths[i]*s;c.x=mix(c.x,b.x+Math.cos(desired)*len,.45);c.y=mix(c.y,b.y+Math.sin(desired)*len,.45);}}} }
  geometry(body,p){
  // C1 quadratic B-spline through segment midpoints; evaluate the tangent analytically.
  // The two end half-segments are linear and share the adjacent curve tangents.
