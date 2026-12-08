@@ -60,3 +60,12 @@ The independent `organicIdle` effect (enabled by default, 0.75 intensity) adds b
 deklet.features.set('organicIdle', false);
 deklet.features.setParameter('organicIdle','intensity',0.75);
 ```
+
+## Independent tentacles (v0.2.3)
+
+The independent `independentTentacles` effect (enabled by default, intensity 0.70) assigns each ribbon a deterministic individual phase, rate, amplitude, filtered turn response, distal stiffness and fluid damping profile. It preserves the first two guided links and existing root attachment/length/width geometry. Differences grow toward the tips. It runs with or without Free Tentacles, Tentacle Wave and Organic Idle, and the existing feature manager blends its influence over 350 ms. At zero influence the old rig formulas are used and per-ribbon response state is cleared. Exact reference pose bypasses it. This is not a collision avoidance system; crossings remain possible. Additional constraint iterations may increase CPU load when free dynamics are off.
+
+```js
+deklet.features.set('independentTentacles', false);
+deklet.features.setParameter('independentTentacles','intensity',0.7);
+```

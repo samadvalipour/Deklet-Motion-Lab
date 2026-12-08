@@ -61,7 +61,7 @@ html[dir="rtl"] .feature-toggle input:checked::after{transform:translateX(-15px)
 <details class="panel" id="featuresPanel"><summary><span data-i18n="features">Features</span><span class="panel-chevron" aria-hidden="true"></span></summary><div class="panel-body"><div id="featureControls"></div></div></details>
 <details class="panel" id="behaviorPanel"><summary><span data-i18n="behavior">Behavior</span><span class="panel-chevron" aria-hidden="true"></span></summary><div class="panel-body"><div class="buttons"><button id="stop" data-i18n="stop">Glide / stop</button><button id="pose" data-i18n="pose">Original pose</button><button id="idle" data-i18n="idle">Idle</button></div></div></details>
 <details class="panel" id="diagnosticsPanel"><summary><span data-i18n="diagnostics">Diagnostics</span><span class="panel-chevron" aria-hidden="true"></span></summary><div class="panel-body"><h3 data-i18n="cycle">Swim cycle</h3><div class="phase" id="phase">Expansion</div><div class="phase-track"><span id="phaseProgress"></span></div><div class="metrics"><div class="metric"><b id="velocity">0</b><small data-i18n="velocity">Velocity · px/s</small></div><div class="metric"><b id="error">0%</b><small data-i18n="error">Max link error</small></div></div><label class="check"><input type="checkbox" id="rig"> <span data-i18n="rig">Show rig / velocity</span></label><label class="check"><input type="checkbox" id="referenceToggle"> <span data-i18n="reference">Show original reference</span></label><div class="reference" id="reference"><img class="ref" id="refImage" alt="Original Deklet character reference" data-i18n-alt="referenceAlt"></div></div></details>
-<div class="sidebar-bottom"><button id="reset" data-i18n="reset">Reset settings</button><div class="footer tiny"><span data-i18n="footer">Canvas 2D · fixed 120 Hz physics</span><span>v0.2.2</span></div></div>
+<div class="sidebar-bottom"><button id="reset" data-i18n="reset">Reset settings</button><div class="footer tiny"><span data-i18n="footer">Canvas 2D · fixed 120 Hz physics</span><span>v0.2.3</span></div></div>
 </aside></main>
 <script>
 (()=>{ 'use strict'; const modules=Object.create(null);
@@ -123,20 +123,61 @@ function freeSpring(index,amount){
 return { GUIDED_LINKS, distalFreedom, freeDirection, freeSpring };
 })();
 
+modules["independent-tentacles"] = (()=>{
+const { clamp, mix, smooth, N } = modules["core"];
+const { GUIDED_LINKS } = modules["free-tentacles"];
+
+// Distinct deterministic profiles: the short/light ribbon responds faster,
+// while longer ribbons exhibit delayed, more persistent motion.
+const PROFILES=Object.freeze({
+ Shadow:Object.freeze({phase:.2,rate:1.08,response:.13,amplitude:.78,stiffness:1.12,drag:.92}),
+ Left:Object.freeze({phase:1.85,rate:.86,response:.22,amplitude:1.02,stiffness:1.02,drag:.98}),
+ Middle:Object.freeze({phase:3.6,rate:.65,response:.36,amplitude:1.15,stiffness:.84,drag:1.07}),
+ Right:Object.freeze({phase:5.15,rate:.77,response:.29,amplitude:1.05,stiffness:.92,drag:1.02})
+});
+class IndependentTentacle {
+ constructor(spec){this.profile=PROFILES[spec.name]??PROFILES.Middle;this.reset();}
+ reset(){this.active=false;this.turn=0;this.effort=0;this.strength=0;this.time=0;}
+ update(dt,body,effort,time,amount){
+  if(amount<=0){if(this.active)this.reset();return;}
+  const p=this.profile;
+  if(!this.active){this.turn=body.turnLag;this.effort=effort;this.active=true;}
+  const response=1-Math.exp(-Math.max(0,dt)/p.response);
+  this.turn=mix(this.turn,body.turnLag,response);
+  this.effort=mix(this.effort,effort,response);
+  this.strength=clamp(amount,0,1);this.time=time;
+ }
+ release(index){return this.strength*smooth((index-GUIDED_LINKS)/(N-GUIDED_LINKS));}
+ offset(index,body){
+  const r=this.release(index);if(r===0)return 0;
+  const u=index/N,p=this.profile,t=this.time;
+  const sway=p.amplitude*(.29*Math.sin(t*p.rate+p.phase-u*2.8)+.11*Math.sin(t*(p.rate*.43)+p.phase*.73+u*1.9));
+  const lag=clamp((this.turn-body.turnLag)*.18,-.28,.28);
+  return r*(sway*(1-.45*this.effort)+lag);
+ }
+ stiffness(index){return mix(1,this.profile.stiffness,this.release(index));}
+ drag(index){return mix(1,this.profile.drag,this.release(index));}
+}
+return { PROFILES, IndependentTentacle };
+})();
+
 modules["ribbon-rig"] = (()=>{
 const { TAU, clamp, mix, wrap, REST_HEADING, N, CURVE_SAMPLES, ROOT_OVERLAP } = modules["core"];
 const { GUIDED_LINKS, distalFreedom, freeDirection, freeSpring } = modules["free-tentacles"];
+const { IndependentTentacle } = modules["independent-tentacles"];
 
 function cat(a,b,c,d,t){return .5*((2*b)+(-a+c)*t+(2*a-5*b+4*c-d)*t*t+(-a+3*b-3*c+d)*t*t*t)}
 function sampleRibbon(spec){const raw=[],p=spec.points,w=spec.width;let total=0;for(let i=0;i<p.length-1;i++)for(let j=0;j<12;j++){let t=j/12,a=p[Math.max(0,i-1)],b=p[i],c=p[i+1],d=p[Math.min(p.length-1,i+2)],x=cat(a[0],b[0],c[0],d[0],t)-157,y=cat(a[1],b[1],c[1],d[1],t)-110;if(raw.length)total+=Math.hypot(x-raw.at(-1).x,y-raw.at(-1).y);raw.push({x,y,w:mix(w[i],w[i+1],t),l:total})}let last=p.at(-1),q=raw.at(-1);total+=Math.hypot(last[0]-157-q.x,last[1]-110-q.y);raw.push({x:last[0]-157,y:last[1]-110,w:w.at(-1),l:total});let out=[],i=1;for(let j=0;j<=N;j++){let l=total*j/N;while(i<raw.length-1&&raw[i].l<l)i++;let a=raw[i-1],b=raw[i],t=(l-a.l)/(b.l-a.l||1);out.push({x:mix(a.x,b.x,t),y:mix(a.y,b.y,t),w:mix(a.w,b.w,t)})}return out}
 
-class RibbonRig {constructor(spec){this.spec=spec;this.rest=sampleRibbon(spec);this.points=this.rest.map(q=>({x:0,y:0,ox:0,oy:0,tx:0,ty:0,w:q.w}));this.lengths=this.rest.slice(1).map((q,i)=>Math.hypot(q.x-this.rest[i].x,q.y-this.rest[i].y));this.angles=this.rest.slice(1).map((q,i)=>Math.atan2(q.y-this.rest[i].y,q.x-this.rest[i].x));this.collar={x:0,y:0,w:this.rest[0].w};this.renderPoints=[this.collar,...this.points];this.edges=Array.from({length:N*CURVE_SAMPLES+3},()=>({x:0,y:0,nx:0,ny:0,w:0}));this.depth=spec.depth;this.scale=1;}
- targets(body,cycle,p,t,effort,exact=false){let pts=this.points,r=this.rest,rot=body.angle-REST_HEADING,cs=Math.cos(rot),sn=Math.sin(rot),s=body.scale,root=r[0],yaw=body.yaw,depth=this.spec.depth;this.depth=depth*Math.cos(yaw*.85)+(root.x/42)*Math.sin(yaw)*p.perspective;this.scale=1+(this.depth*.065-Math.abs(yaw)*.045)*p.perspective;let yy=yaw*p.perspective,pp=body.pitch*p.perspective;let ry=root.y*(1+.15*cycle.squeeze)*(1-.09*Math.abs(pp)),rx=root.x*(1-.13*cycle.squeeze)*(1-.10*Math.abs(yy))+root.y*yy*.10;let rc=Math.cos(rot+body.roll),rs=Math.sin(rot+body.roll);pts[0].tx=body.x+(rx*rc-ry*rs)*s;pts[0].ty=body.y+(rx*rs+ry*rc)*s;
+class RibbonRig {constructor(spec){this.spec=spec;this.independent=new IndependentTentacle(spec);this.rest=sampleRibbon(spec);this.points=this.rest.map(q=>({x:0,y:0,ox:0,oy:0,tx:0,ty:0,w:q.w}));this.lengths=this.rest.slice(1).map((q,i)=>Math.hypot(q.x-this.rest[i].x,q.y-this.rest[i].y));this.angles=this.rest.slice(1).map((q,i)=>Math.atan2(q.y-this.rest[i].y,q.x-this.rest[i].x));this.collar={x:0,y:0,w:this.rest[0].w};this.renderPoints=[this.collar,...this.points];this.edges=Array.from({length:N*CURVE_SAMPLES+3},()=>({x:0,y:0,nx:0,ny:0,w:0}));this.depth=spec.depth;this.scale=1;}
+ targets(body,cycle,p,t,effort,exact=false,dt=0){let pts=this.points,r=this.rest,rot=body.angle-REST_HEADING,cs=Math.cos(rot),sn=Math.sin(rot),s=body.scale,root=r[0],yaw=body.yaw,depth=this.spec.depth;this.depth=depth*Math.cos(yaw*.85)+(root.x/42)*Math.sin(yaw)*p.perspective;this.scale=1+(this.depth*.065-Math.abs(yaw)*.045)*p.perspective;let yy=yaw*p.perspective,pp=body.pitch*p.perspective;let ry=root.y*(1+.15*cycle.squeeze)*(1-.09*Math.abs(pp)),rx=root.x*(1-.13*cycle.squeeze)*(1-.10*Math.abs(yy))+root.y*yy*.10;let rc=Math.cos(rot+body.roll),rs=Math.sin(rot+body.roll);pts[0].tx=body.x+(rx*rc-ry*rs)*s;pts[0].ty=body.y+(rx*rs+ry*rc)*s;
  // A short render-only collar lies under the opaque bell. No additional physics links are pinned.
  let cx=root.x*.94,cy=root.y-ROOT_OVERLAP;
  let crx=cx*(1-.13*cycle.squeeze)*(1-.10*Math.abs(yy))+cy*yy*.10,cry=cy*(1+.15*cycle.squeeze)*(1-.09*Math.abs(pp));
  this.collar.x=body.x+(crx*rc-cry*rs)*s;this.collar.y=body.y+(crx*rs+cry*rc)*s;let prev=pts[0],gather=cycle.squeeze*.30*effort;
  const freedom=exact?0:(p.freeTentacles??0)*body.calm;
+ const independent=exact?0:(p.independentTentacles??0)*body.calm;
+ this.independent.update(dt,body,effort,t,independent);
  const rootAngle=this.angles[0]+rot+body.roll;
  const direction=freedom>0?freeDirection(body,rootAngle,depth,root.x,t):0;
  for(let i=1;i<=N;i++){let u=i/N,lag=TAU*(cycle.phase-u*.57),wave=(Math.sin(lag+depth*.72)+.24*Math.sin(t*2.1-u*5+depth*2))*(.15+.85*u)*p.wave*(.23+.77*effort)*body.calm;let a=this.angles[i-1];if(!exact){a+=wave*(.53+.22*p.flexibility);a+=wrap(Math.PI/2-a)*gather*(.3+.7*u);a+=Math.sin(t*1.1+depth*2)*.035*u*(1-effort)*body.calm;a+=body.turnLag*.20*u;}let len=this.lengths[i-1]*s;let ang=a+rot;
@@ -148,13 +189,15 @@ class RibbonRig {constructor(spec){this.spec=spec;this.rest=sampleRibbon(spec);t
    ang+=wrap(freeAngle-ang)*release;
   }
  }
+ if(independent>0)ang+=this.independent.offset(i,body);
  let q=pts[i];q.tx=prev.tx+Math.cos(ang)*len;q.ty=prev.ty+Math.sin(ang)*len;prev=q;}}
  reset(){for(const q of this.points){q.x=q.ox=q.tx;q.y=q.oy=q.ty;}}
- step(dt,body,p){let pts=this.points,s=body.scale,root=pts[0];root.x=root.ox=root.tx;root.y=root.oy=root.ty;const freedom=(p.freeTentacles??0)*body.calm;let drag=Math.exp(-dt*(3.3+4.0*p.damping+2*p.resistance)),k=28+44*(1-p.flexibility/1.5);for(let i=1;i<=N;i++){let q=pts[i],vx=(q.x-q.ox)*drag,vy=(q.y-q.oy)*drag;q.ox=q.x;q.oy=q.y;let strength=k*(1.08-.40*i/N);
- if(freedom>0)strength*=freeSpring(i,freedom);q.x+=vx+(q.tx-q.x)*strength*dt*dt;q.y+=vy+(q.ty-q.y)*strength*dt*dt;}
+ step(dt,body,p){let pts=this.points,s=body.scale,root=pts[0];root.x=root.ox=root.tx;root.y=root.oy=root.ty;const freedom=(p.freeTentacles??0)*body.calm;let drag=Math.exp(-dt*(3.3+4.0*p.damping+2*p.resistance)),k=28+44*(1-p.flexibility/1.5);for(let i=1;i<=N;i++){let q=pts[i],localDrag=this.independent.active?Math.pow(drag,this.independent.drag(i)):drag,vx=(q.x-q.ox)*localDrag,vy=(q.y-q.oy)*localDrag;q.ox=q.x;q.oy=q.y;let strength=k*(1.08-.40*i/N);
+ if(freedom>0)strength*=freeSpring(i,freedom);
+ if(this.independent.active)strength*=this.independent.stiffness(i);q.x+=vx+(q.tx-q.x)*strength*dt*dt;q.y+=vy+(q.ty-q.y)*strength*dt*dt;}
  // PBD constraints. Each segment keeps its rest length; smooth angular bounds avoid kinks.
  // Additional iterations are used only while free dynamics have influence.
- const passes=8+Math.ceil(12*freedom);
+ const passes=8+Math.ceil(12*Math.max(freedom,this.independent.strength*.65));
  for(let pass=0;pass<passes;pass++){for(let i=1;i<=N;i++){let a=pts[i-1],b=pts[i],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||.0001,c=(d-this.lengths[i-1]*s)/d,wa=i===1?0:.5,wb=1-wa;a.x+=dx*c*wa;a.y+=dy*c*wa;b.x-=dx*c*wb;b.y-=dy*c*wb;}for(let i=1;i<N;i++){let a=pts[i-1],b=pts[i],c=pts[i+1],a1=Math.atan2(b.y-a.y,b.x-a.x),a2=Math.atan2(c.y-b.y,c.x-b.x),dif=wrap(a2-a1),max=Math.min(.48,1.45*Math.min(this.lengths[i-1],this.lengths[i])/(Math.max(a.w,b.w,c.w)*Math.max(1,this.scale)));if(Math.abs(dif)>max){let desired=a1+clamp(dif,-max,max),len=this.lengths[i]*s;c.x=mix(c.x,b.x+Math.cos(desired)*len,.45);c.y=mix(c.y,b.y+Math.sin(desired)*len,.45);}}} }
  geometry(body,p){
  // C1 quadratic B-spline through segment midpoints; evaluate the tangent analytically.
@@ -313,7 +356,8 @@ const FEATURE_DEFINITIONS=Object.freeze([
  Object.freeze({id:'bellContraction',labelKey:'feature.bellContraction',enabled:true,transitionSeconds:.35,parameters:Object.freeze({intensity:Object.freeze({labelKey:'feature.intensity',min:0,max:1.5,step:.01,default:DEFAULTS.contraction,binding:'contraction'})})}),
  Object.freeze({id:'tentacleWave',labelKey:'feature.tentacleWave',enabled:true,transitionSeconds:.35,parameters:Object.freeze({intensity:Object.freeze({labelKey:'feature.intensity',min:0,max:1.5,step:.01,default:DEFAULTS.wave,binding:'wave'})})}),
  Object.freeze({id:'freeTentacles',labelKey:'feature.freeTentacles',enabled:true,transitionSeconds:.35,parameters:Object.freeze({intensity:Object.freeze({labelKey:'feature.intensity',min:0,max:1,step:.01,default:.85})})}),
- Object.freeze({id:'organicIdle',labelKey:'feature.organicIdle',enabled:true,transitionSeconds:.35,parameters:Object.freeze({intensity:Object.freeze({labelKey:'feature.intensity',min:0,max:1,step:.01,default:.75})})})
+ Object.freeze({id:'organicIdle',labelKey:'feature.organicIdle',enabled:true,transitionSeconds:.35,parameters:Object.freeze({intensity:Object.freeze({labelKey:'feature.intensity',min:0,max:1,step:.01,default:.75})})}),
+ Object.freeze({id:'independentTentacles',labelKey:'feature.independentTentacles',enabled:true,transitionSeconds:.35,parameters:Object.freeze({intensity:Object.freeze({labelKey:'feature.intensity',min:0,max:1,step:.01,default:.7})})})
 ]);
 return { FEATURE_DEFINITIONS };
 })();
@@ -362,8 +406,9 @@ class Deklet {constructor(canvas){this.characterScale=CHARACTER_SCALE.default;th
   p.wave*=this.features.weight('tentacleWave');
   p.freeTentacles=this.features.weight('freeTentacles')*this.features.getParameter('freeTentacles','intensity');
   p.organicIdle=this.features.weight('organicIdle')*this.features.getParameter('organicIdle','intensity');
+  p.independentTentacles=this.features.weight('independentTentacles')*this.features.getParameter('independentTentacles','intensity');
   this.time+=dt;this.behavior.update(dt,this.cycle);
-  for(const r of this.rigs){r.targets(this.body,this.cycle,p,this.time,this.body.effort);r.step(dt,this.body,p);}
+  for(const r of this.rigs){r.targets(this.body,this.cycle,p,this.time,this.body.effort,false,dt);r.step(dt,this.body,p);}
  }
  frame(now){if(!this.last)this.last=now;let dt=clamp((now-this.last)/1000,0,.05);this.last=now;if(dt>0)this.fps=mix(this.fps,1/dt,.05);if(this.running){this.acc+=dt;while(this.acc>=FIXED){this.update(FIXED);this.acc-=FIXED;}}this.renderer.draw(this);requestAnimationFrame(this.frame.bind(this));}}
 return { Deklet, CHARACTER_SCALE };
@@ -389,6 +434,7 @@ const TRANSLATIONS=Object.freeze({
     "feature.tentacleWave": "Tentacle wave",
     "feature.freeTentacles": "Free tentacles",
     "feature.organicIdle": "Organic idle",
+    "feature.independentTentacles": "Independent tentacles",
     "feature.intensity": "Intensity",
     "settings": "Settings",
     "collapseSections": "Collapse all",
@@ -462,6 +508,7 @@ const TRANSLATIONS=Object.freeze({
     "feature.tentacleWave": "موج شاخک‌ها",
     "feature.freeTentacles": "حرکت آزاد شاخک‌ها",
     "feature.organicIdle": "شناوری طبیعی بدن",
+    "feature.independentTentacles": "حرکت مستقل شاخک‌ها",
     "feature.intensity": "شدت",
     "settings": "تنظیمات",
     "collapseSections": "بستن همه",
