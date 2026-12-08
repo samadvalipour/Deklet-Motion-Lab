@@ -32,3 +32,24 @@ All 12 authored clips, independent source modules, timeline/curve sampling, play
 ## Remaining acceptance and known limits
 
 Real-browser visual review, actual CPU/FPS measurement, full npm test and npm run build execution, and color-by-color review are not verified in this environment. Numerical results do not establish acting quality or guaranteed absence of clipping. The first Excitement Burst prototype produced edge reversals at excessive motion speed; timing, amplitudes and animation-only solver iterations were adjusted before the committed phase-2 implementation. Seek reinitializes the ribbon pose instead of replaying historical physics. Animated head travel is keyframed, ribbon motion is procedural, and bounds are heuristic. Peekaboo intentionally approaches the left stage edge. Starting a clip suspends autonomous movement until an explicit Idle command or re-enabling autonomy; the autonomous feature toggle itself is not modified. One active choreography at a time; no general-purpose multi-clip graph editor. Visual approval is still required before merging.
+
+## Expressive revision v0.3.3
+
+Added independent ribbon lift/tip/pose authority, authored gaze offsets, shape-preserving cubic flow interpolation, wider stretch/translation envelopes, actual position-derived velocities, per-axis stage fitting and persistent travel endpoints. Original art unchanged. At 900 × 650, 24 fixed-step playback runs at 1× and 1.5×, standard visual size. Wave Hello tip reaches about 75 px above bell center; Excitement Burst travels 209 px and turns 6.55 rad. Results:
+
+| Clip | Max link error | Edge reversals | Peak displacement px |
+|---|---:|---:|---:|
+| wave-hello | 0.123% | 0 | 12.0 |
+| excitement-burst | 1.172% | 0 | 209.0 |
+| happy-dance | 1.249% | 0 | 94.2 |
+| double-take | 1.781% | 0 | 112.6 |
+| panic-escape | 1.081% | 0 | 371.2 |
+| playful-loop | 0.801% | 0 | 204.1 |
+| dizzy-spin | 0.911% | 0 | 30.0 |
+| sneaky-approach | 0.951% | 0 | 193.8 |
+| peekaboo | 0.584% | 0 | 461.4 |
+| impatient-wiggle | 0.982% | 0 | 31.3 |
+| victory-dash | 1.448% | 0 | 223.6 |
+| shake-off | 1.024% | 0 | 13.0 |
+
+Visual acceptance and full npm test/build still pending. Stage fitting reduces range in narrow viewports; Peekaboo deliberately crosses the canvas edge. Pose guide is constrained angular blending, not unrestricted IK. Numerical checks do not establish animation acting quality or absence of inter-ribbon intersections.
