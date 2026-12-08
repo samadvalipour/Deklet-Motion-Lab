@@ -111,3 +111,12 @@ The independent `dynamicDepth` effect (enabled, default intensity 0.65) adds pha
 deklet.features.set('dynamicDepth', false);
 deklet.features.setParameter('dynamicDepth','intensity',0.65);
 ```
+
+## Auto blink (v0.2.9)
+
+The independent `autoBlink` feature is enabled by default, with frequency multiplier 1.00 (0.5–2.0). A deterministic pseudo-random scheduler varies the interval (normally 2.6–6.8 simulation seconds at 1x), with occasional double blinks. Both original eye sprites compress around their centers, with a small matching closed-lid curve at full closure. Each blink lasts 235 ms (75 ms close, 25 ms hold, 135 ms reopen); the frequency parameter changes intervals, not the blink animation speed. The existing open-eye drawing path, head transform, colors and physics are unchanged. Pause freezes the blink clock; exact reference pose clears it. Disabling uses the feature weight to reopen gently and resets the scheduler when the weight reaches zero. This is a lightweight sprite-based approximation, not a new eyelid mesh. Collision Avoidance is intentionally deferred.
+
+```js
+deklet.features.set('autoBlink', false);
+deklet.features.setParameter('autoBlink','rate',1.5);
+```
