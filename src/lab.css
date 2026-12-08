@@ -40,3 +40,15 @@ html[dir="rtl"] .control output,html[dir="rtl"] .metric b{direction:ltr;unicode-
 .sidebar-bottom>button:hover{background:#25202f;color:var(--fg)}
 .sidebar-bottom .footer{gap:6px;align-items:flex-start}
 @media(max-width:720px){.side{display:flex;gap:10px;overflow:visible}.sidebar-bottom{margin-top:0}}
+
+/* Feature switches are native inputs; labels remain keyboard and screen-reader accessible. */
+.feature-card+.feature-card{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+.feature-toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;font-size:12px;font-weight:600}
+.feature-toggle input{appearance:none;position:relative;flex:none;width:34px;height:19px;border:1px solid #70647e;background:#393140;border-radius:999px;margin:0;cursor:pointer;transition:background .15s,border-color .15s}
+.feature-toggle input::after{content:"";position:absolute;inset-block-start:2px;inset-inline-start:2px;width:13px;height:13px;border-radius:50%;background:#e8dff0;transition:transform .15s}
+.feature-toggle input:checked{background:#B9A0F5;border-color:#B9A0F5}
+.feature-toggle input:checked::after{transform:translateX(15px);background:#251b32}
+html[dir="rtl"] .feature-toggle input:checked::after{transform:translateX(-15px)}
+.feature-parameter.inactive{opacity:.48}
+.feature-parameter input:disabled{cursor:default}
+@media(prefers-reduced-motion:reduce){.feature-toggle input,.feature-toggle input::after{transition:none}}

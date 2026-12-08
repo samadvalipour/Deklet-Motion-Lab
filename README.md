@@ -30,3 +30,14 @@ The lab uses the engine facade for state, parameters, colors, pause, debug, resi
 ## Sidebar
 
 The Motion Lab inspector uses native HTML disclosure panels: Appearance (open by default), Motion controls, Behavior, and Diagnostics. Motion sliders are grouped into body/swimming, tentacles, and fluid/depth. Demo and pause remain accessible above the panels; reset remains below. Collapse all closes every panel without changing engine state. No JavaScript framework or engine changes are needed. All labels use the shared English/Persian catalog.
+
+## Feature system (v0.2.0)
+
+`src/feature-manager.js` owns registration, enabled state, numeric parameter schemas, validation, reset and time-based blend weights. `src/feature-definitions.js` registers implemented capabilities; the Lab creates bilingual switches and sliders from the schema automatically. The UI never applies motion logic. To add a feature, register an ID and translation key, add translation tokens in both languages, implement a consumer in the relevant engine module using `features.weight(id)` or `features.isActive(id)`, then test on/off, transitions and the baseline. A zero-weight feature can skip its own expensive work. Transitions advance with simulation time, not wall time, so pause and exact reference pose freeze them. Default transition is 350 ms, using smoothstep; reversing mid-transition starts at the current weight. Parameter values are retained while disabled. The feature definitions can bind existing engine parameters to avoid duplicate state. Currently registered effects are the existing bell contraction and tentacle wave; both default enabled and keep their previous intensities. Their sliders have moved to Features. No new animation behaviors are added. Contraction toggles visual squeeze, not propulsion. Reset settings restores default feature flags and parameters. Unknown IDs or nonfinite feature parameters throw; out-of-range finite values clamp. The earlier motion API remains compatible.
+
+```js
+deklet.features.set('tentacleWave', false);
+deklet.features.set('bellContraction', true);
+deklet.features.setParameter('bellContraction', 'intensity', 0.8);
+deklet.features.get('bellContraction');
+```
