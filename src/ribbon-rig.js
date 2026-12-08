@@ -10,7 +10,7 @@ function cat(a,b,c,d,t){return .5*((2*b)+(-a+c)*t+(2*a-5*b+4*c-d)*t*t+(-a+3*b-3*
 function sampleRibbon(spec){const raw=[],p=spec.points,w=spec.width;let total=0;for(let i=0;i<p.length-1;i++)for(let j=0;j<12;j++){let t=j/12,a=p[Math.max(0,i-1)],b=p[i],c=p[i+1],d=p[Math.min(p.length-1,i+2)],x=cat(a[0],b[0],c[0],d[0],t)-157,y=cat(a[1],b[1],c[1],d[1],t)-110;if(raw.length)total+=Math.hypot(x-raw.at(-1).x,y-raw.at(-1).y);raw.push({x,y,w:mix(w[i],w[i+1],t),l:total})}let last=p.at(-1),q=raw.at(-1);total+=Math.hypot(last[0]-157-q.x,last[1]-110-q.y);raw.push({x:last[0]-157,y:last[1]-110,w:w.at(-1),l:total});let out=[],i=1;for(let j=0;j<=N;j++){let l=total*j/N;while(i<raw.length-1&&raw[i].l<l)i++;let a=raw[i-1],b=raw[i],t=(l-a.l)/(b.l-a.l||1);out.push({x:mix(a.x,b.x,t),y:mix(a.y,b.y,t),w:mix(a.w,b.w,t)})}return out}
 
 class RibbonRig {constructor(spec){this.spec=spec;this.independent=new IndependentTentacle(spec);this.dynamicDepth=new DynamicDepth(spec);this.rest=sampleRibbon(spec);this.points=this.rest.map(q=>({x:0,y:0,ox:0,oy:0,tx:0,ty:0,w:q.w}));this.lengths=this.rest.slice(1).map((q,i)=>Math.hypot(q.x-this.rest[i].x,q.y-this.rest[i].y));this.angles=this.rest.slice(1).map((q,i)=>Math.atan2(q.y-this.rest[i].y,q.x-this.rest[i].x));this.collar={x:0,y:0,w:this.rest[0].w};this.renderPoints=[this.collar,...this.points];this.edges=Array.from({length:N*CURVE_SAMPLES+3},()=>({x:0,y:0,nx:0,ny:0,w:0}));this.depth=spec.depth;this.scale=1;}
- targets(body,cycle,p,t,effort,exact=false,dt=0){let pts=this.points,r=this.rest,rot=body.angle-REST_HEADING,cs=Math.cos(rot),sn=Math.sin(rot),s=body.scale,root=r[0],yaw=body.yaw,depth=this.spec.depth;this.depth=depth*Math.cos(yaw*.85)+(root.x/42)*Math.sin(yaw)*p.perspective;this.scale=1+(this.depth*.065-Math.abs(yaw)*.045)*p.perspective;let yy=yaw*p.perspective,pp=body.pitch*p.perspective;const deformation=exact?null:body.deformation,breath=exact?null:body.breathing,bsx=breath?.sx??1,bsy=breath?.sy??1;
+ targets(body,cycle,p,t,effort,exact=false,dt=0){let pts=this.points,r=this.rest,rot=body.angle-REST_HEADING,cs=Math.cos(rot),sn=Math.sin(rot),s=body.scale,root=r[0],yaw=body.yaw,depth=this.spec.depth;this.depth=depth*Math.cos(yaw*.85)+(root.x/42)*Math.sin(yaw)*p.perspective;this.scale=1+(this.depth*.065-Math.abs(yaw)*.045)*p.perspective;let yy=yaw*p.perspective,pp=body.pitch*p.perspective;const deformation=exact?null:body.deformation,breath=exact?null:body.breathing,bsx=(breath?.sx??1)*(exact?1:body.clipShape?.sx??1),bsy=(breath?.sy??1)*(exact?1:body.clipShape?.sy??1);
  const local=deformBellPoint(root.x*bsx,root.y*bsy,deformation);
  let ry=local.y*(1+.15*cycle.squeeze)*(1-.09*Math.abs(pp)),rx=local.x*(1-.13*cycle.squeeze)*(1-.10*Math.abs(yy))+local.y*yy*.10;let rc=Math.cos(rot+body.roll),rs=Math.sin(rot+body.roll);pts[0].tx=body.x+(rx*rc-ry*rs)*s;pts[0].ty=body.y+(rx*rs+ry*rc)*s;
  // A short render-only collar lies under the opaque bell. No additional physics links are pinned.
@@ -33,6 +33,7 @@ class RibbonRig {constructor(spec){this.spec=spec;this.independent=new Independe
   }
  }
  if(independent>0)ang+=this.independent.offset(i,body);
+ if(!exact&&p.clipGesture){const index=['Shadow','Left','Middle','Right'].indexOf(this.spec.name),gesture=p.clipGesture['g'+index]??0;ang+=gesture*Math.sin(Math.PI*.5*u);}
  let q=pts[i];q.tx=prev.tx+Math.cos(ang)*len;q.ty=prev.ty+Math.sin(ang)*len;prev=q;}}
  reset(){for(const q of this.points){q.x=q.ox=q.tx;q.y=q.oy=q.ty;}}
  step(dt,body,p){let pts=this.points,s=body.scale,root=pts[0];root.x=root.ox=root.tx;root.y=root.oy=root.ty;const freedom=(p.freeTentacles??0)*body.calm;
@@ -47,7 +48,7 @@ class RibbonRig {constructor(spec){this.spec=spec;this.independent=new Independe
  if(current>0){const gain=ribbonCurrentGain(i,current),u=i/N;q.x+=mix(rootFlow.x,tipFlow.x,u)*gain*dt*dt;q.y+=mix(rootFlow.y,tipFlow.y,u)*gain*dt*dt;}}
  // PBD constraints. Each segment keeps its rest length; smooth angular bounds avoid kinks.
  // Additional iterations are used only while free dynamics have influence.
- const passes=8+Math.ceil(12*Math.max(freedom,this.independent.strength*.65,current*.65));
+ const passes=8+Math.ceil(12*Math.max(freedom,this.independent.strength*.65,current*.65))+(p.clipGesture?12:0);
  solveRibbonConstraints(pts,this.lengths,s,this.scale,passes,this.collar); }
 
  geometry(body,p){

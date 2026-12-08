@@ -63,7 +63,7 @@ html[dir="rtl"] .feature-toggle input:checked::after{transform:translateX(-15px)
 <details class="panel" id="featuresPanel"><summary><span data-i18n="features">Features</span><span class="panel-chevron" aria-hidden="true"></span></summary><div class="panel-body"><div id="featureControls"></div></div></details>
 <details class="panel" id="behaviorPanel"><summary><span data-i18n="behavior">Behavior</span><span class="panel-chevron" aria-hidden="true"></span></summary><div class="panel-body"><div class="buttons"><button id="stop" data-i18n="stop">Glide / stop</button><button id="pose" data-i18n="pose">Original pose</button><button id="idle" data-i18n="idle">Idle</button></div></div></details>
 <details class="panel" id="diagnosticsPanel"><summary><span data-i18n="diagnostics">Diagnostics</span><span class="panel-chevron" aria-hidden="true"></span></summary><div class="panel-body"><h3 data-i18n="cycle">Swim cycle</h3><div class="phase" id="phase">Expansion</div><div class="phase-track"><span id="phaseProgress"></span></div><div class="metrics"><div class="metric"><b id="velocity">0</b><small data-i18n="velocity">Velocity · px/s</small></div><div class="metric"><b id="error">0%</b><small data-i18n="error">Max link error</small></div></div><label class="check"><input type="checkbox" id="rig"> <span data-i18n="rig">Show rig / velocity</span></label><label class="check"><input type="checkbox" id="referenceToggle"> <span data-i18n="reference">Show original reference</span></label><div class="reference" id="reference"><img class="ref" id="refImage" alt="Original Deklet character reference" data-i18n-alt="referenceAlt"></div></div></details>
-<div class="sidebar-bottom"><button id="reset" data-i18n="reset">Reset settings</button><div class="footer tiny"><span data-i18n="footer">Canvas 2D · fixed 120 Hz physics</span><span>v0.2.15</span></div></div>
+<div class="sidebar-bottom"><button id="reset" data-i18n="reset">Reset settings</button><div class="footer tiny"><span data-i18n="footer">Canvas 2D · fixed 120 Hz physics</span><span>v0.3.0</span></div></div>
 </aside></main>
 <script>
 (()=>{ 'use strict'; const modules=Object.create(null);
@@ -313,7 +313,7 @@ function cat(a,b,c,d,t){return .5*((2*b)+(-a+c)*t+(2*a-5*b+4*c-d)*t*t+(-a+3*b-3*
 function sampleRibbon(spec){const raw=[],p=spec.points,w=spec.width;let total=0;for(let i=0;i<p.length-1;i++)for(let j=0;j<12;j++){let t=j/12,a=p[Math.max(0,i-1)],b=p[i],c=p[i+1],d=p[Math.min(p.length-1,i+2)],x=cat(a[0],b[0],c[0],d[0],t)-157,y=cat(a[1],b[1],c[1],d[1],t)-110;if(raw.length)total+=Math.hypot(x-raw.at(-1).x,y-raw.at(-1).y);raw.push({x,y,w:mix(w[i],w[i+1],t),l:total})}let last=p.at(-1),q=raw.at(-1);total+=Math.hypot(last[0]-157-q.x,last[1]-110-q.y);raw.push({x:last[0]-157,y:last[1]-110,w:w.at(-1),l:total});let out=[],i=1;for(let j=0;j<=N;j++){let l=total*j/N;while(i<raw.length-1&&raw[i].l<l)i++;let a=raw[i-1],b=raw[i],t=(l-a.l)/(b.l-a.l||1);out.push({x:mix(a.x,b.x,t),y:mix(a.y,b.y,t),w:mix(a.w,b.w,t)})}return out}
 
 class RibbonRig {constructor(spec){this.spec=spec;this.independent=new IndependentTentacle(spec);this.dynamicDepth=new DynamicDepth(spec);this.rest=sampleRibbon(spec);this.points=this.rest.map(q=>({x:0,y:0,ox:0,oy:0,tx:0,ty:0,w:q.w}));this.lengths=this.rest.slice(1).map((q,i)=>Math.hypot(q.x-this.rest[i].x,q.y-this.rest[i].y));this.angles=this.rest.slice(1).map((q,i)=>Math.atan2(q.y-this.rest[i].y,q.x-this.rest[i].x));this.collar={x:0,y:0,w:this.rest[0].w};this.renderPoints=[this.collar,...this.points];this.edges=Array.from({length:N*CURVE_SAMPLES+3},()=>({x:0,y:0,nx:0,ny:0,w:0}));this.depth=spec.depth;this.scale=1;}
- targets(body,cycle,p,t,effort,exact=false,dt=0){let pts=this.points,r=this.rest,rot=body.angle-REST_HEADING,cs=Math.cos(rot),sn=Math.sin(rot),s=body.scale,root=r[0],yaw=body.yaw,depth=this.spec.depth;this.depth=depth*Math.cos(yaw*.85)+(root.x/42)*Math.sin(yaw)*p.perspective;this.scale=1+(this.depth*.065-Math.abs(yaw)*.045)*p.perspective;let yy=yaw*p.perspective,pp=body.pitch*p.perspective;const deformation=exact?null:body.deformation,breath=exact?null:body.breathing,bsx=breath?.sx??1,bsy=breath?.sy??1;
+ targets(body,cycle,p,t,effort,exact=false,dt=0){let pts=this.points,r=this.rest,rot=body.angle-REST_HEADING,cs=Math.cos(rot),sn=Math.sin(rot),s=body.scale,root=r[0],yaw=body.yaw,depth=this.spec.depth;this.depth=depth*Math.cos(yaw*.85)+(root.x/42)*Math.sin(yaw)*p.perspective;this.scale=1+(this.depth*.065-Math.abs(yaw)*.045)*p.perspective;let yy=yaw*p.perspective,pp=body.pitch*p.perspective;const deformation=exact?null:body.deformation,breath=exact?null:body.breathing,bsx=(breath?.sx??1)*(exact?1:body.clipShape?.sx??1),bsy=(breath?.sy??1)*(exact?1:body.clipShape?.sy??1);
  const local=deformBellPoint(root.x*bsx,root.y*bsy,deformation);
  let ry=local.y*(1+.15*cycle.squeeze)*(1-.09*Math.abs(pp)),rx=local.x*(1-.13*cycle.squeeze)*(1-.10*Math.abs(yy))+local.y*yy*.10;let rc=Math.cos(rot+body.roll),rs=Math.sin(rot+body.roll);pts[0].tx=body.x+(rx*rc-ry*rs)*s;pts[0].ty=body.y+(rx*rs+ry*rc)*s;
  // A short render-only collar lies under the opaque bell. No additional physics links are pinned.
@@ -336,6 +336,7 @@ class RibbonRig {constructor(spec){this.spec=spec;this.independent=new Independe
   }
  }
  if(independent>0)ang+=this.independent.offset(i,body);
+ if(!exact&&p.clipGesture){const index=['Shadow','Left','Middle','Right'].indexOf(this.spec.name),gesture=p.clipGesture['g'+index]??0;ang+=gesture*Math.sin(Math.PI*.5*u);}
  let q=pts[i];q.tx=prev.tx+Math.cos(ang)*len;q.ty=prev.ty+Math.sin(ang)*len;prev=q;}}
  reset(){for(const q of this.points){q.x=q.ox=q.tx;q.y=q.oy=q.ty;}}
  step(dt,body,p){let pts=this.points,s=body.scale,root=pts[0];root.x=root.ox=root.tx;root.y=root.oy=root.ty;const freedom=(p.freeTentacles??0)*body.calm;
@@ -350,7 +351,7 @@ class RibbonRig {constructor(spec){this.spec=spec;this.independent=new Independe
  if(current>0){const gain=ribbonCurrentGain(i,current),u=i/N;q.x+=mix(rootFlow.x,tipFlow.x,u)*gain*dt*dt;q.y+=mix(rootFlow.y,tipFlow.y,u)*gain*dt*dt;}}
  // PBD constraints. Each segment keeps its rest length; smooth angular bounds avoid kinks.
  // Additional iterations are used only while free dynamics have influence.
- const passes=8+Math.ceil(12*Math.max(freedom,this.independent.strength*.65,current*.65));
+ const passes=8+Math.ceil(12*Math.max(freedom,this.independent.strength*.65,current*.65))+(p.clipGesture?12:0);
  solveRibbonConstraints(pts,this.lengths,s,this.scale,passes,this.collar); }
 
  geometry(body,p){
@@ -759,6 +760,7 @@ class Renderer {constructor(canvas,appearance){this.canvas=canvas;this.ctx=canva
  const deformation=exact?null:body.deformation;
  if(deformation)c.transform(deformation.sx,0,deformation.shear,deformation.sy,0,0);
  const breath=exact?null:body.breathing;if(breath)c.transform(breath.sx,0,0,breath.sy,0,0);
+ const shape=exact?null:body.clipShape;if(shape)c.transform(shape.sx,0,0,shape.sy,0,0);
  let legacyX=0,legacyY=0;if(look){let dx=look.x-body.x,dy=look.y-body.y,cs=Math.cos(rot),sn=Math.sin(rot);legacyX=clamp((dx*cs+dy*sn)/100,-1,1)*3;legacyY=clamp((-dx*sn+dy*cs)/100,-1,1)*2;}const gaze=combineGaze(legacyX,legacyY,exact?null:tracking);let eyeShift=yaw*11+gaze.x,eyeY=pitch*8+gaze.y;
  if(tracking?.weight>0&&!exact){const weight=tracking.weight;eyeShift=eyeShift+(clamp(eyeShift,-9,9)-eyeShift)*weight;eyeY=eyeY+(clamp(eyeY,-5,5)-eyeY)*weight;}if(exact||(blink===0&&!expression?.active&&Math.abs(eyeShift)+Math.abs(eyeY)<.65))c.drawImage(im.originalHead,-70,-44);else{c.drawImage(im.head,-70,-44);let eyeScale1=1-yaw*.12,eyeScale2=1+yaw*.13;const lid=blink>0?this.appearance.tint('#341049'):null;const e1=expressionEye(-4+eyeShift+(32-32*eyeScale1)*.5,-26+eyeY,32*eyeScale1,30,expression,0),e2=expressionEye(33+eyeShift*.72+(22-22*eyeScale2)*.5,-24+eyeY*.8,22*eyeScale2,28,expression,1);
  drawBlinkEye(c,im.eye1,e1.x,e1.y,e1.w,e1.h,blink,lid);drawBlinkEye(c,im.eye2,e2.x,e2.y,e2.w,e2.h,blink,lid);}
@@ -767,9 +769,94 @@ class Renderer {constructor(canvas,appearance){this.canvas=canvas;this.ctx=canva
  draw(engine){let c=this.ctx,b=engine.body,p=engine.params;c.setTransform(this.dpr,0,0,this.dpr,0,0);c.clearRect(0,0,this.w,this.h);if(engine.behavior.target&&!engine.isAutonomousSwimming?.()){let t=engine.behavior.target;c.save();c.strokeStyle='#bba0e58c';c.lineWidth=1;c.beginPath();c.arc(t.x,t.y,8,0,TAU);c.stroke();c.beginPath();c.moveTo(t.x-13,t.y);c.lineTo(t.x-6,t.y);c.moveTo(t.x+6,t.y);c.lineTo(t.x+13,t.y);c.moveTo(t.x,t.y-13);c.lineTo(t.x,t.y-6);c.moveTo(t.x,t.y+6);c.lineTo(t.x,t.y+13);c.stroke();c.restore();}
 // Scale the entire character around its bell center; leave physics and target marker in world coordinates.
 c.save();const scale=engine.getCharacterScale();if(scale!==1){c.translate(b.x,b.y);c.scale(scale,scale);c.translate(-b.x,-b.y);}
-this.order.length=0;for(let r of engine.rigs)this.order.push(r);this.order.sort((a,b)=>a.depth-b.depth);for(let r of this.order)this.ribbon(r,b,p);this.head(b,engine.cycle,p,engine.behavior.lookTarget,engine.exact,engine.autoBlink?.closure??0,engine.eyeTracking,engine.eyeExpressions,engine.emotiveOverlays);if(this.debug){c.save();c.lineWidth=1;c.strokeStyle='#d3ffb5';c.fillStyle='#ddffc8';for(let r of engine.rigs){c.beginPath();r.points.forEach((q,i)=>i?c.lineTo(q.x,q.y):c.moveTo(q.x,q.y));c.stroke();for(let q of r.points){c.beginPath();c.arc(q.x,q.y,2,0,TAU);c.fill();}}c.strokeStyle='#f8d6ff';c.beginPath();c.arc(b.x,b.y,7,0,TAU);c.moveTo(b.x,b.y);c.lineTo(b.x+Math.cos(b.angle)*75,b.y+Math.sin(b.angle)*75);c.stroke();c.restore();}c.restore();if(this.debug){c.save();c.strokeStyle='#6cdbff';c.beginPath();c.moveTo(b.x,b.y);c.lineTo(b.x+b.vx*.5,b.y+b.vy*.5);c.stroke();c.restore();}}
+this.order.length=0;for(let r of engine.rigs)this.order.push(r);this.order.sort((a,b)=>a.depth-b.depth);for(let r of this.order)this.ribbon(r,b,p);this.head(b,engine.cycle,p,engine.behavior.lookTarget,engine.exact,Math.max(engine.autoBlink?.closure??0,engine.effectiveParams?.clipGesture?.blink??0),engine.eyeTracking,engine.eyeExpressions,engine.emotiveOverlays);if(this.debug){c.save();c.lineWidth=1;c.strokeStyle='#d3ffb5';c.fillStyle='#ddffc8';for(let r of engine.rigs){c.beginPath();r.points.forEach((q,i)=>i?c.lineTo(q.x,q.y):c.moveTo(q.x,q.y));c.stroke();for(let q of r.points){c.beginPath();c.arc(q.x,q.y,2,0,TAU);c.fill();}}c.strokeStyle='#f8d6ff';c.beginPath();c.arc(b.x,b.y,7,0,TAU);c.moveTo(b.x,b.y);c.lineTo(b.x+Math.cos(b.angle)*75,b.y+Math.sin(b.angle)*75);c.stroke();c.restore();}c.restore();if(this.debug){c.save();c.strokeStyle='#6cdbff';c.beginPath();c.moveTo(b.x,b.y);c.lineTo(b.x+b.vx*.5,b.y+b.vy*.5);c.stroke();c.restore();}}
 }
 return { Renderer };
+})();
+
+modules["animation-timeline"] = (()=>{
+const { clamp, mix, smooth } = modules["core"];
+const CHANNELS=Object.freeze({x:[-220,220],y:[-180,180],rotation:[-20,20],stretch:[-.18,.18],g0:[-1.8,1.8],g1:[-1.8,1.8],g2:[-1.8,1.8],g3:[-1.8,1.8],expression:[0,4],blink:[0,1]});
+const EASE={linear:t=>t,smooth,fast:t=>1-(1-t)**3,slow:t=>t**3,step:t=>t===1?1:0};
+function validateClip(c){
+ if(!/^[a-z][a-z0-9-]+$/.test(c.id)||!Number.isFinite(c.duration)||c.duration<=0||!c.names?.en||!c.names?.fa||!c.intent||!c.beats?.length||!c.tracks)throw Error('Invalid clip');
+ let prev=-1;for(const [t,b] of c.beats){if(!Number.isFinite(t)||t<=prev||t>c.duration||!b)throw Error('Invalid beat');prev=t;}
+ for(const [k,keys] of Object.entries(c.tracks)){
+  if(!Object.hasOwn(CHANNELS,k)||keys.length<2||keys[0][0]!==0||keys.at(-1)[0]!==c.duration)throw Error('Invalid track '+k);
+  let last=-1;for(const [t,v,e='smooth'] of keys){if(!Number.isFinite(t)||t<=last||!Number.isFinite(v)||v<CHANNELS[k][0]||v>CHANNELS[k][1]||!Object.hasOwn(EASE,e)||(k==='expression'&&(!Number.isInteger(v)||e!=='step')))throw Error('Invalid key '+k);last=t;}
+  if(k!=='expression'&&k!=='rotation'&&(keys[0][1]!==0||keys.at(-1)[1]!==0))throw Error('Non-neutral seam');
+  if(k==='rotation'&&(keys[0][1]!==0||Math.abs(Math.sin(keys.at(-1)[1]/2))>1e-8))throw Error('Rotation seam');
+ }
+ return c;
+}
+function sampleTrack(keys,t){if(t<=keys[0][0])return keys[0][1];for(let i=1;i<keys.length;i++){const a=keys[i-1],b=keys[i];if(t<=b[0])return mix(a[1],b[1],EASE[b[2]??'smooth'](clamp((t-a[0])/(b[0]-a[0]),0,1)));}return keys.at(-1)[1];}
+function sampleClip(c,t){const p={x:0,y:0,rotation:0,stretch:0,g0:0,g1:0,g2:0,g3:0,expression:null,blink:0};for(const [k,keys] of Object.entries(c.tracks))p[k]=sampleTrack(keys,clamp(t,0,c.duration));return p;}
+function makeClip(id,names,duration,intent,beats,tracks){const out={};for(const [k,points] of Object.entries(tracks)){const e=k==='expression'?'step':'smooth',keys=points.map(p=>[p[0],p[1],k==='expression'?'step':p[2]??e]);if(keys[0][0]!==0)keys.unshift([0,0,e]);if(keys.at(-1)[0]!==duration)keys.push([duration,0,e]);out[k]=keys;}return validateClip({id,names,duration,intent,beats,tracks:out});}
+return { CHANNELS, validateClip, sampleTrack, sampleClip, makeClip };
+})();
+
+modules["clip-wave-hello"] = (()=>{
+const { makeClip } = modules["animation-timeline"];
+const waveHello=makeClip("wave-hello",{"en":"Wave Hello","fa":"سلام کردن"},2.8,"Lift one ribbon, wave twice, settle.",[[0,"notice"],[0.4,"lift"],[0.85,"wave"],[2,"lower"],[2.55,"settle"]],{"y":[[0.4,4],[0.85,-7],[2,-4]],"rotation":[[0.4,-0.1],[0.85,0.1],[1.5,-0.08],[2,0.04]],"stretch":[[0.4,-0.04],[0.85,0.05]],"g1":[[0.4,0.55],[0.8,1.65],[1.12,0.85],[1.43,1.65],[1.75,0.8],[2,1.35],[2.4,0.35]],"g2":[[0.8,-0.18],[1.6,0.18]],"expression":[[0,0],[0.3,1],[2.5,0]]});
+return { waveHello };
+})();
+
+modules["clip-excitement-burst"] = (()=>{
+const { makeClip } = modules["animation-timeline"];
+const excitementBurst=makeClip("excitement-burst",{"en":"Excitement Burst","fa":"انفجار شادی"},3.6,"Compress, dart in two arcs, bounce and settle.",[[0,"notice"],[0.35,"coil"],[0.85,"burst"],[1.45,"reverse"],[2.2,"overshoot"],[3.1,"settle"]],{"x":[[0.35,-7],[0.85,42],[1.1,62],[1.45,39],[2.1,-53],[2.5,-24],[2.95,9],[3.25,-3]],"y":[[0.35,10],[0.85,-36],[1.1,-47],[1.45,-19],[2.1,-29],[2.5,7],[2.95,-9]],"rotation":[[0.35,-0.13],[0.85,0.33],[1.1,0.42],[1.45,-0.24],[2.1,-0.46],[2.5,0.2],[2.95,-0.08]],"stretch":[[0.35,-0.12],[0.85,0.12],[1.1,0.02],[1.45,-0.1],[2.1,0.1],[2.5,-0.06],[2.95,0.04]],"g0":[[0.85,0.45],[2.1,-0.45]],"g1":[[0.85,-0.45],[2.1,0.55]],"g2":[[0.85,0.35],[2.1,-0.4]],"g3":[[0.85,-0.35],[2.1,0.4]],"expression":[[0,2],[0.35,1],[3.25,0]]});
+return { excitementBurst };
+})();
+
+modules["animation-registry"] = (()=>{
+const { validateClip } = modules["animation-timeline"];
+const { waveHello } = modules["clip-wave-hello"];
+const { excitementBurst } = modules["clip-excitement-burst"];
+const ANIMATION_CLIPS=Object.freeze([waveHello,excitementBurst].map(validateClip));
+const byId=new Map(ANIMATION_CLIPS.map(c=>[c.id,c]));if(byId.size!==ANIMATION_CLIPS.length)throw Error('Duplicate animation ID');
+function getAnimation(id){const c=byId.get(id);if(!c)throw new RangeError('Unknown animation: '+id);return c;}
+return { ANIMATION_CLIPS, getAnimation };
+})();
+
+modules["animation-player"] = (()=>{
+const { clamp, smooth, wrap, mix } = modules["core"];
+const { sampleClip } = modules["animation-timeline"];
+class AnimationPlayer {
+ constructor(){this.speed=1;this.repeat=false;this.events=[];this.clear();}
+ clear(){this.clip=null;this.time=0;this.paused=false;this.release=null;this.anchor=null;this.last=null;this.pendingSeek=false;this.entry=null;}
+ play(clip,body,w,h,scale=1){
+  const previous=this.last&&this.active?this.last:null;
+  this.clip=clip;this.time=0;this.paused=false;this.release=null;this.pendingSeek=false;this.events=[];
+  const extent=k=>Math.max(0,...(clip.tracks[k]??[]).map(v=>Math.abs(v[1])));
+  const margin=Math.min(100,65*body.scale*scale),ax=Math.max(0,Math.min(body.x-margin,w-margin-body.x)),ay=Math.max(0,Math.min(body.y-margin,h-margin-body.y));
+  this.anchor={x:body.x,y:body.y,angle:body.angle,travel:Math.min(1,extent('x')?ax/extent('x'):1,extent('y')?ay/extent('y'):1)};
+  this.entry=previous?{pose:previous,elapsed:0}:null;this.last=sampleClip(clip,0);this.events.push({type:'start',id:clip.id});
+ }
+ setSpeed(v){if(Number.isFinite(v))this.speed=clamp(v,.25,1.5);}
+ seek(t){if(this.clip&&Number.isFinite(t)){this.time=clamp(t,0,this.clip.duration);this.pendingSeek=true;this.entry=null;}}
+ stop(){if(this.clip){this.release={pose:this.last??sampleClip(this.clip,this.time),elapsed:0};this.events.push({type:'stop',id:this.clip.id});this.clip=null;this.paused=false;this.pendingSeek=false;this.entry=null;}}
+ get active(){return Boolean(this.clip||this.release);}
+ shift(dx,dy){if(this.anchor){this.anchor.x+=dx;this.anchor.y+=dy;}}
+ drainEvents(){return this.events.splice(0);}
+ state(){return {id:this.clip?.id??null,time:this.time,duration:this.clip?.duration??0,paused:this.paused,active:this.active,speed:this.speed,repeat:this.repeat};}
+ advance(dt){
+  if(this.release){const r=this.release;r.elapsed+=dt;const w=1-smooth(r.elapsed/.28);if(w<=0){this.release=null;this.last=null;return null;}const pose={...r.pose,x:0,y:0,rotation:0,expression:w>.5?r.pose.expression:null};for(const k of ['stretch','g0','g1','g2','g3','blink'])pose[k]*=w;this.last=pose;return {pose,release:true};}
+  if(!this.clip)return null;
+  const c=this.clip,seek=this.pendingSeek,before=this.time;this.pendingSeek=false;
+  if(!this.paused&&!seek)this.time=Math.min(c.duration,this.time+dt*this.speed);
+  if(!seek)for(const [t,beat] of c.beats)if(t>before&&t<=this.time)this.events.push({type:'beat',id:c.id,beat});
+  const pose=sampleClip(c,this.time);
+  if(this.entry){this.entry.elapsed+=dt;const w=smooth(this.entry.elapsed/.2);for(const k of ['stretch','g0','g1','g2','g3','blink'])pose[k]=mix(this.entry.pose[k],pose[k],w);if(w>=1)this.entry=null;}
+  this.last=pose;
+  if(this.time>=c.duration&&!this.paused&&!seek){if(this.repeat){this.time=0;this.events.push({type:'loop',id:c.id});}else{this.events.push({type:'end',id:c.id});this.clip=null;}}
+  if(this.events.length>128)this.events.splice(0,this.events.length-128);
+  return {pose,release:false,seek};
+ }
+ apply(body,frame,dt,previous){
+  const p=frame.pose;if(!frame.release){const a=this.anchor,x=a.x+p.x*a.travel,y=a.y+p.y*a.travel,angle=a.angle+p.rotation;body.vx=frame.seek?0:clamp((x-previous.x)/dt,-320,320);body.vy=frame.seek?0:clamp((y-previous.y)/dt,-320,320);body.omega=frame.seek?0:clamp(wrap(angle-previous.angle)/dt,-6,6);body.x=x;body.y=y;body.angle=angle;}
+  body.clipShape={sx:1/(1+p.stretch),sy:1+p.stretch};
+ }
+}
+return { AnimationPlayer };
 })();
 
 modules["feature-manager"] = (()=>{
@@ -882,13 +969,15 @@ const { EmotiveOverlays } = modules["emotive-overlays"];
 const { Anticipation } = modules["anticipation"];
 const { AutonomousMovement } = modules["autonomous-movement"];
 const { Breathing } = modules["breathing"];
+const { AnimationPlayer } = modules["animation-player"];
+const { ANIMATION_CLIPS, getAnimation } = modules["animation-registry"];
 
 const CHARACTER_SCALE=Object.freeze({min:.5,max:2,default:1,step:.01});
 
 class Deklet {constructor(canvas){this.characterScale=CHARACTER_SCALE.default;this.params={...DEFAULTS};this.features=new FeatureManager(FEATURE_DEFINITIONS,this.params);this.effectiveParams={...this.params};this.appearance=new Appearance();this.renderer=new Renderer(canvas,this.appearance);this.body=new Body(0,0,.85);this.cycle=new SwimCycle();this.rigs=RIBBONS.map(r=>new RibbonRig(r));this.behavior=new Behavior(this.body,this.effectiveParams);this.time=0;this.exact=false;this.running=true;this.acc=0;this.fps=60;this.last=0;this.ready=this.appearance.ready;this.resize(canvas.clientWidth,canvas.clientHeight,true);this.restoreOriginalPose();this.exact=false;this.ready.then(()=>requestAnimationFrame(this.frame.bind(this)));}
- resize(w,h,first=false){let oldW=this.renderer.w,oldH=this.renderer.h;this.renderer.resize(w,h);let s=clamp(Math.min(w/650,h/520),.50,1.03)*.86;this.body.baseScale=s;if(first){this.body.x=w*.52;this.body.y=h*.38;this.body.scale=s;}else{let dx=(w-oldW)*.5,dy=(h-oldH)*.5;this.body.x+=dx;this.body.y+=dy;this.behavior.idleMotion.shift(dx,dy);for(let r of this.rigs)for(let q of r.points){q.x+=dx;q.ox+=dx;q.y+=dy;q.oy+=dy;}}}
- swimTo(x,y){if(!Number.isFinite(x+y))return this;this.exact=false;this.autonomousMovement.manual();this.behavior.target={x,y};this.behavior.mode='swim';this.behavior.angleTarget=null;return this;}
- turnTo(angle){if(!Number.isFinite(angle))return this;this.exact=false;this.autonomousMovement.manual(true);this.behavior.target=null;this.behavior.mode='idle';this.behavior.angleTarget=angle;return this;}
+ resize(w,h,first=false){let oldW=this.renderer.w,oldH=this.renderer.h;this.renderer.resize(w,h);let s=clamp(Math.min(w/650,h/520),.50,1.03)*.86;this.body.baseScale=s;if(first){this.body.x=w*.52;this.body.y=h*.38;this.body.scale=s;}else{let dx=(w-oldW)*.5,dy=(h-oldH)*.5;this.body.x+=dx;this.body.y+=dy;this.behavior.idleMotion.shift(dx,dy);this.animation?.shift(dx,dy);for(let r of this.rigs)for(let q of r.points){q.x+=dx;q.ox+=dx;q.y+=dy;q.oy+=dy;}}}
+ swimTo(x,y){if(!Number.isFinite(x+y))return this;this.stopAnimation();this.exact=false;this.autonomousMovement.manual();this.behavior.target={x,y};this.behavior.mode='swim';this.behavior.angleTarget=null;return this;}
+ turnTo(angle){if(!Number.isFinite(angle))return this;this.stopAnimation();this.exact=false;this.autonomousMovement.manual(true);this.behavior.target=null;this.behavior.mode='idle';this.behavior.angleTarget=angle;return this;}
  lookAt(x,y){if(!Number.isFinite(x)||!Number.isFinite(y))return this;this.exact=false;this.behavior.lookTarget={x,y};return this;}
  clearLook(){this.behavior.lookTarget=null;return this;}
  setEyeExpression(name){const index=EYE_EXPRESSIONS.indexOf(name);if(index<0)throw new RangeError('Unknown eye expression: '+name);this.features.setParameter('eyeExpressions','expression',index);return this;}
@@ -896,10 +985,19 @@ class Deklet {constructor(canvas){this.characterScale=CHARACTER_SCALE.default;th
  setColor(value){this.appearance.setColor(value);return this;}
  setSpeed(v){this.params.speed=clamp(Number(v)||1,.25,2.5);return this;}
  setDepth(v){this.exact=false;this.body.depth=clamp(Number(v)||0,-1,1);return this;}
- stop(){this.exact=false;this.autonomousMovement.manual(true);this.behavior.mode='idle';this.behavior.target=null;this.behavior.angleTarget=null;return this;}
+ stop(){this.stopAnimation();this.exact=false;this.autonomousMovement.manual(true);this.behavior.mode='idle';this.behavior.target=null;this.behavior.angleTarget=null;return this;}
  idle(){this.stop();this.autonomousMovement.manual(false);return this;}
  settle(){this.stop();this.behavior.mode='settle';return this;}
- restoreOriginalPose(){this.breathing??=new Breathing();this.breathing.reset(this.body);this.autonomousMovement??=new AutonomousMovement();this.autonomousMovement.reset(true);this.autonomousMovement.wasEnabled=this.features.isEnabled('autonomousMovement');this.anticipation??=new Anticipation();this.anticipation.reset();this.emotiveOverlays??=new EmotiveOverlays();this.emotiveOverlays.reset();this.eyeExpressions??=new EyeExpressions();this.eyeExpressions.reset();this.features.setParameter('eyeExpressions','expression',0);this.eyeTracking??=new EyeTracking();this.eyeTracking.reset();this.autoBlink??=new AutoBlink();this.autoBlink.reset();this.behavior.idleMotion.reset();this.softBody??=new SoftBody();this.softBody.reset(this.body);let b=this.body;b.vx=b.vy=b.omega=b.yaw=b.pitch=b.roll=b.turnLag=b.effort=0;b.angle=REST_HEADING;b.depth=0;b.calm=1;b.scale=b.baseScale;this.behavior.target=this.behavior.angleTarget=this.behavior.lookTarget=null;this.behavior.mode='idle';this.cycle.phase=.02;this.cycle.squeeze=0;this.exact=true;for(let r of this.rigs){r.targets(b,this.cycle,this.params,0,0,true);r.reset();}return this;}
+ restoreOriginalPose(){this.animation??=new AnimationPlayer();this.animation.clear();this.animation.events=[];delete this.body.clipShape;this.effectiveParams.clipGesture=null;this.breathing??=new Breathing();this.breathing.reset(this.body);this.autonomousMovement??=new AutonomousMovement();this.autonomousMovement.reset(true);this.autonomousMovement.wasEnabled=this.features.isEnabled('autonomousMovement');this.anticipation??=new Anticipation();this.anticipation.reset();this.emotiveOverlays??=new EmotiveOverlays();this.emotiveOverlays.reset();this.eyeExpressions??=new EyeExpressions();this.eyeExpressions.reset();this.features.setParameter('eyeExpressions','expression',0);this.eyeTracking??=new EyeTracking();this.eyeTracking.reset();this.autoBlink??=new AutoBlink();this.autoBlink.reset();this.behavior.idleMotion.reset();this.softBody??=new SoftBody();this.softBody.reset(this.body);let b=this.body;b.vx=b.vy=b.omega=b.yaw=b.pitch=b.roll=b.turnLag=b.effort=0;b.angle=REST_HEADING;b.depth=0;b.calm=1;b.scale=b.baseScale;this.behavior.target=this.behavior.angleTarget=this.behavior.lookTarget=null;this.behavior.mode='idle';this.cycle.phase=.02;this.cycle.squeeze=0;this.exact=true;for(let r of this.rigs){r.targets(b,this.cycle,this.params,0,0,true);r.reset();}return this;}
+ listAnimations(){return ANIMATION_CLIPS.map(c=>({id:c.id,names:c.names,duration:c.duration,intent:c.intent}));}
+ playAnimation(id,{speed=this.animation.speed,repeat=false}={}){const clip=getAnimation(id);this.exact=false;this.running=true;this.behavior.target=this.behavior.angleTarget=null;this.behavior.mode='idle';this.autonomousMovement.manual(true);this.animation.setSpeed(speed);this.animation.repeat=Boolean(repeat);this.animation.play(clip,this.body,this.renderer?.w??800,this.renderer?.h??600,this.characterScale??1);return this;}
+ stopAnimation(){this.animation?.stop();return this;}
+ pauseAnimation(value=true){if(this.animation.clip)this.animation.paused=Boolean(value);return this;}
+ seekAnimation(time){this.animation.seek(time);return this;}
+ setAnimationSpeed(v){this.animation.setSpeed(v);return this;}
+ setAnimationRepeat(v){this.animation.repeat=Boolean(v);return this;}
+ getAnimationState(){return this.animation.state();}
+ drainAnimationEvents(){return this.animation.drainEvents();}
  getColor(){return this.appearance.color;}
  onColorChange(listener){this.appearance.onColorChange=listener;return this;}
  getParameter(key){return this.params[key];}
@@ -914,7 +1012,7 @@ class Deklet {constructor(canvas){this.characterScale=CHARACTER_SCALE.default;th
  setDebug(value){this.renderer.debug=Boolean(value);return this;}
  getState(){const b=this.body;let max=0;for(const r of this.rigs)for(let i=1;i<=N;i++){const a=r.points[i-1],q=r.points[i],l=r.lengths[i-1]*b.scale;max=Math.max(max,Math.abs(Math.hypot(q.x-a.x,q.y-a.y)-l)/l);}return {fps:this.fps,exact:this.exact,running:this.running,mode:this.behavior.mode,phase:this.cycle.label,phaseProgress:this.cycle.phase,speed:Math.hypot(b.vx,b.vy),maxLinkError:max};}
  update(dt){
-  if(this.exact)return;
+  if(this.exact||this.animation.paused&&!this.animation.pendingSeek)return;
   this.features.advance(dt);
   // Preserve the public base parameters; only simulation consumers see weighted values.
   const p=Object.assign(this.effectiveParams,this.params);
@@ -929,16 +1027,18 @@ class Deklet {constructor(canvas){this.characterScale=CHARACTER_SCALE.default;th
   p.dynamicDepth=this.features.weight('dynamicDepth')*this.features.getParameter('dynamicDepth','intensity');
   const previousVx=this.body.vx,previousVy=this.body.vy;
   this.time+=dt;p.currentTime=this.time;
-  this.autonomousMovement.update(dt,this.behavior,this.features.isEnabled('autonomousMovement'),this.features.getParameter('autonomousMovement','activity'),this.renderer?.w??0,this.renderer?.h??0,this.getCharacterScale()??1);
+  const anim=this.animation.advance(dt);delete this.body.clipShape;p.clipGesture=null;const previousPose=anim?{x:this.body.x,y:this.body.y,angle:this.body.angle}:null;
+  if(!this.animation.active&&!anim)this.autonomousMovement.update(dt,this.behavior,this.features.isEnabled('autonomousMovement'),this.features.getParameter('autonomousMovement','activity'),this.renderer?.w??0,this.renderer?.h??0,this.getCharacterScale()??1);
   p.anticipationDrive=this.anticipation.update(dt,this.body,this.behavior.mode==='swim'?this.behavior.target:null,this.features.weight('anticipation'),this.features.getParameter('anticipation','intensity'));
   this.behavior.update(dt,this.cycle);
+  if(anim){this.animation.apply(this.body,anim,dt,previousPose);p.clipGesture=anim.pose;if(!anim.release){this.body.yaw=clamp(Math.sin(this.body.angle-REST_HEADING)*.85,-1,1);this.body.roll=0;this.body.turnLag=0;}}
   this.softBody.update(dt,this.body,previousVx,previousVy,p.softBody);
   this.breathing.update(dt,this.body,this.behavior.mode==='idle'&&this.behavior.angleTarget===null,this.features.weight('breathing'),this.features.getParameter('breathing','intensity'),this.features.getParameter('breathing','rate'));
   this.autoBlink.update(dt,this.features.weight('autoBlink'),this.features.getParameter('autoBlink','rate'));
   this.eyeTracking.update(dt,this.body,this.behavior.lookTarget??this.behavior.target,this.features.weight('eyeTracking'),this.features.getParameter('eyeTracking','intensity'));
-  this.eyeExpressions.update(dt,this.features.getParameter('eyeExpressions','expression'),this.features.weight('eyeExpressions'),this.features.getParameter('eyeExpressions','intensity'));
-  this.emotiveOverlays.update(dt,this.features.getParameter('eyeExpressions','expression'),this.features.weight('emotiveOverlays'),this.features.getParameter('emotiveOverlays','intensity'),this.features.getParameter('emotiveOverlays','style'));
-  for(const r of this.rigs){r.targets(this.body,this.cycle,p,this.time,this.body.effort,false,dt);r.step(dt,this.body,p);}
+  this.eyeExpressions.update(dt,anim?.pose.expression??this.features.getParameter('eyeExpressions','expression'),this.features.weight('eyeExpressions'),this.features.getParameter('eyeExpressions','intensity'));
+  this.emotiveOverlays.update(dt,anim?.pose.expression??this.features.getParameter('eyeExpressions','expression'),this.features.weight('emotiveOverlays'),this.features.getParameter('emotiveOverlays','intensity'),this.features.getParameter('emotiveOverlays','style'));
+  for(const r of this.rigs){r.targets(this.body,this.cycle,p,this.time,this.body.effort,false,dt);if(anim?.seek)r.reset();else r.step(dt,this.body,p);}
  }
  frame(now){if(!this.last)this.last=now;let dt=clamp((now-this.last)/1000,0,.05);this.last=now;if(dt>0)this.fps=mix(this.fps,1/dt,.05);if(this.running){this.acc+=dt;while(this.acc>=FIXED){this.update(FIXED);this.acc-=FIXED;}}this.renderer.draw(this);requestAnimationFrame(this.frame.bind(this));}}
 return { Deklet, CHARACTER_SCALE };
