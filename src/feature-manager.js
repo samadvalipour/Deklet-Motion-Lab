@@ -13,7 +13,8 @@ class FeatureManager {
   for(const [key,p] of Object.entries(parameters)){
    if(![p.min,p.max,p.default,p.step].every(Number.isFinite)||p.min>p.max||p.default<p.min||p.default>p.max||p.step<=0||typeof p.labelKey!=='string')throw new TypeError('Invalid feature parameter: '+id+'.'+key);
    if(p.binding!==undefined&&!Object.hasOwn(this._bound,p.binding))throw new Error('Unknown parameter binding: '+p.binding);
-   schema[key]=Object.freeze({...p});values[key]=p.default;
+   if(p.choices!==undefined&&(!Array.isArray(p.choices)||p.min!==0||p.step!==1||p.max!==p.choices.length-1||!Number.isInteger(p.default)||!p.choices.every(x=>typeof x==='string'&&x)))throw new TypeError('Invalid choices: '+id+'.'+key);
+   schema[key]=Object.freeze({...p,...(p.choices?{choices:Object.freeze([...p.choices])}:{})});values[key]=p.default;
   }
   this._records.set(id,{id,labelKey,defaultEnabled:enabled,enabled,transitionSeconds,schema:Object.freeze(schema),values,weight:enabled?1:0,from:enabled?1:0,elapsed:transitionSeconds});
   return this;
@@ -39,7 +40,7 @@ class FeatureManager {
  setParameter(id,key,value){
   const r=this._record(id);if(!Object.hasOwn(r.schema,key))throw new RangeError('Unknown feature parameter: '+id+'.'+key);
   if(!Number.isFinite(value))throw new TypeError('Feature parameter must be finite');
-  const p=r.schema[key],n=Math.max(p.min,Math.min(p.max,value));
+  const p=r.schema[key];let n=Math.max(p.min,Math.min(p.max,value));if(p.choices)n=Math.round(n);
   if(p.binding===undefined)r.values[key]=n;else this._bound[p.binding]=n;
   return this;
  }

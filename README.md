@@ -131,3 +131,14 @@ deklet.clearLook();
 deklet.features.set('eyeTracking',false);
 deklet.features.setParameter('eyeTracking','intensity',0.8);
 ```
+
+## Eye expressions (v0.2.11)
+
+The independent `eyeExpressions` feature is enabled at 0.85 intensity by default, with Neutral selected. Choose Neutral, Happy, Surprised, Tired or Curious in the feature inspector. The original eye images are reshaped about their centers, using bounded width/height profiles and a smooth 12/s response. Curious uses different shapes for the two eyes. The expression transform composes before automatic blink compression and after tracking positions; exact pose bypasses it and resets the selected expression to Neutral. Disable fades to the unmodified eyes and retains the selected mode. Reset settings restores defaults. The Feature Manager supports optional numeric enum choices, rendered as translated native selects. No emotion inference, autonomous mood changes, new eye artwork or body physics changes are introduced; the future Emotions feature can drive the named API.
+
+```js
+deklet.setEyeExpression('happy');
+deklet.getEyeExpression();
+deklet.features.set('eyeExpressions',false);
+deklet.features.setParameter('eyeExpressions','intensity',0.85);
+```

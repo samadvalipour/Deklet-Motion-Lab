@@ -53,6 +53,8 @@ html[dir="rtl"] .feature-toggle input:checked::after{transform:translateX(-15px)
 .feature-parameter.inactive{opacity:.48}
 .feature-parameter input:disabled{cursor:default}
 @media(prefers-reduced-motion:reduce){.feature-toggle input,.feature-toggle input::after{transition:none}}
+
+.feature-parameter select{width:100%;margin-top:6px;padding:7px 8px;border:1px solid var(--line);border-radius:7px;background:#25202f;color:var(--fg);font:inherit;font-size:12px;cursor:pointer}.feature-parameter select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.feature-parameter select:disabled{cursor:default}
 </style></head><body><header><div><h1>Deklet <span style="color:#b58cda;font-weight:400">/</span> <span data-i18n="lab">Motion Lab</span></h1><div class="sub" data-i18n="subtitle">Procedural character engine · 2.5D</div></div><div class="status"><span class="dot"></span><span class="desktop" data-i18n="offline">Offline simulation</span><span id="fps">— FPS</span><select id="language" data-i18n-aria="language" aria-label="Language"><option value="en" lang="en">English</option><option value="fa" lang="fa">فارسی</option></select></div></header><main class="layout"><section class="stage" id="stage"><canvas id="canvas" aria-label="Interactive Deklet swimming sandbox" data-i18n-aria="canvas"></canvas><div class="stage-info"><h2 data-i18n="sandbox">Swimming sandbox</h2><p data-i18n="hint">Click anywhere to swim. Click again to redirect.</p></div><div class="stage-bottom"><span id="state">IDLE / FLOATING</span><span data-i18n="links">4 RIBBONS · 20 LINKS EACH</span></div></section><aside class="side" data-i18n-aria="settings" aria-label="Settings">
 <div class="sidebar-heading"><h2 data-i18n="settings">Settings</h2><button type="button" id="collapseSections" class="quiet-button" data-i18n="collapseSections">Collapse all</button></div>
 <div class="buttons quick-actions"><button id="demo" class="primary" data-i18n="demo">Swim demo</button><button id="pause" data-i18n="pause">Pause</button></div>
@@ -61,7 +63,7 @@ html[dir="rtl"] .feature-toggle input:checked::after{transform:translateX(-15px)
 <details class="panel" id="featuresPanel"><summary><span data-i18n="features">Features</span><span class="panel-chevron" aria-hidden="true"></span></summary><div class="panel-body"><div id="featureControls"></div></div></details>
 <details class="panel" id="behaviorPanel"><summary><span data-i18n="behavior">Behavior</span><span class="panel-chevron" aria-hidden="true"></span></summary><div class="panel-body"><div class="buttons"><button id="stop" data-i18n="stop">Glide / stop</button><button id="pose" data-i18n="pose">Original pose</button><button id="idle" data-i18n="idle">Idle</button></div></div></details>
 <details class="panel" id="diagnosticsPanel"><summary><span data-i18n="diagnostics">Diagnostics</span><span class="panel-chevron" aria-hidden="true"></span></summary><div class="panel-body"><h3 data-i18n="cycle">Swim cycle</h3><div class="phase" id="phase">Expansion</div><div class="phase-track"><span id="phaseProgress"></span></div><div class="metrics"><div class="metric"><b id="velocity">0</b><small data-i18n="velocity">Velocity · px/s</small></div><div class="metric"><b id="error">0%</b><small data-i18n="error">Max link error</small></div></div><label class="check"><input type="checkbox" id="rig"> <span data-i18n="rig">Show rig / velocity</span></label><label class="check"><input type="checkbox" id="referenceToggle"> <span data-i18n="reference">Show original reference</span></label><div class="reference" id="reference"><img class="ref" id="refImage" alt="Original Deklet character reference" data-i18n-alt="referenceAlt"></div></div></details>
-<div class="sidebar-bottom"><button id="reset" data-i18n="reset">Reset settings</button><div class="footer tiny"><span data-i18n="footer">Canvas 2D · fixed 120 Hz physics</span><span>v0.2.10</span></div></div>
+<div class="sidebar-bottom"><button id="reset" data-i18n="reset">Reset settings</button><div class="footer tiny"><span data-i18n="footer">Canvas 2D · fixed 120 Hz physics</span><span>v0.2.11</span></div></div>
 </aside></main>
 <script>
 (()=>{ 'use strict'; const modules=Object.create(null);
@@ -524,25 +526,63 @@ function combineGaze(legacyX,legacyY,tracking){
 return { EyeTracking, gazeOffset, combineGaze };
 })();
 
+modules["eye-expressions"] = (()=>{
+const { clamp, mix } = modules["core"];
+
+// Each profile changes the original eye sprites about their existing centers.
+// Values: near-eye width/height, far-eye width/height.
+const EYE_EXPRESSIONS=Object.freeze(['neutral','happy','surprised','tired','curious']);
+const PROFILES=Object.freeze([
+ Object.freeze([1,1,1,1]),
+ Object.freeze([1.04,.66,1.04,.66]),
+ Object.freeze([1.045,1.14,1.04,1.11]),
+ Object.freeze([.98,.48,.98,.48]),
+ Object.freeze([1.025,1.08,.98,.72])
+]);
+class EyeExpressions {
+ constructor(){this.reset();}
+ reset(){this.current=[1,1,1,1];this.values=[1,1,1,1];this.active=false;}
+ update(dt,index,weight,intensity){
+  if(weight<=0){this.reset();return;}
+  const goal=PROFILES[Math.round(clamp(index,0,PROFILES.length-1))]??PROFILES[0];
+  const response=1-Math.exp(-Math.max(0,dt)*12),amount=clamp(weight,0,1)*clamp(intensity,0,1);
+  for(let i=0;i<4;i++){
+   this.current[i]=mix(this.current[i],goal[i],response);
+   if(Math.abs(this.current[i]-goal[i])<1e-5)this.current[i]=goal[i];
+   this.values[i]=mix(1,this.current[i],amount);
+  }
+  this.active=this.values.some(v=>Math.abs(v-1)>1e-5);
+ }
+}
+function expressionEye(x,y,w,h,expression,index){
+ if(!expression?.active)return {x,y,w,h};
+ const width=w*expression.values[index*2],height=h*expression.values[index*2+1];
+ return {x:x+(w-width)/2,y:y+(h-height)/2,w:width,h:height};
+}
+return { EYE_EXPRESSIONS, EyeExpressions, expressionEye };
+})();
+
 modules["renderer"] = (()=>{
 const { TAU, clamp, REST_HEADING } = modules["core"];
 const { drawBlinkEye } = modules["auto-blink"];
 const { combineGaze } = modules["eye-tracking"];
+const { expressionEye } = modules["eye-expressions"];
 
 // Canvas renderer: smooth continuous paths, no 3D tentacle geometry or prerecorded frames.
 function edgePath(ctx,e,a,b){let n=e.length;function px(i,f){return e[i].x+e[i].nx*e[i].w*f}function py(i,f){return e[i].y+e[i].ny*e[i].w*f}function side(f,rev){let first=rev?n-1:0;ctx.lineTo(px(first,f),py(first,f));for(let j=1;j<n-1;j++){let i=rev?n-1-j:j,k=rev?i-1:i+1;ctx.quadraticCurveTo(px(i,f),py(i,f),(px(i,f)+px(k,f))*.5,(py(i,f)+py(k,f))*.5);}let last=rev?0:n-1;ctx.lineTo(px(last,f),py(last,f))}ctx.beginPath();ctx.moveTo(px(0,a),py(0,a));side(a,false);let tip=e[n-1],prev=e[n-2],dl=Math.hypot(tip.x-prev.x,tip.y-prev.y)||1,cap=tip.w*.75;ctx.quadraticCurveTo(tip.x+(tip.x-prev.x)/dl*cap,tip.y+(tip.y-prev.y)/dl*cap,px(n-1,b),py(n-1,b));side(b,true);ctx.closePath();}
 class Renderer {constructor(canvas,appearance){this.canvas=canvas;this.ctx=canvas.getContext('2d');this.appearance=appearance;this.debug=false;this.w=0;this.h=0;this.dpr=1;this.order=[];}
  resize(w,h){this.w=w;this.h=h;this.dpr=Math.min(devicePixelRatio||1,2);this.canvas.width=Math.round(w*this.dpr);this.canvas.height=Math.round(h*this.dpr);}
  ribbon(r,body,p){let c=this.ctx,e=r.geometry(body,p),a=r.points[0],b=e[e.length-1],d=r.depth,back=r.spec.dark,depthAlpha=r.dynamicDepth?.opacity()??0;let grad=c.createLinearGradient(a.x,a.y,b.x,b.y);if(back){grad.addColorStop(0,this.appearance.tint('#471083'));grad.addColorStop(.5,this.appearance.tint('#511292'));grad.addColorStop(1,this.appearance.tint('#482078'));}else{grad.addColorStop(0,this.appearance.tint('#4e0799'));grad.addColorStop(.25,this.appearance.tint('#7010b8'));grad.addColorStop(.55,this.appearance.tint('#a427eb'));grad.addColorStop(.8,this.appearance.tint('#bb3ff2'));grad.addColorStop(1,this.appearance.tint('#a42ce0'));}c.save();c.globalAlpha=back?clamp(.83+depthAlpha,.76,.90):clamp(.95+d*.05+depthAlpha,.82,1);edgePath(c,e,-1,1);c.fillStyle=grad;c.fill();if(!back){let g=c.createLinearGradient(a.x,a.y,b.x,b.y);g.addColorStop(0,this.appearance.tint('#6921ba00'));g.addColorStop(.19,this.appearance.tint('#8e27d02b'));g.addColorStop(.48,this.appearance.tint('#e48cf3e8'));g.addColorStop(.67,this.appearance.tint('#f1a8f6'));g.addColorStop(.86,this.appearance.tint('#dc69f3a8'));g.addColorStop(1,this.appearance.tint('#ba43eb35'));c.fillStyle=g;c.globalAlpha*=.36;edgePath(c,e,-.50,.96);c.fill();edgePath(c,e,-.29,.91);c.fill();c.globalAlpha=clamp(.95+d*.05+depthAlpha,.82,1);edgePath(c,e,-.05,.83);c.fill();let g2=c.createLinearGradient(a.x,a.y,b.x,b.y);g2.addColorStop(0,this.appearance.tint('#f1a8ff00'));g2.addColorStop(.43,this.appearance.tint('#e8a3ff20'));g2.addColorStop(.66,this.appearance.tint('#f5b4ff75'));g2.addColorStop(1,this.appearance.tint('#e8a3ff00'));edgePath(c,e,.60,.91);c.fillStyle=g2;c.fill();}c.restore();}
- head(body,cycle,p,look,exact,blink=0,tracking=null){let c=this.ctx,im=this.appearance.images,s=body.scale,yaw=exact?0:body.yaw*p.perspective,pitch=exact?0:body.pitch*p.perspective,rot=body.angle-REST_HEADING+body.roll,con=exact?0:cycle.squeeze;let sx=s*(1-.13*con)*(1-.10*Math.abs(yaw)),sy=s*(1+.15*con)*(1-.09*Math.abs(pitch));c.save();c.translate(body.x,body.y);c.rotate(rot);c.transform(sx,0,yaw*.10*s,sy,0,0);
+ head(body,cycle,p,look,exact,blink=0,tracking=null,expression=null){let c=this.ctx,im=this.appearance.images,s=body.scale,yaw=exact?0:body.yaw*p.perspective,pitch=exact?0:body.pitch*p.perspective,rot=body.angle-REST_HEADING+body.roll,con=exact?0:cycle.squeeze;let sx=s*(1-.13*con)*(1-.10*Math.abs(yaw)),sy=s*(1+.15*con)*(1-.09*Math.abs(pitch));c.save();c.translate(body.x,body.y);c.rotate(rot);c.transform(sx,0,yaw*.10*s,sy,0,0);
  const deformation=exact?null:body.deformation;
  if(deformation)c.transform(deformation.sx,0,deformation.shear,deformation.sy,0,0);
  let legacyX=0,legacyY=0;if(look){let dx=look.x-body.x,dy=look.y-body.y,cs=Math.cos(rot),sn=Math.sin(rot);legacyX=clamp((dx*cs+dy*sn)/100,-1,1)*3;legacyY=clamp((-dx*sn+dy*cs)/100,-1,1)*2;}const gaze=combineGaze(legacyX,legacyY,exact?null:tracking);let eyeShift=yaw*11+gaze.x,eyeY=pitch*8+gaze.y;
- if(tracking?.weight>0&&!exact){const weight=tracking.weight;eyeShift=eyeShift+(clamp(eyeShift,-9,9)-eyeShift)*weight;eyeY=eyeY+(clamp(eyeY,-5,5)-eyeY)*weight;}if(exact||(blink===0&&Math.abs(eyeShift)+Math.abs(eyeY)<.65))c.drawImage(im.originalHead,-70,-44);else{c.drawImage(im.head,-70,-44);let eyeScale1=1-yaw*.12,eyeScale2=1+yaw*.13;const lid=blink>0?this.appearance.tint('#341049'):null;drawBlinkEye(c,im.eye1,-4+eyeShift+(32-32*eyeScale1)*.5,-26+eyeY,32*eyeScale1,30,blink,lid);drawBlinkEye(c,im.eye2,33+eyeShift*.72+(22-22*eyeScale2)*.5,-24+eyeY*.8,22*eyeScale2,28,blink,lid);}c.restore();}
+ if(tracking?.weight>0&&!exact){const weight=tracking.weight;eyeShift=eyeShift+(clamp(eyeShift,-9,9)-eyeShift)*weight;eyeY=eyeY+(clamp(eyeY,-5,5)-eyeY)*weight;}if(exact||(blink===0&&!expression?.active&&Math.abs(eyeShift)+Math.abs(eyeY)<.65))c.drawImage(im.originalHead,-70,-44);else{c.drawImage(im.head,-70,-44);let eyeScale1=1-yaw*.12,eyeScale2=1+yaw*.13;const lid=blink>0?this.appearance.tint('#341049'):null;const e1=expressionEye(-4+eyeShift+(32-32*eyeScale1)*.5,-26+eyeY,32*eyeScale1,30,expression,0),e2=expressionEye(33+eyeShift*.72+(22-22*eyeScale2)*.5,-24+eyeY*.8,22*eyeScale2,28,expression,1);
+ drawBlinkEye(c,im.eye1,e1.x,e1.y,e1.w,e1.h,blink,lid);drawBlinkEye(c,im.eye2,e2.x,e2.y,e2.w,e2.h,blink,lid);}c.restore();}
  draw(engine){let c=this.ctx,b=engine.body,p=engine.params;c.setTransform(this.dpr,0,0,this.dpr,0,0);c.clearRect(0,0,this.w,this.h);if(engine.behavior.target){let t=engine.behavior.target;c.save();c.strokeStyle='#bba0e58c';c.lineWidth=1;c.beginPath();c.arc(t.x,t.y,8,0,TAU);c.stroke();c.beginPath();c.moveTo(t.x-13,t.y);c.lineTo(t.x-6,t.y);c.moveTo(t.x+6,t.y);c.lineTo(t.x+13,t.y);c.moveTo(t.x,t.y-13);c.lineTo(t.x,t.y-6);c.moveTo(t.x,t.y+6);c.lineTo(t.x,t.y+13);c.stroke();c.restore();}
 // Scale the entire character around its bell center; leave physics and target marker in world coordinates.
 c.save();const scale=engine.getCharacterScale();if(scale!==1){c.translate(b.x,b.y);c.scale(scale,scale);c.translate(-b.x,-b.y);}
-this.order.length=0;for(let r of engine.rigs)this.order.push(r);this.order.sort((a,b)=>a.depth-b.depth);for(let r of this.order)this.ribbon(r,b,p);this.head(b,engine.cycle,p,engine.behavior.lookTarget,engine.exact,engine.autoBlink?.closure??0,engine.eyeTracking);if(this.debug){c.save();c.lineWidth=1;c.strokeStyle='#d3ffb5';c.fillStyle='#ddffc8';for(let r of engine.rigs){c.beginPath();r.points.forEach((q,i)=>i?c.lineTo(q.x,q.y):c.moveTo(q.x,q.y));c.stroke();for(let q of r.points){c.beginPath();c.arc(q.x,q.y,2,0,TAU);c.fill();}}c.strokeStyle='#f8d6ff';c.beginPath();c.arc(b.x,b.y,7,0,TAU);c.moveTo(b.x,b.y);c.lineTo(b.x+Math.cos(b.angle)*75,b.y+Math.sin(b.angle)*75);c.stroke();c.restore();}c.restore();if(this.debug){c.save();c.strokeStyle='#6cdbff';c.beginPath();c.moveTo(b.x,b.y);c.lineTo(b.x+b.vx*.5,b.y+b.vy*.5);c.stroke();c.restore();}}
+this.order.length=0;for(let r of engine.rigs)this.order.push(r);this.order.sort((a,b)=>a.depth-b.depth);for(let r of this.order)this.ribbon(r,b,p);this.head(b,engine.cycle,p,engine.behavior.lookTarget,engine.exact,engine.autoBlink?.closure??0,engine.eyeTracking,engine.eyeExpressions);if(this.debug){c.save();c.lineWidth=1;c.strokeStyle='#d3ffb5';c.fillStyle='#ddffc8';for(let r of engine.rigs){c.beginPath();r.points.forEach((q,i)=>i?c.lineTo(q.x,q.y):c.moveTo(q.x,q.y));c.stroke();for(let q of r.points){c.beginPath();c.arc(q.x,q.y,2,0,TAU);c.fill();}}c.strokeStyle='#f8d6ff';c.beginPath();c.arc(b.x,b.y,7,0,TAU);c.moveTo(b.x,b.y);c.lineTo(b.x+Math.cos(b.angle)*75,b.y+Math.sin(b.angle)*75);c.stroke();c.restore();}c.restore();if(this.debug){c.save();c.strokeStyle='#6cdbff';c.beginPath();c.moveTo(b.x,b.y);c.lineTo(b.x+b.vx*.5,b.y+b.vy*.5);c.stroke();c.restore();}}
 }
 return { Renderer };
 })();
@@ -563,7 +603,8 @@ class FeatureManager {
   for(const [key,p] of Object.entries(parameters)){
    if(![p.min,p.max,p.default,p.step].every(Number.isFinite)||p.min>p.max||p.default<p.min||p.default>p.max||p.step<=0||typeof p.labelKey!=='string')throw new TypeError('Invalid feature parameter: '+id+'.'+key);
    if(p.binding!==undefined&&!Object.hasOwn(this._bound,p.binding))throw new Error('Unknown parameter binding: '+p.binding);
-   schema[key]=Object.freeze({...p});values[key]=p.default;
+   if(p.choices!==undefined&&(!Array.isArray(p.choices)||p.min!==0||p.step!==1||p.max!==p.choices.length-1||!Number.isInteger(p.default)||!p.choices.every(x=>typeof x==='string'&&x)))throw new TypeError('Invalid choices: '+id+'.'+key);
+   schema[key]=Object.freeze({...p,...(p.choices?{choices:Object.freeze([...p.choices])}:{})});values[key]=p.default;
   }
   this._records.set(id,{id,labelKey,defaultEnabled:enabled,enabled,transitionSeconds,schema:Object.freeze(schema),values,weight:enabled?1:0,from:enabled?1:0,elapsed:transitionSeconds});
   return this;
@@ -589,7 +630,7 @@ class FeatureManager {
  setParameter(id,key,value){
   const r=this._record(id);if(!Object.hasOwn(r.schema,key))throw new RangeError('Unknown feature parameter: '+id+'.'+key);
   if(!Number.isFinite(value))throw new TypeError('Feature parameter must be finite');
-  const p=r.schema[key],n=Math.max(p.min,Math.min(p.max,value));
+  const p=r.schema[key];let n=Math.max(p.min,Math.min(p.max,value));if(p.choices)n=Math.round(n);
   if(p.binding===undefined)r.values[key]=n;else this._bound[p.binding]=n;
   return this;
  }
@@ -630,7 +671,8 @@ const FEATURE_DEFINITIONS=Object.freeze([
  Object.freeze({id:'softBody',labelKey:'feature.softBody',enabled:true,transitionSeconds:.35,parameters:Object.freeze({intensity:Object.freeze({labelKey:'feature.intensity',min:0,max:1,step:.01,default:.65})})}),
  Object.freeze({id:'dynamicDepth',labelKey:'feature.dynamicDepth',enabled:true,transitionSeconds:.35,parameters:Object.freeze({intensity:Object.freeze({labelKey:'feature.intensity',min:0,max:1,step:.01,default:.65})})}),
  Object.freeze({id:'autoBlink',labelKey:'feature.autoBlink',enabled:true,transitionSeconds:.35,parameters:Object.freeze({rate:Object.freeze({labelKey:'feature.blinkRate',min:.5,max:2,step:.05,default:1})})}),
- Object.freeze({id:'eyeTracking',labelKey:'feature.eyeTracking',enabled:true,transitionSeconds:.35,parameters:Object.freeze({intensity:Object.freeze({labelKey:'feature.intensity',min:0,max:1,step:.01,default:.8})})})
+ Object.freeze({id:'eyeTracking',labelKey:'feature.eyeTracking',enabled:true,transitionSeconds:.35,parameters:Object.freeze({intensity:Object.freeze({labelKey:'feature.intensity',min:0,max:1,step:.01,default:.8})})}),
+ Object.freeze({id:'eyeExpressions',labelKey:'feature.eyeExpressions',enabled:true,transitionSeconds:.35,parameters:Object.freeze({expression:Object.freeze({labelKey:'feature.expression',min:0,max:4,step:1,default:0,choices:Object.freeze(['expression.neutral','expression.happy','expression.surprised','expression.tired','expression.curious'])}),intensity:Object.freeze({labelKey:'feature.intensity',min:0,max:1,step:.01,default:.85})})})
 ]);
 return { FEATURE_DEFINITIONS };
 })();
@@ -646,6 +688,7 @@ const { FEATURE_DEFINITIONS } = modules["feature-definitions"];
 const { SoftBody } = modules["soft-body"];
 const { AutoBlink } = modules["auto-blink"];
 const { EyeTracking } = modules["eye-tracking"];
+const { EyeExpressions, EYE_EXPRESSIONS } = modules["eye-expressions"];
 
 const CHARACTER_SCALE=Object.freeze({min:.5,max:2,default:1,step:.01});
 
@@ -655,13 +698,15 @@ class Deklet {constructor(canvas){this.characterScale=CHARACTER_SCALE.default;th
  turnTo(angle){if(!Number.isFinite(angle))return this;this.exact=false;this.behavior.target=null;this.behavior.mode='idle';this.behavior.angleTarget=angle;return this;}
  lookAt(x,y){if(!Number.isFinite(x)||!Number.isFinite(y))return this;this.exact=false;this.behavior.lookTarget={x,y};return this;}
  clearLook(){this.behavior.lookTarget=null;return this;}
+ setEyeExpression(name){const index=EYE_EXPRESSIONS.indexOf(name);if(index<0)throw new RangeError('Unknown eye expression: '+name);this.features.setParameter('eyeExpressions','expression',index);return this;}
+ getEyeExpression(){return EYE_EXPRESSIONS[this.features.getParameter('eyeExpressions','expression')];}
  setColor(value){this.appearance.setColor(value);return this;}
  setSpeed(v){this.params.speed=clamp(Number(v)||1,.25,2.5);return this;}
  setDepth(v){this.exact=false;this.body.depth=clamp(Number(v)||0,-1,1);return this;}
  stop(){this.exact=false;this.behavior.mode='idle';this.behavior.target=null;this.behavior.angleTarget=null;return this;}
  idle(){return this.stop();}
  settle(){this.stop();this.behavior.mode='settle';return this;}
- restoreOriginalPose(){this.eyeTracking??=new EyeTracking();this.eyeTracking.reset();this.autoBlink??=new AutoBlink();this.autoBlink.reset();this.behavior.idleMotion.reset();this.softBody??=new SoftBody();this.softBody.reset(this.body);let b=this.body;b.vx=b.vy=b.omega=b.yaw=b.pitch=b.roll=b.turnLag=b.effort=0;b.angle=REST_HEADING;b.depth=0;b.calm=1;b.scale=b.baseScale;this.behavior.target=this.behavior.angleTarget=this.behavior.lookTarget=null;this.behavior.mode='idle';this.cycle.phase=.02;this.cycle.squeeze=0;this.exact=true;for(let r of this.rigs){r.targets(b,this.cycle,this.params,0,0,true);r.reset();}return this;}
+ restoreOriginalPose(){this.eyeExpressions??=new EyeExpressions();this.eyeExpressions.reset();this.features.setParameter('eyeExpressions','expression',0);this.eyeTracking??=new EyeTracking();this.eyeTracking.reset();this.autoBlink??=new AutoBlink();this.autoBlink.reset();this.behavior.idleMotion.reset();this.softBody??=new SoftBody();this.softBody.reset(this.body);let b=this.body;b.vx=b.vy=b.omega=b.yaw=b.pitch=b.roll=b.turnLag=b.effort=0;b.angle=REST_HEADING;b.depth=0;b.calm=1;b.scale=b.baseScale;this.behavior.target=this.behavior.angleTarget=this.behavior.lookTarget=null;this.behavior.mode='idle';this.cycle.phase=.02;this.cycle.squeeze=0;this.exact=true;for(let r of this.rigs){r.targets(b,this.cycle,this.params,0,0,true);r.reset();}return this;}
  getColor(){return this.appearance.color;}
  onColorChange(listener){this.appearance.onColorChange=listener;return this;}
  getParameter(key){return this.params[key];}
@@ -693,6 +738,7 @@ class Deklet {constructor(canvas){this.characterScale=CHARACTER_SCALE.default;th
   this.softBody.update(dt,this.body,previousVx,previousVy,p.softBody);
   this.autoBlink.update(dt,this.features.weight('autoBlink'),this.features.getParameter('autoBlink','rate'));
   this.eyeTracking.update(dt,this.body,this.behavior.lookTarget??this.behavior.target,this.features.weight('eyeTracking'),this.features.getParameter('eyeTracking','intensity'));
+  this.eyeExpressions.update(dt,this.features.getParameter('eyeExpressions','expression'),this.features.weight('eyeExpressions'),this.features.getParameter('eyeExpressions','intensity'));
   for(const r of this.rigs){r.targets(this.body,this.cycle,p,this.time,this.body.effort,false,dt);r.step(dt,this.body,p);}
  }
  frame(now){if(!this.last)this.last=now;let dt=clamp((now-this.last)/1000,0,.05);this.last=now;if(dt>0)this.fps=mix(this.fps,1/dt,.05);if(this.running){this.acc+=dt;while(this.acc>=FIXED){this.update(FIXED);this.acc-=FIXED;}}this.renderer.draw(this);requestAnimationFrame(this.frame.bind(this));}}
@@ -726,6 +772,13 @@ const TRANSLATIONS=Object.freeze({
     "feature.dynamicDepth": "Dynamic depth",
     "feature.autoBlink": "Auto blink",
     "feature.eyeTracking": "Eye tracking",
+    "feature.eyeExpressions": "Eye expressions",
+    "feature.expression": "Expression",
+    "expression.neutral": "Neutral",
+    "expression.happy": "Happy",
+    "expression.surprised": "Surprised",
+    "expression.tired": "Tired",
+    "expression.curious": "Curious",
     "feature.blinkRate": "Blink frequency",
     "feature.intensity": "Intensity",
     "settings": "Settings",
@@ -807,6 +860,13 @@ const TRANSLATIONS=Object.freeze({
     "feature.dynamicDepth": "عمق پویای شاخک‌ها",
     "feature.autoBlink": "پلک زدن خودکار",
     "feature.eyeTracking": "دنبال کردن هدف با چشم",
+    "feature.eyeExpressions": "حالت‌های چشم",
+    "feature.expression": "حالت چشم",
+    "expression.neutral": "عادی",
+    "expression.happy": "شاد",
+    "expression.surprised": "متعجب",
+    "expression.tired": "خسته",
+    "expression.curious": "کنجکاو",
     "feature.blinkRate": "تعداد پلک زدن",
     "feature.intensity": "شدت",
     "settings": "تنظیمات",
@@ -898,22 +958,29 @@ for(const feature of deklet.features.list()){
  const parameters=[];
  for(const [key,schema] of Object.entries(feature.parameters)){
   const group=document.createElement('div');group.className='control feature-parameter';
-  const row=document.createElement('label'),name=document.createElement('span'),out=document.createElement('output'),input=document.createElement('input');
+  const row=document.createElement('label'),name=document.createElement('span'),out=document.createElement('output'),input=document.createElement(schema.choices?'select':'input');
   name.dataset.i18n=schema.labelKey;name.textContent=t(schema.labelKey);
-  input.type='range';input.id='feature-'+feature.id+'-'+key;row.htmlFor=input.id;
-  input.min=schema.min;input.max=schema.max;input.step=schema.step;
-  input.addEventListener('input',()=>{deklet.features.setParameter(feature.id,key,Number(input.value));syncFeatures();});
-  row.append(name,out);group.append(row,input);card.append(group);parameters.push({key,input,out,group});
+  input.id='feature-'+feature.id+'-'+key;row.htmlFor=input.id;
+  if(schema.choices){
+   for(const [index,token] of schema.choices.entries()){const option=document.createElement('option');option.value=String(index);option.dataset.i18n=token;option.textContent=t(token);input.append(option);}
+   input.addEventListener('change',()=>{deklet.features.setParameter(feature.id,key,Number(input.value));syncFeatures();});
+   row.append(name);
+  }else{
+   input.type='range';input.min=schema.min;input.max=schema.max;input.step=schema.step;
+   input.addEventListener('input',()=>{deklet.features.setParameter(feature.id,key,Number(input.value));syncFeatures();});
+   row.append(name,out);
+  }
+  group.append(row,input);card.append(group);parameters.push({key,input,out,group,choices:schema.choices});
  }
  $('featureControls').append(card);featureControls.push({id:feature.id,toggle,parameters});
 }
 function syncFeatures(){
  for(const {id,toggle,parameters} of featureControls){
   const state=deklet.features.get(id);toggle.checked=state.enabled;
-  for(const {key,input,out,group} of parameters){
+  for(const {key,input,out,group,choices} of parameters){
    const value=state.parameters[key];
    if(Number(input.value)!==value)input.value=value;
-   out.value=value.toFixed(2);input.disabled=!state.enabled;group.classList.toggle('inactive',!state.enabled);
+   if(!choices)out.value=value.toFixed(2);input.disabled=!state.enabled;group.classList.toggle('inactive',!state.enabled);
   }
  }
 }

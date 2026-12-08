@@ -24,22 +24,29 @@ for(const feature of deklet.features.list()){
  const parameters=[];
  for(const [key,schema] of Object.entries(feature.parameters)){
   const group=document.createElement('div');group.className='control feature-parameter';
-  const row=document.createElement('label'),name=document.createElement('span'),out=document.createElement('output'),input=document.createElement('input');
+  const row=document.createElement('label'),name=document.createElement('span'),out=document.createElement('output'),input=document.createElement(schema.choices?'select':'input');
   name.dataset.i18n=schema.labelKey;name.textContent=t(schema.labelKey);
-  input.type='range';input.id='feature-'+feature.id+'-'+key;row.htmlFor=input.id;
-  input.min=schema.min;input.max=schema.max;input.step=schema.step;
-  input.addEventListener('input',()=>{deklet.features.setParameter(feature.id,key,Number(input.value));syncFeatures();});
-  row.append(name,out);group.append(row,input);card.append(group);parameters.push({key,input,out,group});
+  input.id='feature-'+feature.id+'-'+key;row.htmlFor=input.id;
+  if(schema.choices){
+   for(const [index,token] of schema.choices.entries()){const option=document.createElement('option');option.value=String(index);option.dataset.i18n=token;option.textContent=t(token);input.append(option);}
+   input.addEventListener('change',()=>{deklet.features.setParameter(feature.id,key,Number(input.value));syncFeatures();});
+   row.append(name);
+  }else{
+   input.type='range';input.min=schema.min;input.max=schema.max;input.step=schema.step;
+   input.addEventListener('input',()=>{deklet.features.setParameter(feature.id,key,Number(input.value));syncFeatures();});
+   row.append(name,out);
+  }
+  group.append(row,input);card.append(group);parameters.push({key,input,out,group,choices:schema.choices});
  }
  $('featureControls').append(card);featureControls.push({id:feature.id,toggle,parameters});
 }
 function syncFeatures(){
  for(const {id,toggle,parameters} of featureControls){
   const state=deklet.features.get(id);toggle.checked=state.enabled;
-  for(const {key,input,out,group} of parameters){
+  for(const {key,input,out,group,choices} of parameters){
    const value=state.parameters[key];
    if(Number(input.value)!==value)input.value=value;
-   out.value=value.toFixed(2);input.disabled=!state.enabled;group.classList.toggle('inactive',!state.enabled);
+   if(!choices)out.value=value.toFixed(2);input.disabled=!state.enabled;group.classList.toggle('inactive',!state.enabled);
   }
  }
 }
