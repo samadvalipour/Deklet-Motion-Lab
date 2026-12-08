@@ -46,6 +46,7 @@ class Deklet {constructor(canvas){this.characterScale=CHARACTER_SCALE.default;th
   p.waterCurrent=this.features.weight('waterCurrent')*this.features.getParameter('waterCurrent','intensity');
   p.organicPropulsion=this.features.weight('organicPropulsion')*this.features.getParameter('organicPropulsion','intensity');
   p.softBody=this.features.weight('softBody')*this.features.getParameter('softBody','intensity');
+  p.dynamicDepth=this.features.weight('dynamicDepth')*this.features.getParameter('dynamicDepth','intensity');
   const previousVx=this.body.vx,previousVy=this.body.vy;
   this.time+=dt;p.currentTime=this.time;this.behavior.update(dt,this.cycle);
   this.softBody.update(dt,this.body,previousVx,previousVy,p.softBody);

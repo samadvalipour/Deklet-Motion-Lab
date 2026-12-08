@@ -102,3 +102,12 @@ The independent `softBody` feature is enabled at 0.65 intensity by default. A da
 deklet.features.set('softBody', false);
 deklet.features.setParameter('softBody','intensity',0.65);
 ```
+
+## Dynamic depth (v0.2.8)
+
+The independent `dynamicDepth` effect (enabled, default intensity 0.65) adds phase-offset, smoothed visual depth along each ribbon. A continuous distal envelope changes projected width by up to 10% and opacity by at most 0.07. The root and hidden collar retain the existing width, physical centerline, rest lengths, and solver. Perspective zero suppresses the effect; exact pose resets it. The original yaw-dependent draw order is intentionally retained to avoid introducing abrupt layer swaps when ribbons cross. This is a 2.5D visual approximation, not a 3D rig or collision avoidance system. Feature Manager provides independent bilingual controls and smooth disable. No new physics forces or head changes.
+
+```js
+deklet.features.set('dynamicDepth', false);
+deklet.features.setParameter('dynamicDepth','intensity',0.65);
+```

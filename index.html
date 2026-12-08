@@ -61,7 +61,7 @@ html[dir="rtl"] .feature-toggle input:checked::after{transform:translateX(-15px)
 <details class="panel" id="featuresPanel"><summary><span data-i18n="features">Features</span><span class="panel-chevron" aria-hidden="true"></span></summary><div class="panel-body"><div id="featureControls"></div></div></details>
 <details class="panel" id="behaviorPanel"><summary><span data-i18n="behavior">Behavior</span><span class="panel-chevron" aria-hidden="true"></span></summary><div class="panel-body"><div class="buttons"><button id="stop" data-i18n="stop">Glide / stop</button><button id="pose" data-i18n="pose">Original pose</button><button id="idle" data-i18n="idle">Idle</button></div></div></details>
 <details class="panel" id="diagnosticsPanel"><summary><span data-i18n="diagnostics">Diagnostics</span><span class="panel-chevron" aria-hidden="true"></span></summary><div class="panel-body"><h3 data-i18n="cycle">Swim cycle</h3><div class="phase" id="phase">Expansion</div><div class="phase-track"><span id="phaseProgress"></span></div><div class="metrics"><div class="metric"><b id="velocity">0</b><small data-i18n="velocity">Velocity · px/s</small></div><div class="metric"><b id="error">0%</b><small data-i18n="error">Max link error</small></div></div><label class="check"><input type="checkbox" id="rig"> <span data-i18n="rig">Show rig / velocity</span></label><label class="check"><input type="checkbox" id="referenceToggle"> <span data-i18n="reference">Show original reference</span></label><div class="reference" id="reference"><img class="ref" id="refImage" alt="Original Deklet character reference" data-i18n-alt="referenceAlt"></div></div></details>
-<div class="sidebar-bottom"><button id="reset" data-i18n="reset">Reset settings</button><div class="footer tiny"><span data-i18n="footer">Canvas 2D · fixed 120 Hz physics</span><span>v0.2.7</span></div></div>
+<div class="sidebar-bottom"><button id="reset" data-i18n="reset">Reset settings</button><div class="footer tiny"><span data-i18n="footer">Canvas 2D · fixed 120 Hz physics</span><span>v0.2.8</span></div></div>
 </aside></main>
 <script>
 (()=>{ 'use strict'; const modules=Object.create(null);
@@ -275,6 +275,29 @@ function deformBellPoint(x,y,deformation){
 return { SoftBody, deformBellPoint };
 })();
 
+modules["dynamic-depth"] = (()=>{
+const { clamp, mix, smooth } = modules["core"];
+
+// Visual-only depth; never writes simulation coordinates, lengths or base depth.
+class DynamicDepth {
+ constructor(spec){this.phase=spec.depth*2.7+spec.points[0][0]*.041;this.reset();}
+ reset(){this.near=0;this.far=0;this.amount=0;}
+ update(dt,body,time,amount,perspective){
+  if(amount<=0||perspective<=0){this.reset();return;}
+  this.amount=clamp(amount,0,1)*clamp(perspective,0,1.5)*body.calm;
+  const a=this.phase,t=time,rate=1-Math.exp(-Math.max(0,dt)*4);
+  const near=.22*Math.sin(t*.64+a)+.15*body.yaw;
+  const far=.55*Math.sin(t*.53+a+.8)+.23*Math.sin(t*.91+a*1.3)+.20*body.turnLag;
+  this.near=mix(this.near,clamp(near,-.4,.4),rate);
+  this.far=mix(this.far,clamp(far,-1,1),rate);
+ }
+ offset(u){return this.amount*mix(this.near,this.far,smooth(u))*smooth(u);}
+ width(u){return 1+clamp(this.offset(u)*.095,-.10,.10);}
+ opacity(){return clamp(this.offset(.65)*.065,-.07,.07);}
+}
+return { DynamicDepth };
+})();
+
 modules["ribbon-rig"] = (()=>{
 const { TAU, clamp, mix, wrap, REST_HEADING, N, CURVE_SAMPLES, ROOT_OVERLAP } = modules["core"];
 const { GUIDED_LINKS, distalFreedom, freeDirection, freeSpring } = modules["free-tentacles"];
@@ -282,11 +305,12 @@ const { IndependentTentacle } = modules["independent-tentacles"];
 const { sampleCurrent, ribbonCurrentGain } = modules["water-current"];
 const { solveRibbonConstraints } = modules["ribbon-constraints"];
 const { deformBellPoint } = modules["soft-body"];
+const { DynamicDepth } = modules["dynamic-depth"];
 
 function cat(a,b,c,d,t){return .5*((2*b)+(-a+c)*t+(2*a-5*b+4*c-d)*t*t+(-a+3*b-3*c+d)*t*t*t)}
 function sampleRibbon(spec){const raw=[],p=spec.points,w=spec.width;let total=0;for(let i=0;i<p.length-1;i++)for(let j=0;j<12;j++){let t=j/12,a=p[Math.max(0,i-1)],b=p[i],c=p[i+1],d=p[Math.min(p.length-1,i+2)],x=cat(a[0],b[0],c[0],d[0],t)-157,y=cat(a[1],b[1],c[1],d[1],t)-110;if(raw.length)total+=Math.hypot(x-raw.at(-1).x,y-raw.at(-1).y);raw.push({x,y,w:mix(w[i],w[i+1],t),l:total})}let last=p.at(-1),q=raw.at(-1);total+=Math.hypot(last[0]-157-q.x,last[1]-110-q.y);raw.push({x:last[0]-157,y:last[1]-110,w:w.at(-1),l:total});let out=[],i=1;for(let j=0;j<=N;j++){let l=total*j/N;while(i<raw.length-1&&raw[i].l<l)i++;let a=raw[i-1],b=raw[i],t=(l-a.l)/(b.l-a.l||1);out.push({x:mix(a.x,b.x,t),y:mix(a.y,b.y,t),w:mix(a.w,b.w,t)})}return out}
 
-class RibbonRig {constructor(spec){this.spec=spec;this.independent=new IndependentTentacle(spec);this.rest=sampleRibbon(spec);this.points=this.rest.map(q=>({x:0,y:0,ox:0,oy:0,tx:0,ty:0,w:q.w}));this.lengths=this.rest.slice(1).map((q,i)=>Math.hypot(q.x-this.rest[i].x,q.y-this.rest[i].y));this.angles=this.rest.slice(1).map((q,i)=>Math.atan2(q.y-this.rest[i].y,q.x-this.rest[i].x));this.collar={x:0,y:0,w:this.rest[0].w};this.renderPoints=[this.collar,...this.points];this.edges=Array.from({length:N*CURVE_SAMPLES+3},()=>({x:0,y:0,nx:0,ny:0,w:0}));this.depth=spec.depth;this.scale=1;}
+class RibbonRig {constructor(spec){this.spec=spec;this.independent=new IndependentTentacle(spec);this.dynamicDepth=new DynamicDepth(spec);this.rest=sampleRibbon(spec);this.points=this.rest.map(q=>({x:0,y:0,ox:0,oy:0,tx:0,ty:0,w:q.w}));this.lengths=this.rest.slice(1).map((q,i)=>Math.hypot(q.x-this.rest[i].x,q.y-this.rest[i].y));this.angles=this.rest.slice(1).map((q,i)=>Math.atan2(q.y-this.rest[i].y,q.x-this.rest[i].x));this.collar={x:0,y:0,w:this.rest[0].w};this.renderPoints=[this.collar,...this.points];this.edges=Array.from({length:N*CURVE_SAMPLES+3},()=>({x:0,y:0,nx:0,ny:0,w:0}));this.depth=spec.depth;this.scale=1;}
  targets(body,cycle,p,t,effort,exact=false,dt=0){let pts=this.points,r=this.rest,rot=body.angle-REST_HEADING,cs=Math.cos(rot),sn=Math.sin(rot),s=body.scale,root=r[0],yaw=body.yaw,depth=this.spec.depth;this.depth=depth*Math.cos(yaw*.85)+(root.x/42)*Math.sin(yaw)*p.perspective;this.scale=1+(this.depth*.065-Math.abs(yaw)*.045)*p.perspective;let yy=yaw*p.perspective,pp=body.pitch*p.perspective;const deformation=exact?null:body.deformation;
  const local=deformBellPoint(root.x,root.y,deformation);
  let ry=local.y*(1+.15*cycle.squeeze)*(1-.09*Math.abs(pp)),rx=local.x*(1-.13*cycle.squeeze)*(1-.10*Math.abs(yy))+local.y*yy*.10;let rc=Math.cos(rot+body.roll),rs=Math.sin(rot+body.roll);pts[0].tx=body.x+(rx*rc-ry*rs)*s;pts[0].ty=body.y+(rx*rs+ry*rc)*s;
@@ -294,6 +318,7 @@ class RibbonRig {constructor(spec){this.spec=spec;this.independent=new Independe
  let {x:cx,y:cy}=deformBellPoint(root.x*.94,root.y-ROOT_OVERLAP,deformation);
  let crx=cx*(1-.13*cycle.squeeze)*(1-.10*Math.abs(yy))+cy*yy*.10,cry=cy*(1+.15*cycle.squeeze)*(1-.09*Math.abs(pp));
  this.collar.x=body.x+(crx*rc-cry*rs)*s;this.collar.y=body.y+(crx*rs+cry*rc)*s;let prev=pts[0],gather=cycle.squeeze*.30*effort;
+ this.dynamicDepth.update(dt,body,t,exact?0:(p.dynamicDepth??0),p.perspective);
  const freedom=exact?0:(p.freeTentacles??0)*body.calm;
  const independent=exact?0:(p.independentTentacles??0)*body.calm;
  this.independent.update(dt,body,effort,t,independent);
@@ -330,7 +355,7 @@ class RibbonRig {constructor(spec){this.spec=spec;this.independent=new Independe
  // C1 quadratic B-spline through segment midpoints; evaluate the tangent analytically.
  // The two end half-segments are linear and share the adjacent curve tangents.
  const a=this.renderPoints,e=this.edges,last=a.length-1,k=.5*body.scale*this.scale;let j=0;
- const write=(x,y,dx,dy,w,u)=>{let d=Math.hypot(dx,dy);let q=e[j++];q.x=x;q.y=y;if(d>1e-6){q.nx=-dy/d;q.ny=dx/d;}else if(j>1){q.nx=e[j-2].nx;q.ny=e[j-2].ny;}else{q.nx=1;q.ny=0;}q.w=w*k*(1+.035*p.perspective*Math.sin(u*3+body.yaw+this.depth));};
+ const write=(x,y,dx,dy,w,u)=>{let d=Math.hypot(dx,dy);let q=e[j++];q.x=x;q.y=y;if(d>1e-6){q.nx=-dy/d;q.ny=dx/d;}else if(j>1){q.nx=e[j-2].nx;q.ny=e[j-2].ny;}else{q.nx=1;q.ny=0;}q.w=w*k*(1+.035*p.perspective*Math.sin(u*3+body.yaw+this.depth));if(this.dynamicDepth.amount>0)q.w*=this.dynamicDepth.width(u);};
  let first=a[0],next=a[1];write(first.x,first.y,next.x-first.x,next.y-first.y,first.w,0);
  for(let i=1;i<last;i++){let l=a[i-1],q=a[i],r=a[i+1],sx=(l.x+q.x)*.5,sy=(l.y+q.y)*.5,ex=(q.x+r.x)*.5,ey=(q.y+r.y)*.5,sw=(l.w+q.w)*.5,ew=(q.w+r.w)*.5;
  for(let m=0;m<CURVE_SAMPLES;m++){let t=m/CURVE_SAMPLES,v=1-t;write(v*v*sx+2*v*t*q.x+t*t*ex,v*v*sy+2*v*t*q.y+t*t*ey,2*(v*(q.x-sx)+t*(ex-q.x)),2*(v*(q.y-sy)+t*(ey-q.y)),v*v*sw+2*v*t*q.w+t*t*ew,clamp((i-1+t-.5)/N,0,1));}}
@@ -424,7 +449,7 @@ const { TAU, clamp, REST_HEADING } = modules["core"];
 function edgePath(ctx,e,a,b){let n=e.length;function px(i,f){return e[i].x+e[i].nx*e[i].w*f}function py(i,f){return e[i].y+e[i].ny*e[i].w*f}function side(f,rev){let first=rev?n-1:0;ctx.lineTo(px(first,f),py(first,f));for(let j=1;j<n-1;j++){let i=rev?n-1-j:j,k=rev?i-1:i+1;ctx.quadraticCurveTo(px(i,f),py(i,f),(px(i,f)+px(k,f))*.5,(py(i,f)+py(k,f))*.5);}let last=rev?0:n-1;ctx.lineTo(px(last,f),py(last,f))}ctx.beginPath();ctx.moveTo(px(0,a),py(0,a));side(a,false);let tip=e[n-1],prev=e[n-2],dl=Math.hypot(tip.x-prev.x,tip.y-prev.y)||1,cap=tip.w*.75;ctx.quadraticCurveTo(tip.x+(tip.x-prev.x)/dl*cap,tip.y+(tip.y-prev.y)/dl*cap,px(n-1,b),py(n-1,b));side(b,true);ctx.closePath();}
 class Renderer {constructor(canvas,appearance){this.canvas=canvas;this.ctx=canvas.getContext('2d');this.appearance=appearance;this.debug=false;this.w=0;this.h=0;this.dpr=1;this.order=[];}
  resize(w,h){this.w=w;this.h=h;this.dpr=Math.min(devicePixelRatio||1,2);this.canvas.width=Math.round(w*this.dpr);this.canvas.height=Math.round(h*this.dpr);}
- ribbon(r,body,p){let c=this.ctx,e=r.geometry(body,p),a=r.points[0],b=e[e.length-1],d=r.depth,back=r.spec.dark;let grad=c.createLinearGradient(a.x,a.y,b.x,b.y);if(back){grad.addColorStop(0,this.appearance.tint('#471083'));grad.addColorStop(.5,this.appearance.tint('#511292'));grad.addColorStop(1,this.appearance.tint('#482078'));}else{grad.addColorStop(0,this.appearance.tint('#4e0799'));grad.addColorStop(.25,this.appearance.tint('#7010b8'));grad.addColorStop(.55,this.appearance.tint('#a427eb'));grad.addColorStop(.8,this.appearance.tint('#bb3ff2'));grad.addColorStop(1,this.appearance.tint('#a42ce0'));}c.save();c.globalAlpha=back?.83:clamp(.95+d*.05,.82,1);edgePath(c,e,-1,1);c.fillStyle=grad;c.fill();if(!back){let g=c.createLinearGradient(a.x,a.y,b.x,b.y);g.addColorStop(0,this.appearance.tint('#6921ba00'));g.addColorStop(.19,this.appearance.tint('#8e27d02b'));g.addColorStop(.48,this.appearance.tint('#e48cf3e8'));g.addColorStop(.67,this.appearance.tint('#f1a8f6'));g.addColorStop(.86,this.appearance.tint('#dc69f3a8'));g.addColorStop(1,this.appearance.tint('#ba43eb35'));c.fillStyle=g;c.globalAlpha*=.36;edgePath(c,e,-.50,.96);c.fill();edgePath(c,e,-.29,.91);c.fill();c.globalAlpha=clamp(.95+d*.05,.82,1);edgePath(c,e,-.05,.83);c.fill();let g2=c.createLinearGradient(a.x,a.y,b.x,b.y);g2.addColorStop(0,this.appearance.tint('#f1a8ff00'));g2.addColorStop(.43,this.appearance.tint('#e8a3ff20'));g2.addColorStop(.66,this.appearance.tint('#f5b4ff75'));g2.addColorStop(1,this.appearance.tint('#e8a3ff00'));edgePath(c,e,.60,.91);c.fillStyle=g2;c.fill();}c.restore();}
+ ribbon(r,body,p){let c=this.ctx,e=r.geometry(body,p),a=r.points[0],b=e[e.length-1],d=r.depth,back=r.spec.dark,depthAlpha=r.dynamicDepth?.opacity()??0;let grad=c.createLinearGradient(a.x,a.y,b.x,b.y);if(back){grad.addColorStop(0,this.appearance.tint('#471083'));grad.addColorStop(.5,this.appearance.tint('#511292'));grad.addColorStop(1,this.appearance.tint('#482078'));}else{grad.addColorStop(0,this.appearance.tint('#4e0799'));grad.addColorStop(.25,this.appearance.tint('#7010b8'));grad.addColorStop(.55,this.appearance.tint('#a427eb'));grad.addColorStop(.8,this.appearance.tint('#bb3ff2'));grad.addColorStop(1,this.appearance.tint('#a42ce0'));}c.save();c.globalAlpha=back?clamp(.83+depthAlpha,.76,.90):clamp(.95+d*.05+depthAlpha,.82,1);edgePath(c,e,-1,1);c.fillStyle=grad;c.fill();if(!back){let g=c.createLinearGradient(a.x,a.y,b.x,b.y);g.addColorStop(0,this.appearance.tint('#6921ba00'));g.addColorStop(.19,this.appearance.tint('#8e27d02b'));g.addColorStop(.48,this.appearance.tint('#e48cf3e8'));g.addColorStop(.67,this.appearance.tint('#f1a8f6'));g.addColorStop(.86,this.appearance.tint('#dc69f3a8'));g.addColorStop(1,this.appearance.tint('#ba43eb35'));c.fillStyle=g;c.globalAlpha*=.36;edgePath(c,e,-.50,.96);c.fill();edgePath(c,e,-.29,.91);c.fill();c.globalAlpha=clamp(.95+d*.05+depthAlpha,.82,1);edgePath(c,e,-.05,.83);c.fill();let g2=c.createLinearGradient(a.x,a.y,b.x,b.y);g2.addColorStop(0,this.appearance.tint('#f1a8ff00'));g2.addColorStop(.43,this.appearance.tint('#e8a3ff20'));g2.addColorStop(.66,this.appearance.tint('#f5b4ff75'));g2.addColorStop(1,this.appearance.tint('#e8a3ff00'));edgePath(c,e,.60,.91);c.fillStyle=g2;c.fill();}c.restore();}
  head(body,cycle,p,look,exact){let c=this.ctx,im=this.appearance.images,s=body.scale,yaw=exact?0:body.yaw*p.perspective,pitch=exact?0:body.pitch*p.perspective,rot=body.angle-REST_HEADING+body.roll,con=exact?0:cycle.squeeze;let sx=s*(1-.13*con)*(1-.10*Math.abs(yaw)),sy=s*(1+.15*con)*(1-.09*Math.abs(pitch));c.save();c.translate(body.x,body.y);c.rotate(rot);c.transform(sx,0,yaw*.10*s,sy,0,0);
  const deformation=exact?null:body.deformation;
  if(deformation)c.transform(deformation.sx,0,deformation.shear,deformation.sy,0,0);
@@ -517,7 +542,8 @@ const FEATURE_DEFINITIONS=Object.freeze([
  Object.freeze({id:'independentTentacles',labelKey:'feature.independentTentacles',enabled:true,transitionSeconds:.35,parameters:Object.freeze({intensity:Object.freeze({labelKey:'feature.intensity',min:0,max:1,step:.01,default:.7})})}),
  Object.freeze({id:'waterCurrent',labelKey:'feature.waterCurrent',enabled:true,transitionSeconds:.35,parameters:Object.freeze({intensity:Object.freeze({labelKey:'feature.intensity',min:0,max:1,step:.01,default:.65})})}),
  Object.freeze({id:'organicPropulsion',labelKey:'feature.organicPropulsion',enabled:true,transitionSeconds:.35,parameters:Object.freeze({intensity:Object.freeze({labelKey:'feature.intensity',min:0,max:1,step:.01,default:.8})})}),
- Object.freeze({id:'softBody',labelKey:'feature.softBody',enabled:true,transitionSeconds:.35,parameters:Object.freeze({intensity:Object.freeze({labelKey:'feature.intensity',min:0,max:1,step:.01,default:.65})})})
+ Object.freeze({id:'softBody',labelKey:'feature.softBody',enabled:true,transitionSeconds:.35,parameters:Object.freeze({intensity:Object.freeze({labelKey:'feature.intensity',min:0,max:1,step:.01,default:.65})})}),
+ Object.freeze({id:'dynamicDepth',labelKey:'feature.dynamicDepth',enabled:true,transitionSeconds:.35,parameters:Object.freeze({intensity:Object.freeze({labelKey:'feature.intensity',min:0,max:1,step:.01,default:.65})})})
 ]);
 return { FEATURE_DEFINITIONS };
 })();
@@ -571,6 +597,7 @@ class Deklet {constructor(canvas){this.characterScale=CHARACTER_SCALE.default;th
   p.waterCurrent=this.features.weight('waterCurrent')*this.features.getParameter('waterCurrent','intensity');
   p.organicPropulsion=this.features.weight('organicPropulsion')*this.features.getParameter('organicPropulsion','intensity');
   p.softBody=this.features.weight('softBody')*this.features.getParameter('softBody','intensity');
+  p.dynamicDepth=this.features.weight('dynamicDepth')*this.features.getParameter('dynamicDepth','intensity');
   const previousVx=this.body.vx,previousVy=this.body.vy;
   this.time+=dt;p.currentTime=this.time;this.behavior.update(dt,this.cycle);
   this.softBody.update(dt,this.body,previousVx,previousVy,p.softBody);
@@ -604,6 +631,7 @@ const TRANSLATIONS=Object.freeze({
     "feature.waterCurrent": "Water current",
     "feature.organicPropulsion": "Organic propulsion",
     "feature.softBody": "Soft body",
+    "feature.dynamicDepth": "Dynamic depth",
     "feature.intensity": "Intensity",
     "settings": "Settings",
     "collapseSections": "Collapse all",
@@ -681,6 +709,7 @@ const TRANSLATIONS=Object.freeze({
     "feature.waterCurrent": "جریان آب",
     "feature.organicPropulsion": "پیشرانش طبیعی",
     "feature.softBody": "انعطاف ژله‌ای سر",
+    "feature.dynamicDepth": "عمق پویای شاخک‌ها",
     "feature.intensity": "شدت",
     "settings": "تنظیمات",
     "collapseSections": "بستن همه",
