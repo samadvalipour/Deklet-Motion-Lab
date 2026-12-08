@@ -61,7 +61,7 @@ html[dir="rtl"] .feature-toggle input:checked::after{transform:translateX(-15px)
 <details class="panel" id="featuresPanel"><summary><span data-i18n="features">Features</span><span class="panel-chevron" aria-hidden="true"></span></summary><div class="panel-body"><div id="featureControls"></div></div></details>
 <details class="panel" id="behaviorPanel"><summary><span data-i18n="behavior">Behavior</span><span class="panel-chevron" aria-hidden="true"></span></summary><div class="panel-body"><div class="buttons"><button id="stop" data-i18n="stop">Glide / stop</button><button id="pose" data-i18n="pose">Original pose</button><button id="idle" data-i18n="idle">Idle</button></div></div></details>
 <details class="panel" id="diagnosticsPanel"><summary><span data-i18n="diagnostics">Diagnostics</span><span class="panel-chevron" aria-hidden="true"></span></summary><div class="panel-body"><h3 data-i18n="cycle">Swim cycle</h3><div class="phase" id="phase">Expansion</div><div class="phase-track"><span id="phaseProgress"></span></div><div class="metrics"><div class="metric"><b id="velocity">0</b><small data-i18n="velocity">Velocity · px/s</small></div><div class="metric"><b id="error">0%</b><small data-i18n="error">Max link error</small></div></div><label class="check"><input type="checkbox" id="rig"> <span data-i18n="rig">Show rig / velocity</span></label><label class="check"><input type="checkbox" id="referenceToggle"> <span data-i18n="reference">Show original reference</span></label><div class="reference" id="reference"><img class="ref" id="refImage" alt="Original Deklet character reference" data-i18n-alt="referenceAlt"></div></div></details>
-<div class="sidebar-bottom"><button id="reset" data-i18n="reset">Reset settings</button><div class="footer tiny"><span data-i18n="footer">Canvas 2D · fixed 120 Hz physics</span><span>v0.2.5</span></div></div>
+<div class="sidebar-bottom"><button id="reset" data-i18n="reset">Reset settings</button><div class="footer tiny"><span data-i18n="footer">Canvas 2D · fixed 120 Hz physics</span><span>v0.2.6</span></div></div>
 </aside></main>
 <script>
 (()=>{ 'use strict'; const modules=Object.create(null);
@@ -187,11 +187,57 @@ class IndependentTentacle {
 return { PROFILES, IndependentTentacle };
 })();
 
+modules["ribbon-constraints"] = (()=>{
+const { clamp, wrap } = modules["core"];
+
+// Limit variation of signed bend, not bend itself. Broad arcs stay free.
+const MAX_CURVATURE_DELTA=.12, EPS=1e-8;
+function projectLength(pts,lengths,s,i){
+ const a=pts[i-1],b=pts[i],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||EPS;
+ const c=(d-lengths[i-1]*s)/d,wa=i===1?0:.5,wb=1-wa;
+ a.x+=dx*c*wa;a.y+=dy*c*wa;b.x-=dx*c*wb;b.y-=dy*c*wb;
+}
+// Symmetric gradient projection of a three-point bend, with fixed root.
+function projectBend(pts,lengths,widthScale,i){
+ const a=pts[i-1],b=pts[i],c=pts[i+1],x=b.x-a.x,y=b.y-a.y,u=c.x-b.x,v=c.y-b.y;
+ const aa=x*x+y*y,bb=u*u+v*v;if(aa<EPS||bb<EPS)return;
+ const angle=Math.atan2(x*v-y*u,x*u+y*v),limit=Math.min(.48,1.45*Math.min(lengths[i-1],lengths[i])/(Math.max(a.w,b.w,c.w)*Math.max(1,widthScale)));
+ const error=angle-clamp(angle,-limit,limit);if(Math.abs(error)<1e-6)return;
+ const ax=-y/aa,ay=x/aa,cx=-v/bb,cy=u/bb,bx=-ax-cx,by=-ay-cy,wa=i===1?0:1;
+ const den=wa*(ax*ax+ay*ay)+bx*bx+by*by+cx*cx+cy*cy,k=-error/den*.85;
+ a.x+=wa*k*ax;a.y+=wa*k*ay;b.x+=k*bx;b.y+=k*by;c.x+=k*cx;c.y+=k*cy;
+}
+// Four-point gradient of theta2 - 2*theta1 + theta0.
+// Only excess signed curvature variation is corrected.
+function projectCurvature(pts,i){
+ const a=pts[i-1],b=pts[i],c=pts[i+1],d=pts[i+2],x=b.x-a.x,y=b.y-a.y,u=c.x-b.x,v=c.y-b.y,m=d.x-c.x,n=d.y-c.y;
+ const aa=x*x+y*y,bb=u*u+v*v,cc=m*m+n*n;if(Math.min(aa,bb,cc)<EPS)return;
+ const delta=wrap(Math.atan2(u*n-v*m,u*m+v*n)-Math.atan2(x*v-y*u,x*u+y*v)),error=delta-clamp(delta,-MAX_CURVATURE_DELTA,MAX_CURVATURE_DELTA);
+ if(Math.abs(error)<1e-6)return;
+ const ax=y/aa,ay=-x/aa,bx=-y/aa-2*v/bb,by=x/aa+2*u/bb,cx=2*v/bb+n/cc,cy=-2*u/bb-m/cc,dx=-n/cc,dy=m/cc,wa=i===1?0:1;
+ const den=wa*(ax*ax+ay*ay)+bx*bx+by*by+cx*cx+cy*cy+dx*dx+dy*dy,k=-error/den*.85;
+ a.x+=wa*k*ax;a.y+=wa*k*ay;b.x+=k*bx;b.y+=k*by;c.x+=k*cx;c.y+=k*cy;d.x+=k*dx;d.y+=k*dy;
+}
+function solveRibbonConstraints(pts,lengths,s,widthScale,passes){
+ const n=pts.length-1;
+ // Alternate traversal to avoid the previous one-sided downstream correction.
+ for(let pass=0;pass<passes;pass++){
+  const reverse=pass%2===1;
+  for(let j=1;j<=n;j++)projectLength(pts,lengths,s,reverse?n+1-j:j);
+  for(let j=1;j<n;j++)projectBend(pts,lengths,widthScale,reverse?n-j:j);
+  for(let j=1;j<n-1;j++)projectCurvature(pts,reverse?n-1-j:j);
+ }
+ for(let i=1;i<=n;i++)projectLength(pts,lengths,s,i);
+}
+return { MAX_CURVATURE_DELTA, solveRibbonConstraints };
+})();
+
 modules["ribbon-rig"] = (()=>{
 const { TAU, clamp, mix, wrap, REST_HEADING, N, CURVE_SAMPLES, ROOT_OVERLAP } = modules["core"];
 const { GUIDED_LINKS, distalFreedom, freeDirection, freeSpring } = modules["free-tentacles"];
 const { IndependentTentacle } = modules["independent-tentacles"];
 const { sampleCurrent, ribbonCurrentGain } = modules["water-current"];
+const { solveRibbonConstraints } = modules["ribbon-constraints"];
 
 function cat(a,b,c,d,t){return .5*((2*b)+(-a+c)*t+(2*a-5*b+4*c-d)*t*t+(-a+3*b-3*c+d)*t*t*t)}
 function sampleRibbon(spec){const raw=[],p=spec.points,w=spec.width;let total=0;for(let i=0;i<p.length-1;i++)for(let j=0;j<12;j++){let t=j/12,a=p[Math.max(0,i-1)],b=p[i],c=p[i+1],d=p[Math.min(p.length-1,i+2)],x=cat(a[0],b[0],c[0],d[0],t)-157,y=cat(a[1],b[1],c[1],d[1],t)-110;if(raw.length)total+=Math.hypot(x-raw.at(-1).x,y-raw.at(-1).y);raw.push({x,y,w:mix(w[i],w[i+1],t),l:total})}let last=p.at(-1),q=raw.at(-1);total+=Math.hypot(last[0]-157-q.x,last[1]-110-q.y);raw.push({x:last[0]-157,y:last[1]-110,w:w.at(-1),l:total});let out=[],i=1;for(let j=0;j<=N;j++){let l=total*j/N;while(i<raw.length-1&&raw[i].l<l)i++;let a=raw[i-1],b=raw[i],t=(l-a.l)/(b.l-a.l||1);out.push({x:mix(a.x,b.x,t),y:mix(a.y,b.y,t),w:mix(a.w,b.w,t)})}return out}
@@ -232,7 +278,8 @@ class RibbonRig {constructor(spec){this.spec=spec;this.independent=new Independe
  // PBD constraints. Each segment keeps its rest length; smooth angular bounds avoid kinks.
  // Additional iterations are used only while free dynamics have influence.
  const passes=8+Math.ceil(12*Math.max(freedom,this.independent.strength*.65,current*.65));
- for(let pass=0;pass<passes;pass++){for(let i=1;i<=N;i++){let a=pts[i-1],b=pts[i],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||.0001,c=(d-this.lengths[i-1]*s)/d,wa=i===1?0:.5,wb=1-wa;a.x+=dx*c*wa;a.y+=dy*c*wa;b.x-=dx*c*wb;b.y-=dy*c*wb;}for(let i=1;i<N;i++){let a=pts[i-1],b=pts[i],c=pts[i+1],a1=Math.atan2(b.y-a.y,b.x-a.x),a2=Math.atan2(c.y-b.y,c.x-b.x),dif=wrap(a2-a1),max=Math.min(.48,1.45*Math.min(this.lengths[i-1],this.lengths[i])/(Math.max(a.w,b.w,c.w)*Math.max(1,this.scale)));if(Math.abs(dif)>max){let desired=a1+clamp(dif,-max,max),len=this.lengths[i]*s;c.x=mix(c.x,b.x+Math.cos(desired)*len,.45);c.y=mix(c.y,b.y+Math.sin(desired)*len,.45);}}} }
+ solveRibbonConstraints(pts,this.lengths,s,this.scale,passes); }
+
  geometry(body,p){
  // C1 quadratic B-spline through segment midpoints; evaluate the tangent analytically.
  // The two end half-segments are linear and share the adjacent curve tangents.

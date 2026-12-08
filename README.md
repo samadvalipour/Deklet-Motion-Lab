@@ -87,3 +87,7 @@ The independent `organicPropulsion` effect is enabled at 0.80 intensity by defau
 deklet.features.set('organicPropulsion', false);
 deklet.features.setParameter('organicPropulsion','intensity',0.8);
 ```
+
+## Curvature stability (v0.2.6)
+
+Structural bug fix, always active: `src/ribbon-constraints.js` replaces the one-sided bend correction with symmetric position-based projections and adds a signed curvature-variation constraint across four neighboring particles. Only excess variation beyond 0.12 radians is projected, allowing broad bends and preserving free/independent motion. Solver traversal alternates direction and ends with a length pass. Root inverse mass remains zero. Feature intensities, target functions, spring/drag coefficients, render spline, body physics and original pose are unchanged. No new toggle: rig stability is not an animation style. The threshold is a solver target, not an absolute bound after interacting finite-iteration projections. This adds work per pass; browser profiling remains necessary.
