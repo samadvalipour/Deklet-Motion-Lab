@@ -53,3 +53,18 @@ Added independent ribbon lift/tip/pose authority, authored gaze offsets, shape-p
 | shake-off | 1.024% | 0 | 13.0 |
 
 Visual acceptance and full npm test/build still pending. Stage fitting reduces range in narrow viewports; Peekaboo deliberately crosses the canvas edge. Pose guide is constrained angular blending, not unrestricted IK. Numerical checks do not establish animation acting quality or absence of inter-ribbon intersections.
+
+## Edge fitting revision v0.3.4
+
+The whole motion envelope is fitted into the stage, with a smooth preparatory relocation where needed. The timeline waits during this relocation. Repeated travel clips re-fit from their current endpoint. Six edge-start runs at 2× character size and 1.5× playback, one repeated Panic Escape run at 2×/1×, and centered Wave Hello at 1× were exercised. Zero sampled edge reversals and pinned-root error; no large per-step jumps. Detailed simulation results:
+
+- excitement-burst (2×, 1.5×): peak travel 488.7 px, max link error 0.539%, max per-step translation 6.84 px.
+- panic-escape (2×, 1.5×): peak travel 507.3 px, max link error 0.615%, max per-step translation 5.49 px.
+- happy-dance (2×, 1.5×): peak travel 275.7 px, max link error 0.805%, max per-step translation 5.52 px.
+- victory-dash (2×, 1.5×): peak travel 339.2 px, max link error 0.712%, max per-step translation 4.42 px.
+- peekaboo (2×, 1.5×): peak travel 1001.1 px, max link error 1.662%, max per-step translation 11.24 px.
+- wave-hello (2×, 1.5×): peak travel 88.0 px, max link error 0.373%, max per-step translation 2.25 px, raised tip y -70.2 to -61.5 px relative to head center.
+- panic-escape (2×, 1×): peak travel 535.8 px, max link error 1.100%, max per-step translation 3.66 px.
+- wave-hello (1×, 1×): peak travel 12.0 px, max link error 0.081%, max per-step translation 0.37 px, raised tip y -74.9 to -68.4 px relative to head center.
+
+Fitting protects the head motion envelope, not the complete ribbon silhouette; viewport clipping and inter-ribbon overlap still require visual inspection.
