@@ -82,7 +82,7 @@ class Deklet {constructor(canvas){this.characterScale=CHARACTER_SCALE.default;th
   this.eyeTracking.update(dt,this.body,this.behavior.lookTarget??this.behavior.target,this.features.weight('eyeTracking'),this.features.getParameter('eyeTracking','intensity'));
   this.eyeExpressions.update(dt,anim?.pose.expression??this.features.getParameter('eyeExpressions','expression'),this.features.weight('eyeExpressions'),this.features.getParameter('eyeExpressions','intensity'));
   this.emotiveOverlays.update(dt,anim?.pose.expression??this.features.getParameter('eyeExpressions','expression'),this.features.weight('emotiveOverlays'),this.features.getParameter('emotiveOverlays','intensity'),this.features.getParameter('emotiveOverlays','style'));
-  for(const r of this.rigs){r.targets(this.body,this.cycle,p,this.time,this.body.effort,false,dt);if(anim?.seek)r.reset();else r.step(dt,this.body,p);}
+  for(const r of this.rigs){r.targets(this.body,this.cycle,p,this.time,this.body.effort,false,dt);if(anim?.seek){r.reset();r.step(dt,this.body,p);}else r.step(dt,this.body,p);}
  }
  frame(now){if(!this.last)this.last=now;let dt=clamp((now-this.last)/1000,0,.05);this.last=now;if(dt>0)this.fps=mix(this.fps,1/dt,.05);if(this.running){this.acc+=dt;while(this.acc>=FIXED){this.update(FIXED);this.acc-=FIXED;}}this.renderer.draw(this);requestAnimationFrame(this.frame.bind(this));}}
 

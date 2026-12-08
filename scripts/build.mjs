@@ -4,7 +4,7 @@ import { dirname, resolve } from 'node:path';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const read=p=>readFileSync(resolve(root,p),'utf8');
 // Explicit dependency order. This tiny offline bundler supports only named imports and export lists.
-const order=['core','assets','appearance','free-tentacles','water-current','independent-tentacles','ribbon-constraints','soft-body','dynamic-depth','ribbon-rig','organic-idle','organic-propulsion','physics','auto-blink','eye-tracking','eye-expressions','emotive-overlays','anticipation','autonomous-movement','breathing','renderer','animation-timeline','clip-wave-hello','clip-excitement-burst','clip-happy-dance','clip-double-take','clip-panic-escape','clip-playful-loop','clip-dizzy-spin','clip-sneaky-approach','clip-peekaboo','clip-impatient-wiggle','clip-victory-dash','clip-shake-off','animation-registry','animation-player','feature-manager','feature-definitions','deklet','i18n','lab'];
+const order=['core','assets','appearance','free-tentacles','water-current','independent-tentacles','ribbon-constraints','soft-body','dynamic-depth','expressive-pose','ribbon-rig','organic-idle','organic-propulsion','physics','auto-blink','eye-tracking','eye-expressions','emotive-overlays','anticipation','autonomous-movement','breathing','renderer','animation-timeline','clip-wave-hello','clip-excitement-burst','clip-happy-dance','clip-double-take','clip-panic-escape','clip-playful-loop','clip-dizzy-spin','clip-sneaky-approach','clip-peekaboo','clip-impatient-wiggle','clip-victory-dash','clip-shake-off','animation-registry','animation-player','feature-manager','feature-definitions','deklet','i18n','lab'];
 const completed=new Set();
 const modules=order.map(name=>{
  let source=read('src/'+name+'.js');

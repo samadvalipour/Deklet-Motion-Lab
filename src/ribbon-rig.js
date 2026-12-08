@@ -5,6 +5,7 @@ import { sampleCurrent, ribbonCurrentGain } from './water-current.js';
 import { solveRibbonConstraints } from './ribbon-constraints.js';
 import { deformBellPoint } from './soft-body.js';
 import { DynamicDepth } from './dynamic-depth.js';
+import { guideRibbonPose } from './expressive-pose.js';
 
 function cat(a,b,c,d,t){return .5*((2*b)+(-a+c)*t+(2*a-5*b+4*c-d)*t*t+(-a+3*b-3*c+d)*t*t*t)}
 function sampleRibbon(spec){const raw=[],p=spec.points,w=spec.width;let total=0;for(let i=0;i<p.length-1;i++)for(let j=0;j<12;j++){let t=j/12,a=p[Math.max(0,i-1)],b=p[i],c=p[i+1],d=p[Math.min(p.length-1,i+2)],x=cat(a[0],b[0],c[0],d[0],t)-157,y=cat(a[1],b[1],c[1],d[1],t)-110;if(raw.length)total+=Math.hypot(x-raw.at(-1).x,y-raw.at(-1).y);raw.push({x,y,w:mix(w[i],w[i+1],t),l:total})}let last=p.at(-1),q=raw.at(-1);total+=Math.hypot(last[0]-157-q.x,last[1]-110-q.y);raw.push({x:last[0]-157,y:last[1]-110,w:w.at(-1),l:total});let out=[],i=1;for(let j=0;j<=N;j++){let l=total*j/N;while(i<raw.length-1&&raw[i].l<l)i++;let a=raw[i-1],b=raw[i],t=(l-a.l)/(b.l-a.l||1);out.push({x:mix(a.x,b.x,t),y:mix(a.y,b.y,t),w:mix(a.w,b.w,t)})}return out}
@@ -36,8 +37,9 @@ class RibbonRig {constructor(spec){this.spec=spec;this.independent=new Independe
  if(!exact&&p.clipGesture){const index=['Shadow','Left','Middle','Right'].indexOf(this.spec.name),gesture=p.clipGesture['g'+index]??0;ang+=gesture*Math.sin(Math.PI*.5*u);}
  let q=pts[i];q.tx=prev.tx+Math.cos(ang)*len;q.ty=prev.ty+Math.sin(ang)*len;prev=q;}}
  reset(){for(const q of this.points){q.x=q.ox=q.tx;q.y=q.oy=q.ty;}}
- step(dt,body,p){let pts=this.points,s=body.scale,root=pts[0];root.x=root.ox=root.tx;root.y=root.oy=root.ty;const freedom=(p.freeTentacles??0)*body.calm;
+ step(dt,body,p){let pts=this.points,s=body.scale,root=pts[0];if(p.clipGesture){const dx=root.tx-root.x,dy=root.ty-root.y,carry=clamp((Math.hypot(dx,dy)/dt-100)/440,0,.72);for(let i=1;i<=N;i++){const q=pts[i];q.x+=dx*carry;q.ox+=dx*carry;q.y+=dy*carry;q.oy+=dy*carry;}}root.x=root.ox=root.tx;root.y=root.oy=root.ty;const freedom=(p.freeTentacles??0)*body.calm;
  const current=(p.waterCurrent??0)*body.calm;
+ const gesture=p.clipGesture,index=['Shadow','Left','Middle','Right'].indexOf(this.spec.name);
  // Two samples per ribbon per step; interpolate spatial shear along its length.
  const tip=pts[N];
  const rootFlow=current>0?sampleCurrent(p.currentTime??0,root.x,root.y,this.depth):null;
@@ -48,8 +50,9 @@ class RibbonRig {constructor(spec){this.spec=spec;this.independent=new Independe
  if(current>0){const gain=ribbonCurrentGain(i,current),u=i/N;q.x+=mix(rootFlow.x,tipFlow.x,u)*gain*dt*dt;q.y+=mix(rootFlow.y,tipFlow.y,u)*gain*dt*dt;}}
  // PBD constraints. Each segment keeps its rest length; smooth angular bounds avoid kinks.
  // Additional iterations are used only while free dynamics have influence.
- const passes=8+Math.ceil(12*Math.max(freedom,this.independent.strength*.65,current*.65))+(p.clipGesture?12:0);
- solveRibbonConstraints(pts,this.lengths,s,this.scale,passes,this.collar); }
+ const passes=8+Math.ceil(12*Math.max(freedom,this.independent.strength*.65,current*.65))+(p.clipGesture?30:0);
+ solveRibbonConstraints(pts,this.lengths,s,this.scale,passes,this.collar);
+ if(gesture)guideRibbonPose(pts,this.lengths,s,this.scale,this.collar,gesture['lift'+index]??0,gesture['tip'+index]??0,gesture['pose'+index]??0); }
 
  geometry(body,p){
  // C1 quadratic B-spline through segment midpoints; evaluate the tangent analytically.
