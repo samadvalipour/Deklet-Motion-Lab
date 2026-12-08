@@ -11,6 +11,7 @@ const FEATURE_DEFINITIONS=Object.freeze([
  Object.freeze({id:'organicPropulsion',labelKey:'feature.organicPropulsion',enabled:true,transitionSeconds:.35,parameters:Object.freeze({intensity:Object.freeze({labelKey:'feature.intensity',min:0,max:1,step:.01,default:.8})})}),
  Object.freeze({id:'softBody',labelKey:'feature.softBody',enabled:true,transitionSeconds:.35,parameters:Object.freeze({intensity:Object.freeze({labelKey:'feature.intensity',min:0,max:1,step:.01,default:.65})})}),
  Object.freeze({id:'dynamicDepth',labelKey:'feature.dynamicDepth',enabled:true,transitionSeconds:.35,parameters:Object.freeze({intensity:Object.freeze({labelKey:'feature.intensity',min:0,max:1,step:.01,default:.65})})}),
- Object.freeze({id:'autoBlink',labelKey:'feature.autoBlink',enabled:true,transitionSeconds:.35,parameters:Object.freeze({rate:Object.freeze({labelKey:'feature.blinkRate',min:.5,max:2,step:.05,default:1})})})
+ Object.freeze({id:'autoBlink',labelKey:'feature.autoBlink',enabled:true,transitionSeconds:.35,parameters:Object.freeze({rate:Object.freeze({labelKey:'feature.blinkRate',min:.5,max:2,step:.05,default:1})})}),
+ Object.freeze({id:'eyeTracking',labelKey:'feature.eyeTracking',enabled:true,transitionSeconds:.35,parameters:Object.freeze({intensity:Object.freeze({labelKey:'feature.intensity',min:0,max:1,step:.01,default:.8})})})
 ]);
 export { FEATURE_DEFINITIONS };

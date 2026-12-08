@@ -7,6 +7,7 @@ import { FeatureManager } from './feature-manager.js';
 import { FEATURE_DEFINITIONS } from './feature-definitions.js';
 import { SoftBody } from './soft-body.js';
 import { AutoBlink } from './auto-blink.js';
+import { EyeTracking } from './eye-tracking.js';
 
 const CHARACTER_SCALE=Object.freeze({min:.5,max:2,default:1,step:.01});
 
@@ -14,14 +15,15 @@ class Deklet {constructor(canvas){this.characterScale=CHARACTER_SCALE.default;th
  resize(w,h,first=false){let oldW=this.renderer.w,oldH=this.renderer.h;this.renderer.resize(w,h);let s=clamp(Math.min(w/650,h/520),.50,1.03)*.86;this.body.baseScale=s;if(first){this.body.x=w*.52;this.body.y=h*.38;this.body.scale=s;}else{let dx=(w-oldW)*.5,dy=(h-oldH)*.5;this.body.x+=dx;this.body.y+=dy;this.behavior.idleMotion.shift(dx,dy);for(let r of this.rigs)for(let q of r.points){q.x+=dx;q.ox+=dx;q.y+=dy;q.oy+=dy;}}}
  swimTo(x,y){if(!Number.isFinite(x+y))return this;this.exact=false;this.behavior.target={x,y};this.behavior.mode='swim';this.behavior.angleTarget=null;return this;}
  turnTo(angle){if(!Number.isFinite(angle))return this;this.exact=false;this.behavior.target=null;this.behavior.mode='idle';this.behavior.angleTarget=angle;return this;}
- lookAt(x,y){this.exact=false;this.behavior.lookTarget={x,y};return this;}
+ lookAt(x,y){if(!Number.isFinite(x)||!Number.isFinite(y))return this;this.exact=false;this.behavior.lookTarget={x,y};return this;}
+ clearLook(){this.behavior.lookTarget=null;return this;}
  setColor(value){this.appearance.setColor(value);return this;}
  setSpeed(v){this.params.speed=clamp(Number(v)||1,.25,2.5);return this;}
  setDepth(v){this.exact=false;this.body.depth=clamp(Number(v)||0,-1,1);return this;}
  stop(){this.exact=false;this.behavior.mode='idle';this.behavior.target=null;this.behavior.angleTarget=null;return this;}
  idle(){return this.stop();}
  settle(){this.stop();this.behavior.mode='settle';return this;}
- restoreOriginalPose(){this.autoBlink??=new AutoBlink();this.autoBlink.reset();this.behavior.idleMotion.reset();this.softBody??=new SoftBody();this.softBody.reset(this.body);let b=this.body;b.vx=b.vy=b.omega=b.yaw=b.pitch=b.roll=b.turnLag=b.effort=0;b.angle=REST_HEADING;b.depth=0;b.calm=1;b.scale=b.baseScale;this.behavior.target=this.behavior.angleTarget=this.behavior.lookTarget=null;this.behavior.mode='idle';this.cycle.phase=.02;this.cycle.squeeze=0;this.exact=true;for(let r of this.rigs){r.targets(b,this.cycle,this.params,0,0,true);r.reset();}return this;}
+ restoreOriginalPose(){this.eyeTracking??=new EyeTracking();this.eyeTracking.reset();this.autoBlink??=new AutoBlink();this.autoBlink.reset();this.behavior.idleMotion.reset();this.softBody??=new SoftBody();this.softBody.reset(this.body);let b=this.body;b.vx=b.vy=b.omega=b.yaw=b.pitch=b.roll=b.turnLag=b.effort=0;b.angle=REST_HEADING;b.depth=0;b.calm=1;b.scale=b.baseScale;this.behavior.target=this.behavior.angleTarget=this.behavior.lookTarget=null;this.behavior.mode='idle';this.cycle.phase=.02;this.cycle.squeeze=0;this.exact=true;for(let r of this.rigs){r.targets(b,this.cycle,this.params,0,0,true);r.reset();}return this;}
  getColor(){return this.appearance.color;}
  onColorChange(listener){this.appearance.onColorChange=listener;return this;}
  getParameter(key){return this.params[key];}
@@ -52,6 +54,7 @@ class Deklet {constructor(canvas){this.characterScale=CHARACTER_SCALE.default;th
   this.time+=dt;p.currentTime=this.time;this.behavior.update(dt,this.cycle);
   this.softBody.update(dt,this.body,previousVx,previousVy,p.softBody);
   this.autoBlink.update(dt,this.features.weight('autoBlink'),this.features.getParameter('autoBlink','rate'));
+  this.eyeTracking.update(dt,this.body,this.behavior.lookTarget??this.behavior.target,this.features.weight('eyeTracking'),this.features.getParameter('eyeTracking','intensity'));
   for(const r of this.rigs){r.targets(this.body,this.cycle,p,this.time,this.body.effort,false,dt);r.step(dt,this.body,p);}
  }
  frame(now){if(!this.last)this.last=now;let dt=clamp((now-this.last)/1000,0,.05);this.last=now;if(dt>0)this.fps=mix(this.fps,1/dt,.05);if(this.running){this.acc+=dt;while(this.acc>=FIXED){this.update(FIXED);this.acc-=FIXED;}}this.renderer.draw(this);requestAnimationFrame(this.frame.bind(this));}}

@@ -120,3 +120,14 @@ The independent `autoBlink` feature is enabled by default, with frequency multip
 deklet.features.set('autoBlink', false);
 deklet.features.setParameter('autoBlink','rate',1.5);
 ```
+
+## Eye tracking (v0.2.10)
+
+The independent `eyeTracking` feature is enabled at 0.80 intensity by default. Explicit `lookAt(x,y)` has priority over the active swim destination; `clearLook()` releases that override. The target is transformed from world space into the bell's local frame, with a bounded 5 px horizontal / 3.2 px vertical gaze envelope and exponential smoothing (12/s, approximately 83 ms time constant). The existing eye sprites shift together with a smaller offset for the far eye, preserving their shape, highlight and blink rendering. Tracking offsets replace the old explicit-look offsets rather than accumulating on top; combined yaw and gaze are bounded while tracking is active. When no target remains, the tracking offset returns toward zero. Disable fades to legacy explicit-look behavior; exact pose clears the tracker. No changes to body motion, steering, tentacle dynamics or palette. This is sprite translation, not independent pupil or iris rigging. Continuous mouse-hover tracking is deferred to the separate Mouse Tracking feature.
+
+```js
+deklet.lookAt(400,200);
+deklet.clearLook();
+deklet.features.set('eyeTracking',false);
+deklet.features.setParameter('eyeTracking','intensity',0.8);
+```
