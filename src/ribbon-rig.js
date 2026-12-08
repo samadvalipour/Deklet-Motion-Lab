@@ -1,0 +1,26 @@
+import { TAU, clamp, mix, wrap, REST_HEADING, N, CURVE_SAMPLES, ROOT_OVERLAP } from './core.js';
+
+function cat(a,b,c,d,t){return .5*((2*b)+(-a+c)*t+(2*a-5*b+4*c-d)*t*t+(-a+3*b-3*c+d)*t*t*t)}
+function sampleRibbon(spec){const raw=[],p=spec.points,w=spec.width;let total=0;for(let i=0;i<p.length-1;i++)for(let j=0;j<12;j++){let t=j/12,a=p[Math.max(0,i-1)],b=p[i],c=p[i+1],d=p[Math.min(p.length-1,i+2)],x=cat(a[0],b[0],c[0],d[0],t)-157,y=cat(a[1],b[1],c[1],d[1],t)-110;if(raw.length)total+=Math.hypot(x-raw.at(-1).x,y-raw.at(-1).y);raw.push({x,y,w:mix(w[i],w[i+1],t),l:total})}let last=p.at(-1),q=raw.at(-1);total+=Math.hypot(last[0]-157-q.x,last[1]-110-q.y);raw.push({x:last[0]-157,y:last[1]-110,w:w.at(-1),l:total});let out=[],i=1;for(let j=0;j<=N;j++){let l=total*j/N;while(i<raw.length-1&&raw[i].l<l)i++;let a=raw[i-1],b=raw[i],t=(l-a.l)/(b.l-a.l||1);out.push({x:mix(a.x,b.x,t),y:mix(a.y,b.y,t),w:mix(a.w,b.w,t)})}return out}
+
+class RibbonRig {constructor(spec){this.spec=spec;this.rest=sampleRibbon(spec);this.points=this.rest.map(q=>({x:0,y:0,ox:0,oy:0,tx:0,ty:0,w:q.w}));this.lengths=this.rest.slice(1).map((q,i)=>Math.hypot(q.x-this.rest[i].x,q.y-this.rest[i].y));this.angles=this.rest.slice(1).map((q,i)=>Math.atan2(q.y-this.rest[i].y,q.x-this.rest[i].x));this.collar={x:0,y:0,w:this.rest[0].w};this.renderPoints=[this.collar,...this.points];this.edges=Array.from({length:N*CURVE_SAMPLES+3},()=>({x:0,y:0,nx:0,ny:0,w:0}));this.depth=spec.depth;this.scale=1;}
+ targets(body,cycle,p,t,effort,exact=false){let pts=this.points,r=this.rest,rot=body.angle-REST_HEADING,cs=Math.cos(rot),sn=Math.sin(rot),s=body.scale,root=r[0],yaw=body.yaw,depth=this.spec.depth;this.depth=depth*Math.cos(yaw*.85)+(root.x/42)*Math.sin(yaw)*p.perspective;this.scale=1+(this.depth*.065-Math.abs(yaw)*.045)*p.perspective;let yy=yaw*p.perspective,pp=body.pitch*p.perspective;let ry=root.y*(1+.15*cycle.squeeze)*(1-.09*Math.abs(pp)),rx=root.x*(1-.13*cycle.squeeze)*(1-.10*Math.abs(yy))+root.y*yy*.10;let rc=Math.cos(rot+body.roll),rs=Math.sin(rot+body.roll);pts[0].tx=body.x+(rx*rc-ry*rs)*s;pts[0].ty=body.y+(rx*rs+ry*rc)*s;
+ // A short render-only collar lies under the opaque bell. No additional physics links are pinned.
+ let cx=root.x*.94,cy=root.y-ROOT_OVERLAP;
+ let crx=cx*(1-.13*cycle.squeeze)*(1-.10*Math.abs(yy))+cy*yy*.10,cry=cy*(1+.15*cycle.squeeze)*(1-.09*Math.abs(pp));
+ this.collar.x=body.x+(crx*rc-cry*rs)*s;this.collar.y=body.y+(crx*rs+cry*rc)*s;let prev=pts[0],gather=cycle.squeeze*.30*effort;for(let i=1;i<=N;i++){let u=i/N,lag=TAU*(cycle.phase-u*.57),wave=(Math.sin(lag+depth*.72)+.24*Math.sin(t*2.1-u*5+depth*2))*(.15+.85*u)*p.wave*(.23+.77*effort)*body.calm;let a=this.angles[i-1];if(!exact){a+=wave*(.53+.22*p.flexibility);a+=wrap(Math.PI/2-a)*gather*(.3+.7*u);a+=Math.sin(t*1.1+depth*2)*.035*u*(1-effort)*body.calm;a+=body.turnLag*.20*u;}let len=this.lengths[i-1]*s;let ang=a+rot;let q=pts[i];q.tx=prev.tx+Math.cos(ang)*len;q.ty=prev.ty+Math.sin(ang)*len;prev=q;}}
+ reset(){for(const q of this.points){q.x=q.ox=q.tx;q.y=q.oy=q.ty;}}
+ step(dt,body,p){let pts=this.points,s=body.scale,root=pts[0];root.x=root.ox=root.tx;root.y=root.oy=root.ty;let drag=Math.exp(-dt*(3.3+4.0*p.damping+2*p.resistance)),k=28+44*(1-p.flexibility/1.5);for(let i=1;i<=N;i++){let q=pts[i],vx=(q.x-q.ox)*drag,vy=(q.y-q.oy)*drag;q.ox=q.x;q.oy=q.y;let strength=k*(1.08-.40*i/N);q.x+=vx+(q.tx-q.x)*strength*dt*dt;q.y+=vy+(q.ty-q.y)*strength*dt*dt;}
+ // PBD constraints. Each segment keeps its rest length; smooth angular bounds avoid kinks.
+ for(let pass=0;pass<8;pass++){for(let i=1;i<=N;i++){let a=pts[i-1],b=pts[i],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||.0001,c=(d-this.lengths[i-1]*s)/d,wa=i===1?0:.5,wb=1-wa;a.x+=dx*c*wa;a.y+=dy*c*wa;b.x-=dx*c*wb;b.y-=dy*c*wb;}for(let i=1;i<N;i++){let a=pts[i-1],b=pts[i],c=pts[i+1],a1=Math.atan2(b.y-a.y,b.x-a.x),a2=Math.atan2(c.y-b.y,c.x-b.x),dif=wrap(a2-a1),max=Math.min(.48,1.45*Math.min(this.lengths[i-1],this.lengths[i])/(Math.max(a.w,b.w,c.w)*Math.max(1,this.scale)));if(Math.abs(dif)>max){let desired=a1+clamp(dif,-max,max),len=this.lengths[i]*s;c.x=mix(c.x,b.x+Math.cos(desired)*len,.45);c.y=mix(c.y,b.y+Math.sin(desired)*len,.45);}}} }
+ geometry(body,p){
+ // C1 quadratic B-spline through segment midpoints; evaluate the tangent analytically.
+ // The two end half-segments are linear and share the adjacent curve tangents.
+ const a=this.renderPoints,e=this.edges,last=a.length-1,k=.5*body.scale*this.scale;let j=0;
+ const write=(x,y,dx,dy,w,u)=>{let d=Math.hypot(dx,dy);let q=e[j++];q.x=x;q.y=y;if(d>1e-6){q.nx=-dy/d;q.ny=dx/d;}else if(j>1){q.nx=e[j-2].nx;q.ny=e[j-2].ny;}else{q.nx=1;q.ny=0;}q.w=w*k*(1+.035*p.perspective*Math.sin(u*3+body.yaw+this.depth));};
+ let first=a[0],next=a[1];write(first.x,first.y,next.x-first.x,next.y-first.y,first.w,0);
+ for(let i=1;i<last;i++){let l=a[i-1],q=a[i],r=a[i+1],sx=(l.x+q.x)*.5,sy=(l.y+q.y)*.5,ex=(q.x+r.x)*.5,ey=(q.y+r.y)*.5,sw=(l.w+q.w)*.5,ew=(q.w+r.w)*.5;
+ for(let m=0;m<CURVE_SAMPLES;m++){let t=m/CURVE_SAMPLES,v=1-t;write(v*v*sx+2*v*t*q.x+t*t*ex,v*v*sy+2*v*t*q.y+t*t*ey,2*(v*(q.x-sx)+t*(ex-q.x)),2*(v*(q.y-sy)+t*(ey-q.y)),v*v*sw+2*v*t*q.w+t*t*ew,clamp((i-1+t-.5)/N,0,1));}}
+ let l=a[last-1],r=a[last],dx=r.x-l.x,dy=r.y-l.y;write((l.x+r.x)*.5,(l.y+r.y)*.5,dx,dy,(l.w+r.w)*.5,1-.5/N);write(r.x,r.y,dx,dy,r.w,1);return e;}}
+
+export { RibbonRig };
