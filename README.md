@@ -153,3 +153,7 @@ deklet.features.set('emotiveOverlays', false);
 deklet.features.setParameter('emotiveOverlays','intensity',0.7);
 deklet.features.setParameter('emotiveOverlays','style',1); // Playful
 ```
+
+## Anticipation (v0.2.13)
+
+`anticipation` is enabled at 0.80 intensity. New destinations briefly gate propulsion while the existing steering and Eye Tracking can respond immediately. Preparation lasts up to 400 ms at full intensity, followed by a 120 ms smooth ramp; redirects at speed are shorter, and targets within 35 px are not delayed. Intensity controls preparation duration; the feature weight blends thrust back to its legacy behavior. Stop and reference pose cancel preparation. Existing water current and inertial drag remain active. This is a lightweight motor preparation stage, not a new physics solver.
