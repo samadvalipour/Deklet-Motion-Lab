@@ -41,14 +41,27 @@ html[dir="rtl"] .control output,html[dir="rtl"] .metric b{direction:ltr;unicode-
 .sidebar-bottom>button:hover{background:#25202f;color:var(--fg)}
 .sidebar-bottom .footer{gap:6px;align-items:flex-start}
 @media(max-width:720px){.side{display:flex;gap:10px;overflow:visible}.sidebar-bottom{margin-top:0}}
+
+/* Feature switches are native inputs; labels remain keyboard and screen-reader accessible. */
+.feature-card+.feature-card{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+.feature-toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;font-size:12px;font-weight:600}
+.feature-toggle input{appearance:none;position:relative;flex:none;width:34px;height:19px;border:1px solid #70647e;background:#393140;border-radius:999px;margin:0;cursor:pointer;transition:background .15s,border-color .15s}
+.feature-toggle input::after{content:"";position:absolute;inset-block-start:2px;inset-inline-start:2px;width:13px;height:13px;border-radius:50%;background:#e8dff0;transition:transform .15s}
+.feature-toggle input:checked{background:#B9A0F5;border-color:#B9A0F5}
+.feature-toggle input:checked::after{transform:translateX(15px);background:#251b32}
+html[dir="rtl"] .feature-toggle input:checked::after{transform:translateX(-15px)}
+.feature-parameter.inactive{opacity:.48}
+.feature-parameter input:disabled{cursor:default}
+@media(prefers-reduced-motion:reduce){.feature-toggle input,.feature-toggle input::after{transition:none}}
 </style></head><body><header><div><h1>Deklet <span style="color:#b58cda;font-weight:400">/</span> <span data-i18n="lab">Motion Lab</span></h1><div class="sub" data-i18n="subtitle">Procedural character engine · 2.5D</div></div><div class="status"><span class="dot"></span><span class="desktop" data-i18n="offline">Offline simulation</span><span id="fps">— FPS</span><select id="language" data-i18n-aria="language" aria-label="Language"><option value="en" lang="en">English</option><option value="fa" lang="fa">فارسی</option></select></div></header><main class="layout"><section class="stage" id="stage"><canvas id="canvas" aria-label="Interactive Deklet swimming sandbox" data-i18n-aria="canvas"></canvas><div class="stage-info"><h2 data-i18n="sandbox">Swimming sandbox</h2><p data-i18n="hint">Click anywhere to swim. Click again to redirect.</p></div><div class="stage-bottom"><span id="state">IDLE / FLOATING</span><span data-i18n="links">4 RIBBONS · 20 LINKS EACH</span></div></section><aside class="side" data-i18n-aria="settings" aria-label="Settings">
 <div class="sidebar-heading"><h2 data-i18n="settings">Settings</h2><button type="button" id="collapseSections" class="quiet-button" data-i18n="collapseSections">Collapse all</button></div>
 <div class="buttons quick-actions"><button id="demo" class="primary" data-i18n="demo">Swim demo</button><button id="pause" data-i18n="pause">Pause</button></div>
 <details class="panel" id="appearancePanel" open><summary><span data-i18n="appearance">Appearance</span><span class="panel-chevron" aria-hidden="true"></span></summary><div class="panel-body"><h2 data-i18n="color">Character color</h2><small data-i18n="palette">Vibrant Dark palette</small><div class="palette" id="palette" role="group" aria-label="Character color" data-i18n-aria="color"></div><div class="palette-label"><span id="colorName">Lilac</span><span id="colorHex" dir="ltr">#B9A0F5</span></div><div class="control"><label for="characterSize"><span data-i18n="characterSize">Character size</span><output id="characterSizeValue" for="characterSize" dir="ltr">100%</output></label><input type="range" id="characterSize" min="0.5" max="2" step="0.01" value="1"></div></div></details>
 <details class="panel" id="motionPanel"><summary><span data-i18n="controls">Motion controls</span><span class="panel-chevron" aria-hidden="true"></span></summary><div class="panel-body"><small data-i18n="controlHint">Change the physics in real time.</small><div id="controls"><div class="control-group"><h3 data-i18n="bodyMotion">Body & swimming</h3><div id="bodyControls"></div></div><div class="control-group"><h3 data-i18n="tentacleMotion">Tentacles</h3><div id="tentacleControls"></div></div><div class="control-group"><h3 data-i18n="environmentMotion">Fluid & depth</h3><div id="environmentControls"></div></div></div></div></details>
+<details class="panel" id="featuresPanel"><summary><span data-i18n="features">Features</span><span class="panel-chevron" aria-hidden="true"></span></summary><div class="panel-body"><div id="featureControls"></div></div></details>
 <details class="panel" id="behaviorPanel"><summary><span data-i18n="behavior">Behavior</span><span class="panel-chevron" aria-hidden="true"></span></summary><div class="panel-body"><div class="buttons"><button id="stop" data-i18n="stop">Glide / stop</button><button id="pose" data-i18n="pose">Original pose</button><button id="idle" data-i18n="idle">Idle</button></div></div></details>
 <details class="panel" id="diagnosticsPanel"><summary><span data-i18n="diagnostics">Diagnostics</span><span class="panel-chevron" aria-hidden="true"></span></summary><div class="panel-body"><h3 data-i18n="cycle">Swim cycle</h3><div class="phase" id="phase">Expansion</div><div class="phase-track"><span id="phaseProgress"></span></div><div class="metrics"><div class="metric"><b id="velocity">0</b><small data-i18n="velocity">Velocity · px/s</small></div><div class="metric"><b id="error">0%</b><small data-i18n="error">Max link error</small></div></div><label class="check"><input type="checkbox" id="rig"> <span data-i18n="rig">Show rig / velocity</span></label><label class="check"><input type="checkbox" id="referenceToggle"> <span data-i18n="reference">Show original reference</span></label><div class="reference" id="reference"><img class="ref" id="refImage" alt="Original Deklet character reference" data-i18n-alt="referenceAlt"></div></div></details>
-<div class="sidebar-bottom"><button id="reset" data-i18n="reset">Reset settings</button><div class="footer tiny"><span data-i18n="footer">Canvas 2D · fixed 120 Hz physics</span><span>v0.1.6</span></div></div>
+<div class="sidebar-bottom"><button id="reset" data-i18n="reset">Reset settings</button><div class="footer tiny"><span data-i18n="footer">Canvas 2D · fixed 120 Hz physics</span><span>v0.2.0</span></div></div>
 </aside></main>
 <script>
 (()=>{ 'use strict'; const modules=Object.create(null);
@@ -148,16 +161,97 @@ this.order.length=0;for(let r of engine.rigs)this.order.push(r);this.order.sort(
 return { Renderer };
 })();
 
+modules["feature-manager"] = (()=>{
+// Engine-side feature state. No DOM, translation, storage or renderer dependency.
+const clamp01=n=>Math.max(0,Math.min(1,n));
+class FeatureManager {
+ constructor(definitions=[],boundParameters={}){
+  this._records=new Map();this._bound=boundParameters;
+  for(const definition of definitions)this.register(definition);
+ }
+ register(definition){
+  const {id,labelKey,enabled=false,transitionSeconds=.35,parameters={}}=definition;
+  if(typeof id!=='string'||!id||this._records.has(id))throw new Error('Invalid or duplicate feature: '+id);
+  if(typeof labelKey!=='string'||!labelKey||typeof enabled!=='boolean'||!Number.isFinite(transitionSeconds)||transitionSeconds<0)throw new TypeError('Invalid feature definition: '+id);
+  const schema={},values={};
+  for(const [key,p] of Object.entries(parameters)){
+   if(![p.min,p.max,p.default,p.step].every(Number.isFinite)||p.min>p.max||p.default<p.min||p.default>p.max||p.step<=0||typeof p.labelKey!=='string')throw new TypeError('Invalid feature parameter: '+id+'.'+key);
+   if(p.binding!==undefined&&!Object.hasOwn(this._bound,p.binding))throw new Error('Unknown parameter binding: '+p.binding);
+   schema[key]=Object.freeze({...p});values[key]=p.default;
+  }
+  this._records.set(id,{id,labelKey,defaultEnabled:enabled,enabled,transitionSeconds,schema:Object.freeze(schema),values,weight:enabled?1:0,from:enabled?1:0,elapsed:transitionSeconds});
+  return this;
+ }
+ _record(id){const r=this._records.get(id);if(!r)throw new RangeError('Unknown feature: '+id);return r;}
+ list(){return Array.from(this._records.values(),r=>({id:r.id,labelKey:r.labelKey,parameters:r.schema}));}
+ get(id){const r=this._record(id);return {id,enabled:r.enabled,weight:r.weight,parameters:Object.fromEntries(Object.keys(r.schema).map(key=>[key,this.getParameter(id,key)]))};}
+ isEnabled(id){return this._record(id).enabled;}
+ weight(id){return this._record(id).weight;}
+ isActive(id){return this.weight(id)>0||this.isEnabled(id);}
+ set(id,enabled){
+  const r=this._record(id);if(typeof enabled!=='boolean')throw new TypeError('Feature state must be boolean');
+  if(r.enabled===enabled)return this;
+  r.enabled=enabled;r.from=r.weight;r.elapsed=0;
+  if(r.transitionSeconds===0){r.weight=enabled?1:0;}
+  return this;
+ }
+ toggle(id){return this.set(id,!this.isEnabled(id));}
+ getParameter(id,key){
+  const r=this._record(id);if(!Object.hasOwn(r.schema,key))throw new RangeError('Unknown feature parameter: '+id+'.'+key);
+  const p=r.schema[key];return p.binding===undefined?r.values[key]:this._bound[p.binding];
+ }
+ setParameter(id,key,value){
+  const r=this._record(id);if(!Object.hasOwn(r.schema,key))throw new RangeError('Unknown feature parameter: '+id+'.'+key);
+  if(!Number.isFinite(value))throw new TypeError('Feature parameter must be finite');
+  const p=r.schema[key],n=Math.max(p.min,Math.min(p.max,value));
+  if(p.binding===undefined)r.values[key]=n;else this._bound[p.binding]=n;
+  return this;
+ }
+ advance(dt){
+  if(!Number.isFinite(dt)||dt<0)throw new RangeError('Invalid feature time step');
+  for(const r of this._records.values()){
+   const target=r.enabled?1:0;
+   if(r.weight===target)continue;
+   r.elapsed+=dt;
+   const u=r.transitionSeconds===0?1:clamp01(r.elapsed/r.transitionSeconds),s=u*u*(3-2*u);
+   r.weight=u===1?target:r.from+(target-r.from)*s;
+  }
+  return this;
+ }
+ reset(){
+  for(const r of this._records.values()){
+   this.set(r.id,r.defaultEnabled);
+   for(const [key,p] of Object.entries(r.schema))this.setParameter(r.id,key,p.default);
+  }
+  return this;
+ }
+}
+return { FeatureManager };
+})();
+
+modules["feature-definitions"] = (()=>{
+const { DEFAULTS } = modules["core"];
+
+// Register only implemented effects. Future effects add their own engine consumer.
+const FEATURE_DEFINITIONS=Object.freeze([
+ Object.freeze({id:'bellContraction',labelKey:'feature.bellContraction',enabled:true,transitionSeconds:.35,parameters:Object.freeze({intensity:Object.freeze({labelKey:'feature.intensity',min:0,max:1.5,step:.01,default:DEFAULTS.contraction,binding:'contraction'})})}),
+ Object.freeze({id:'tentacleWave',labelKey:'feature.tentacleWave',enabled:true,transitionSeconds:.35,parameters:Object.freeze({intensity:Object.freeze({labelKey:'feature.intensity',min:0,max:1.5,step:.01,default:DEFAULTS.wave,binding:'wave'})})})
+]);
+return { FEATURE_DEFINITIONS };
+})();
+
 modules["deklet"] = (()=>{
 const { clamp, mix, REST_HEADING, N, FIXED, DEFAULTS, RIBBONS } = modules["core"];
 const { Appearance } = modules["appearance"];
 const { Renderer } = modules["renderer"];
 const { Body, Behavior, SwimCycle } = modules["physics"];
 const { RibbonRig } = modules["ribbon-rig"];
+const { FeatureManager } = modules["feature-manager"];
+const { FEATURE_DEFINITIONS } = modules["feature-definitions"];
 
 const CHARACTER_SCALE=Object.freeze({min:.5,max:2,default:1,step:.01});
 
-class Deklet {constructor(canvas){this.characterScale=CHARACTER_SCALE.default;this.params={...DEFAULTS};this.appearance=new Appearance();this.renderer=new Renderer(canvas,this.appearance);this.body=new Body(0,0,.85);this.cycle=new SwimCycle();this.rigs=RIBBONS.map(r=>new RibbonRig(r));this.behavior=new Behavior(this.body,this.params);this.time=0;this.exact=false;this.running=true;this.acc=0;this.fps=60;this.last=0;this.ready=this.appearance.ready;this.resize(canvas.clientWidth,canvas.clientHeight,true);this.restoreOriginalPose();this.exact=false;this.ready.then(()=>requestAnimationFrame(this.frame.bind(this)));}
+class Deklet {constructor(canvas){this.characterScale=CHARACTER_SCALE.default;this.params={...DEFAULTS};this.features=new FeatureManager(FEATURE_DEFINITIONS,this.params);this.effectiveParams={...this.params};this.appearance=new Appearance();this.renderer=new Renderer(canvas,this.appearance);this.body=new Body(0,0,.85);this.cycle=new SwimCycle();this.rigs=RIBBONS.map(r=>new RibbonRig(r));this.behavior=new Behavior(this.body,this.effectiveParams);this.time=0;this.exact=false;this.running=true;this.acc=0;this.fps=60;this.last=0;this.ready=this.appearance.ready;this.resize(canvas.clientWidth,canvas.clientHeight,true);this.restoreOriginalPose();this.exact=false;this.ready.then(()=>requestAnimationFrame(this.frame.bind(this)));}
  resize(w,h,first=false){let oldW=this.renderer.w,oldH=this.renderer.h;this.renderer.resize(w,h);let s=clamp(Math.min(w/650,h/520),.50,1.03)*.86;this.body.baseScale=s;if(first){this.body.x=w*.52;this.body.y=h*.38;this.body.scale=s;}else{let dx=(w-oldW)*.5,dy=(h-oldH)*.5;this.body.x+=dx;this.body.y+=dy;for(let r of this.rigs)for(let q of r.points){q.x+=dx;q.ox+=dx;q.y+=dy;q.oy+=dy;}}}
  swimTo(x,y){if(!Number.isFinite(x+y))return this;this.exact=false;this.behavior.target={x,y};this.behavior.mode='swim';this.behavior.angleTarget=null;return this;}
  turnTo(angle){if(!Number.isFinite(angle))return this;this.exact=false;this.behavior.target=null;this.behavior.mode='idle';this.behavior.angleTarget=angle;return this;}
@@ -181,7 +275,16 @@ class Deklet {constructor(canvas){this.characterScale=CHARACTER_SCALE.default;th
  isRunning(){return this.running;}
  setDebug(value){this.renderer.debug=Boolean(value);return this;}
  getState(){const b=this.body;let max=0;for(const r of this.rigs)for(let i=1;i<=N;i++){const a=r.points[i-1],q=r.points[i],l=r.lengths[i-1]*b.scale;max=Math.max(max,Math.abs(Math.hypot(q.x-a.x,q.y-a.y)-l)/l);}return {fps:this.fps,exact:this.exact,running:this.running,mode:this.behavior.mode,phase:this.cycle.label,phaseProgress:this.cycle.phase,speed:Math.hypot(b.vx,b.vy),maxLinkError:max};}
- update(dt){if(this.exact)return;this.time+=dt;this.behavior.update(dt,this.cycle);for(let r of this.rigs){r.targets(this.body,this.cycle,this.params,this.time,this.body.effort);r.step(dt,this.body,this.params);}}
+ update(dt){
+  if(this.exact)return;
+  this.features.advance(dt);
+  // Preserve the public base parameters; only simulation consumers see weighted values.
+  const p=Object.assign(this.effectiveParams,this.params);
+  p.contraction*=this.features.weight('bellContraction');
+  p.wave*=this.features.weight('tentacleWave');
+  this.time+=dt;this.behavior.update(dt,this.cycle);
+  for(const r of this.rigs){r.targets(this.body,this.cycle,p,this.time,this.body.effort);r.step(dt,this.body,p);}
+ }
  frame(now){if(!this.last)this.last=now;let dt=clamp((now-this.last)/1000,0,.05);this.last=now;if(dt>0)this.fps=mix(this.fps,1/dt,.05);if(this.running){this.acc+=dt;while(this.acc>=FIXED){this.update(FIXED);this.acc-=FIXED;}}this.renderer.draw(this);requestAnimationFrame(this.frame.bind(this));}}
 return { Deklet, CHARACTER_SCALE };
 })();
@@ -201,6 +304,10 @@ const TRANSLATIONS=Object.freeze({
     "links": "4 RIBBONS · 20 LINKS EACH",
     "color": "Character color",
     "characterSize": "Character size",
+    "features": "Features",
+    "feature.bellContraction": "Bell contraction",
+    "feature.tentacleWave": "Tentacle wave",
+    "feature.intensity": "Intensity",
     "settings": "Settings",
     "collapseSections": "Collapse all",
     "appearance": "Appearance",
@@ -268,6 +375,10 @@ const TRANSLATIONS=Object.freeze({
     "links": "۴ شاخک · هرکدام ۲۰ اتصال",
     "color": "رنگ کاراکتر",
     "characterSize": "اندازه کاراکتر",
+    "features": "قابلیت‌ها",
+    "feature.bellContraction": "انقباض سر",
+    "feature.tentacleWave": "موج شاخک‌ها",
+    "feature.intensity": "شدت",
     "settings": "تنظیمات",
     "collapseSections": "بستن همه",
     "appearance": "ظاهر",
@@ -342,19 +453,51 @@ const LANGUAGE_KEY='deklet.motionLab.language';
 let locale='en';try{locale=normalizeLocale(localStorage.getItem(LANGUAGE_KEY));}catch{}
 const t=(key,values)=>translate(locale,key,values);
 const phaseKeys={'Expansion':'phase.expansion','Contraction':'phase.contraction','Propulsion':'phase.propulsion','Recovery / glide':'phase.recovery'};
-for(const choice of PALETTE){const button=document.createElement("button");button.type="button";button.style.setProperty("--swatch",choice.hex);button.title=t("color."+choice.name)+" · "+choice.hex;button.setAttribute("aria-label",button.title);button.addEventListener("click",()=>deklet.setColor(choice.hex));$("palette").append(button);swatches.push([button,choice]);}function syncColor(choice){for(const [button,item] of swatches){button.setAttribute("aria-pressed",String(choice===item));button.title=t("color."+item.name)+" · "+item.hex;button.setAttribute("aria-label",button.title);}$("colorName").textContent=t("color."+choice.name);$("colorHex").textContent=choice.hex;}deklet.onColorChange(syncColor);syncColor(deklet.getColor());const inputs={};const config=[['speed','param.speed',.3,2.3],['propulsion','param.propulsion',.2,2],['contraction','param.contraction',0,1.5],['wave','param.wave',0,1.5],['flexibility','param.flexibility',.15,1.5],['resistance','param.resistance',0,1.6],['damping','param.damping',0,1.6],['turning','param.turning',.2,2.2],['perspective','param.perspective',0,1.4]];
-const controlGroups={speed:'bodyControls',propulsion:'bodyControls',contraction:'bodyControls',turning:'bodyControls',wave:'tentacleControls',flexibility:'tentacleControls',resistance:'environmentControls',damping:'environmentControls',perspective:'environmentControls'};
+for(const choice of PALETTE){const button=document.createElement("button");button.type="button";button.style.setProperty("--swatch",choice.hex);button.title=t("color."+choice.name)+" · "+choice.hex;button.setAttribute("aria-label",button.title);button.addEventListener("click",()=>deklet.setColor(choice.hex));$("palette").append(button);swatches.push([button,choice]);}function syncColor(choice){for(const [button,item] of swatches){button.setAttribute("aria-pressed",String(choice===item));button.title=t("color."+item.name)+" · "+item.hex;button.setAttribute("aria-label",button.title);}$("colorName").textContent=t("color."+choice.name);$("colorHex").textContent=choice.hex;}deklet.onColorChange(syncColor);syncColor(deklet.getColor());const inputs={};const config=[['speed','param.speed',.3,2.3],['propulsion','param.propulsion',.2,2],['flexibility','param.flexibility',.15,1.5],['resistance','param.resistance',0,1.6],['damping','param.damping',0,1.6],['turning','param.turning',.2,2.2],['perspective','param.perspective',0,1.4]];
+const controlGroups={speed:'bodyControls',propulsion:'bodyControls',turning:'bodyControls',flexibility:'tentacleControls',resistance:'environmentControls',damping:'environmentControls',perspective:'environmentControls'};
 for(const [k,name,min,max] of config){let div=document.createElement('div');div.className='control';let label=document.createElement('label'),text=document.createElement('span'),out=document.createElement('output'),input=document.createElement('input');text.textContent=t(name);text.dataset.i18n=name;input.type='range';input.id='param-'+k;label.htmlFor=input.id;input.min=min;input.max=max;input.step='.01';input.value=deklet.getParameter(k);out.value=Number(input.value).toFixed(2);label.append(text,out);input.addEventListener('input',()=>{deklet.setParameter(k,Number(input.value));out.value=Number(input.value).toFixed(2)});div.append(label,input);$(controlGroups[k]).append(div);inputs[k]={input,out};}
+// Render controls from the registered engine schema, not a hard-coded feature list.
+const featureControls=[];
+for(const feature of deklet.features.list()){
+ const card=document.createElement('div');card.className='feature-card';
+ const label=document.createElement('label');label.className='feature-toggle';
+ const text=document.createElement('span');text.dataset.i18n=feature.labelKey;text.textContent=t(feature.labelKey);
+ const toggle=document.createElement('input');toggle.type='checkbox';toggle.setAttribute('role','switch');
+ label.append(text,toggle);card.append(label);
+ toggle.addEventListener('change',()=>{deklet.features.set(feature.id,toggle.checked);syncFeatures();});
+ const parameters=[];
+ for(const [key,schema] of Object.entries(feature.parameters)){
+  const group=document.createElement('div');group.className='control feature-parameter';
+  const row=document.createElement('label'),name=document.createElement('span'),out=document.createElement('output'),input=document.createElement('input');
+  name.dataset.i18n=schema.labelKey;name.textContent=t(schema.labelKey);
+  input.type='range';input.id='feature-'+feature.id+'-'+key;row.htmlFor=input.id;
+  input.min=schema.min;input.max=schema.max;input.step=schema.step;
+  input.addEventListener('input',()=>{deklet.features.setParameter(feature.id,key,Number(input.value));syncFeatures();});
+  row.append(name,out);group.append(row,input);card.append(group);parameters.push({key,input,out,group});
+ }
+ $('featureControls').append(card);featureControls.push({id:feature.id,toggle,parameters});
+}
+function syncFeatures(){
+ for(const {id,toggle,parameters} of featureControls){
+  const state=deklet.features.get(id);toggle.checked=state.enabled;
+  for(const {key,input,out,group} of parameters){
+   const value=state.parameters[key];
+   if(Number(input.value)!==value)input.value=value;
+   out.value=value.toFixed(2);input.disabled=!state.enabled;group.classList.toggle('inactive',!state.enabled);
+  }
+ }
+}
+syncFeatures();
 const sizeInput=$('characterSize'),sizeOutput=$('characterSizeValue');
 sizeInput.min=CHARACTER_SCALE.min;sizeInput.max=CHARACTER_SCALE.max;sizeInput.step=CHARACTER_SCALE.step;
 function syncCharacterSize(){const value=deklet.getCharacterScale();if(Number(sizeInput.value)!==value)sizeInput.value=value;sizeOutput.value=Math.round(value*100)+'%';}
 sizeInput.addEventListener('input',()=>{deklet.setCharacterScale(Number(sizeInput.value));syncCharacterSize();});
 syncCharacterSize();
-function reset(){deklet.setCharacterScale(CHARACTER_SCALE.default);syncCharacterSize();deklet.setColor("Lilac");for(let k in DEFAULTS){deklet.setParameter(k,DEFAULTS[k]);inputs[k].input.value=DEFAULTS[k];inputs[k].out.value=DEFAULTS[k].toFixed(2)}}
+function reset(){deklet.features.reset();syncFeatures();deklet.setCharacterScale(CHARACTER_SCALE.default);syncCharacterSize();deklet.setColor("Lilac");for(let k in DEFAULTS){deklet.setParameter(k,DEFAULTS[k]);if(inputs[k]){inputs[k].input.value=DEFAULTS[k];inputs[k].out.value=DEFAULTS[k].toFixed(2)}}}
 new ResizeObserver(()=>{let r=canvas.getBoundingClientRect();const size=deklet.getSize();if(Math.abs(r.width-size.width)>1||Math.abs(r.height-size.height)>1)deklet.resize(r.width,r.height)}).observe($('stage'));
 let demo=false,step=0,lastDemo=0;function nextDemo(){let {width:w,height:h}=deklet.getSize(),targets=[[.73,.31],[.73,.70],[.28,.69],[.27,.29],[.51,.39]];let v=targets[step++%targets.length];deklet.swimTo(w*v[0],h*v[1]);lastDemo=performance.now();}function endDemo(){demo=false;$('demo').textContent=t('demo');}
 canvas.addEventListener('pointerdown',e=>{endDemo();let r=canvas.getBoundingClientRect();deklet.swimTo(e.clientX-r.left,e.clientY-r.top)});$('demo').onclick=()=>{if(demo){endDemo();deklet.stop()}else{demo=true;step=0;$('demo').textContent=t('endDemo');nextDemo()}};$('stop').onclick=()=>{endDemo();deklet.stop()};$('pose').onclick=()=>{endDemo();deklet.restoreOriginalPose()};$('idle').onclick=()=>{endDemo();deklet.idle()};$('pause').onclick=()=>{deklet.setRunning(!deklet.isRunning());$('pause').textContent=t(deklet.isRunning()?'pause':'resume')};$('reset').onclick=reset;$('rig').onchange=e=>deklet.setDebug(e.target.checked);$('refImage').src=ASSETS.reference;$('referenceToggle').onchange=e=>$('reference').classList.toggle('open',e.target.checked);
-function renderStatus(state=deklet.getState()){syncCharacterSize();$('fps').textContent=t('fps',{value:Math.round(state.fps)});$('phase').textContent=t(state.exact?'pose':phaseKeys[state.phase]??'phase.expansion');$('phaseProgress').style.width=(state.exact?0:state.phaseProgress*100)+'%';$('velocity').textContent=Math.round(state.speed);$('error').textContent=(state.maxLinkError*100).toFixed(1)+'%';$('state').textContent=t(state.exact?'state.reference':!state.running?'state.paused':state.mode==='swim'?'state.swim':state.speed>8?'state.glide':'state.idle');}
+function renderStatus(state=deklet.getState()){syncFeatures();syncCharacterSize();$('fps').textContent=t('fps',{value:Math.round(state.fps)});$('phase').textContent=t(state.exact?'pose':phaseKeys[state.phase]??'phase.expansion');$('phaseProgress').style.width=(state.exact?0:state.phaseProgress*100)+'%';$('velocity').textContent=Math.round(state.speed);$('error').textContent=(state.maxLinkError*100).toFixed(1)+'%';$('state').textContent=t(state.exact?'state.reference':!state.running?'state.paused':state.mode==='swim'?'state.swim':state.speed>8?'state.glide':'state.idle');}
 function applyLanguage(value){
  locale=normalizeLocale(value);
  document.documentElement.lang=locale;document.documentElement.dir=LOCALES[locale].dir;

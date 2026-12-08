@@ -3,10 +3,12 @@ import { Appearance } from './appearance.js';
 import { Renderer } from './renderer.js';
 import { Body, Behavior, SwimCycle } from './physics.js';
 import { RibbonRig } from './ribbon-rig.js';
+import { FeatureManager } from './feature-manager.js';
+import { FEATURE_DEFINITIONS } from './feature-definitions.js';
 
 const CHARACTER_SCALE=Object.freeze({min:.5,max:2,default:1,step:.01});
 
-class Deklet {constructor(canvas){this.characterScale=CHARACTER_SCALE.default;this.params={...DEFAULTS};this.appearance=new Appearance();this.renderer=new Renderer(canvas,this.appearance);this.body=new Body(0,0,.85);this.cycle=new SwimCycle();this.rigs=RIBBONS.map(r=>new RibbonRig(r));this.behavior=new Behavior(this.body,this.params);this.time=0;this.exact=false;this.running=true;this.acc=0;this.fps=60;this.last=0;this.ready=this.appearance.ready;this.resize(canvas.clientWidth,canvas.clientHeight,true);this.restoreOriginalPose();this.exact=false;this.ready.then(()=>requestAnimationFrame(this.frame.bind(this)));}
+class Deklet {constructor(canvas){this.characterScale=CHARACTER_SCALE.default;this.params={...DEFAULTS};this.features=new FeatureManager(FEATURE_DEFINITIONS,this.params);this.effectiveParams={...this.params};this.appearance=new Appearance();this.renderer=new Renderer(canvas,this.appearance);this.body=new Body(0,0,.85);this.cycle=new SwimCycle();this.rigs=RIBBONS.map(r=>new RibbonRig(r));this.behavior=new Behavior(this.body,this.effectiveParams);this.time=0;this.exact=false;this.running=true;this.acc=0;this.fps=60;this.last=0;this.ready=this.appearance.ready;this.resize(canvas.clientWidth,canvas.clientHeight,true);this.restoreOriginalPose();this.exact=false;this.ready.then(()=>requestAnimationFrame(this.frame.bind(this)));}
  resize(w,h,first=false){let oldW=this.renderer.w,oldH=this.renderer.h;this.renderer.resize(w,h);let s=clamp(Math.min(w/650,h/520),.50,1.03)*.86;this.body.baseScale=s;if(first){this.body.x=w*.52;this.body.y=h*.38;this.body.scale=s;}else{let dx=(w-oldW)*.5,dy=(h-oldH)*.5;this.body.x+=dx;this.body.y+=dy;for(let r of this.rigs)for(let q of r.points){q.x+=dx;q.ox+=dx;q.y+=dy;q.oy+=dy;}}}
  swimTo(x,y){if(!Number.isFinite(x+y))return this;this.exact=false;this.behavior.target={x,y};this.behavior.mode='swim';this.behavior.angleTarget=null;return this;}
  turnTo(angle){if(!Number.isFinite(angle))return this;this.exact=false;this.behavior.target=null;this.behavior.mode='idle';this.behavior.angleTarget=angle;return this;}
@@ -30,7 +32,16 @@ class Deklet {constructor(canvas){this.characterScale=CHARACTER_SCALE.default;th
  isRunning(){return this.running;}
  setDebug(value){this.renderer.debug=Boolean(value);return this;}
  getState(){const b=this.body;let max=0;for(const r of this.rigs)for(let i=1;i<=N;i++){const a=r.points[i-1],q=r.points[i],l=r.lengths[i-1]*b.scale;max=Math.max(max,Math.abs(Math.hypot(q.x-a.x,q.y-a.y)-l)/l);}return {fps:this.fps,exact:this.exact,running:this.running,mode:this.behavior.mode,phase:this.cycle.label,phaseProgress:this.cycle.phase,speed:Math.hypot(b.vx,b.vy),maxLinkError:max};}
- update(dt){if(this.exact)return;this.time+=dt;this.behavior.update(dt,this.cycle);for(let r of this.rigs){r.targets(this.body,this.cycle,this.params,this.time,this.body.effort);r.step(dt,this.body,this.params);}}
+ update(dt){
+  if(this.exact)return;
+  this.features.advance(dt);
+  // Preserve the public base parameters; only simulation consumers see weighted values.
+  const p=Object.assign(this.effectiveParams,this.params);
+  p.contraction*=this.features.weight('bellContraction');
+  p.wave*=this.features.weight('tentacleWave');
+  this.time+=dt;this.behavior.update(dt,this.cycle);
+  for(const r of this.rigs){r.targets(this.body,this.cycle,p,this.time,this.body.effort);r.step(dt,this.body,p);}
+ }
  frame(now){if(!this.last)this.last=now;let dt=clamp((now-this.last)/1000,0,.05);this.last=now;if(dt>0)this.fps=mix(this.fps,1/dt,.05);if(this.running){this.acc+=dt;while(this.acc>=FIXED){this.update(FIXED);this.acc-=FIXED;}}this.renderer.draw(this);requestAnimationFrame(this.frame.bind(this));}}
 
 export { Deklet, CHARACTER_SCALE };
