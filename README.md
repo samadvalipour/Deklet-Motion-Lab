@@ -142,3 +142,14 @@ deklet.getEyeExpression();
 deklet.features.set('eyeExpressions',false);
 deklet.features.setParameter('eyeExpressions','intensity',0.85);
 ```
+
+## Emotive overlays (v0.2.12, experimental)
+
+An independent visual-only `emotiveOverlays` feature (enabled, intensity 0.70, Minimal style). It reads the selected Eye Expressions mode even if eye reshaping is disabled, so the effects can be compared independently. Neutral has no accents; Happy adds blush, brow and sparkle; Surprised adds raised brows and an exclamation mark; Tired adds faint lower-eye marks and a relaxed brow; Curious adds asymmetric brows and a question mark. Playful adds stronger floating accents and a small sleep Z. Expression changes crossfade; animated accents use simulation time. All shapes are Canvas 2D paths drawn in the existing head coordinate system, following rotation, perspective, elastic deformation and character scale. No sprite, palette, physics or rig changes. Exact pose and disabled state hide the layer. Sadness/tears are not included because the current expression modes do not include sadness. Use the Features panel to compare the toggle off/on.
+
+```js
+deklet.setEyeExpression('happy');
+deklet.features.set('emotiveOverlays', false);
+deklet.features.setParameter('emotiveOverlays','intensity',0.7);
+deklet.features.setParameter('emotiveOverlays','style',1); // Playful
+```

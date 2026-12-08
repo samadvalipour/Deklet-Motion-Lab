@@ -9,6 +9,7 @@ import { SoftBody } from './soft-body.js';
 import { AutoBlink } from './auto-blink.js';
 import { EyeTracking } from './eye-tracking.js';
 import { EyeExpressions, EYE_EXPRESSIONS } from './eye-expressions.js';
+import { EmotiveOverlays } from './emotive-overlays.js';
 
 const CHARACTER_SCALE=Object.freeze({min:.5,max:2,default:1,step:.01});
 
@@ -26,7 +27,7 @@ class Deklet {constructor(canvas){this.characterScale=CHARACTER_SCALE.default;th
  stop(){this.exact=false;this.behavior.mode='idle';this.behavior.target=null;this.behavior.angleTarget=null;return this;}
  idle(){return this.stop();}
  settle(){this.stop();this.behavior.mode='settle';return this;}
- restoreOriginalPose(){this.eyeExpressions??=new EyeExpressions();this.eyeExpressions.reset();this.features.setParameter('eyeExpressions','expression',0);this.eyeTracking??=new EyeTracking();this.eyeTracking.reset();this.autoBlink??=new AutoBlink();this.autoBlink.reset();this.behavior.idleMotion.reset();this.softBody??=new SoftBody();this.softBody.reset(this.body);let b=this.body;b.vx=b.vy=b.omega=b.yaw=b.pitch=b.roll=b.turnLag=b.effort=0;b.angle=REST_HEADING;b.depth=0;b.calm=1;b.scale=b.baseScale;this.behavior.target=this.behavior.angleTarget=this.behavior.lookTarget=null;this.behavior.mode='idle';this.cycle.phase=.02;this.cycle.squeeze=0;this.exact=true;for(let r of this.rigs){r.targets(b,this.cycle,this.params,0,0,true);r.reset();}return this;}
+ restoreOriginalPose(){this.emotiveOverlays??=new EmotiveOverlays();this.emotiveOverlays.reset();this.eyeExpressions??=new EyeExpressions();this.eyeExpressions.reset();this.features.setParameter('eyeExpressions','expression',0);this.eyeTracking??=new EyeTracking();this.eyeTracking.reset();this.autoBlink??=new AutoBlink();this.autoBlink.reset();this.behavior.idleMotion.reset();this.softBody??=new SoftBody();this.softBody.reset(this.body);let b=this.body;b.vx=b.vy=b.omega=b.yaw=b.pitch=b.roll=b.turnLag=b.effort=0;b.angle=REST_HEADING;b.depth=0;b.calm=1;b.scale=b.baseScale;this.behavior.target=this.behavior.angleTarget=this.behavior.lookTarget=null;this.behavior.mode='idle';this.cycle.phase=.02;this.cycle.squeeze=0;this.exact=true;for(let r of this.rigs){r.targets(b,this.cycle,this.params,0,0,true);r.reset();}return this;}
  getColor(){return this.appearance.color;}
  onColorChange(listener){this.appearance.onColorChange=listener;return this;}
  getParameter(key){return this.params[key];}
@@ -59,6 +60,7 @@ class Deklet {constructor(canvas){this.characterScale=CHARACTER_SCALE.default;th
   this.autoBlink.update(dt,this.features.weight('autoBlink'),this.features.getParameter('autoBlink','rate'));
   this.eyeTracking.update(dt,this.body,this.behavior.lookTarget??this.behavior.target,this.features.weight('eyeTracking'),this.features.getParameter('eyeTracking','intensity'));
   this.eyeExpressions.update(dt,this.features.getParameter('eyeExpressions','expression'),this.features.weight('eyeExpressions'),this.features.getParameter('eyeExpressions','intensity'));
+  this.emotiveOverlays.update(dt,this.features.getParameter('eyeExpressions','expression'),this.features.weight('emotiveOverlays'),this.features.getParameter('emotiveOverlays','intensity'),this.features.getParameter('emotiveOverlays','style'));
   for(const r of this.rigs){r.targets(this.body,this.cycle,p,this.time,this.body.effort,false,dt);r.step(dt,this.body,p);}
  }
  frame(now){if(!this.last)this.last=now;let dt=clamp((now-this.last)/1000,0,.05);this.last=now;if(dt>0)this.fps=mix(this.fps,1/dt,.05);if(this.running){this.acc+=dt;while(this.acc>=FIXED){this.update(FIXED);this.acc-=FIXED;}}this.renderer.draw(this);requestAnimationFrame(this.frame.bind(this));}}
