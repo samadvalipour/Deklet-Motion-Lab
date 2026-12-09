@@ -12,3 +12,5 @@ Three reusable deterministic logo reveals use the current Deklet head and four t
 - logo-peek 360×280 scale 2: root error 0, maximum link error 5.329070518200751e-15, sampled edge reversals 0.
 
 Common final geometry verified exactly at both stage sizes. Inactive swim compared for 600 steps. Pause, seek, repeat, manual swim cancellation and reset checked in bundled simulation. Full browser visual and FPS/CPU tests, complete npm test/build and reference-image pixel comparison have not been performed. The logo lock is the existing rig's original pose.
+
+UI event harness: all 15 choices, three-logo sequence, held final state, starting Play All after logo completion, pause, seek, stop, and Persian label verified. Two logo-specific tests executed through a JavaScript assertion harness (not Node's complete test runner).
