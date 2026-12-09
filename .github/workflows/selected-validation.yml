@@ -1,7 +1,9 @@
-name: Selected baseline validation
+name: Motion Lab validation
 on:
   push:
-    branches: ['integration/selected-baseline']
+    branches-ignore: ['gh-pages']
+  pull_request:
+    branches: ['develop', 'main']
   workflow_dispatch:
 permissions:
   contents: read
