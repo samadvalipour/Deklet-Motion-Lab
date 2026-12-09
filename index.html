@@ -53,44 +53,15 @@ html[dir="rtl"] .feature-toggle input:checked::after{transform:translateX(-15px)
 .feature-parameter.inactive{opacity:.48}
 .feature-parameter input:disabled{cursor:default}
 @media(prefers-reduced-motion:reduce){.feature-toggle input,.feature-toggle input::after{transition:none}}
-
-.feature-parameter select{width:100%;margin-top:6px;padding:7px 8px;border:1px solid var(--line);border-radius:7px;background:#25202f;color:var(--fg);font:inherit;font-size:12px;cursor:pointer}.feature-parameter select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.feature-parameter select:disabled{cursor:default}
-
-/* Animation inspector */
-.animation-controls{display:grid;gap:9px}.animation-controls>label{font-size:12px;color:var(--muted)}.animation-controls select{width:100%;min-width:0;padding:8px;border:1px solid var(--line);border-radius:8px;background:#25202f;color:var(--fg);font:inherit;font-size:12px}.animation-controls select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.animation-controls .check,.animation-controls .control{margin:2px 0}.animation-meta{display:flex;justify-content:space-between;gap:5px;color:var(--muted);font-size:11px;font-variant-numeric:tabular-nums}.animation-controls input:disabled,.animation-controls button:disabled{opacity:.45;cursor:default}.animation-controls .buttons{gap:6px}.animation-controls button{padding:7px 8px;font-size:12px}#animationTimeline{direction:ltr}#animationStatus{min-height:17px;color:var(--accent)}
-
-.riglab{display:grid;gap:8px}.riglab h3{font-size:12px;color:var(--accent);margin:5px 0 0}.riglab>label{font-size:12px;color:var(--muted)}.riglab select{width:100%;min-width:0;color:var(--fg);background:#25202f;border:1px solid var(--line);border-radius:8px;padding:7px;font:inherit;font-size:12px}.riglab .control{margin:4px 0 7px}.riglab .check{margin:2px 0}.riglab .buttons{gap:6px}.riglab .buttons button{padding:8px}.riglab #rigLabStatus{color:var(--accent)}
 </style></head><body><header><div><h1>Deklet <span style="color:#b58cda;font-weight:400">/</span> <span data-i18n="lab">Motion Lab</span></h1><div class="sub" data-i18n="subtitle">Procedural character engine · 2.5D</div></div><div class="status"><span class="dot"></span><span class="desktop" data-i18n="offline">Offline simulation</span><span id="fps">— FPS</span><select id="language" data-i18n-aria="language" aria-label="Language"><option value="en" lang="en">English</option><option value="fa" lang="fa">فارسی</option></select></div></header><main class="layout"><section class="stage" id="stage"><canvas id="canvas" aria-label="Interactive Deklet swimming sandbox" data-i18n-aria="canvas"></canvas><div class="stage-info"><h2 data-i18n="sandbox">Swimming sandbox</h2><p data-i18n="hint">Click anywhere to swim. Click again to redirect.</p></div><div class="stage-bottom"><span id="state">IDLE / FLOATING</span><span data-i18n="links">4 RIBBONS · 20 LINKS EACH</span></div></section><aside class="side" data-i18n-aria="settings" aria-label="Settings">
 <div class="sidebar-heading"><h2 data-i18n="settings">Settings</h2><button type="button" id="collapseSections" class="quiet-button" data-i18n="collapseSections">Collapse all</button></div>
 <div class="buttons quick-actions"><button id="demo" class="primary" data-i18n="demo">Swim demo</button><button id="pause" data-i18n="pause">Pause</button></div>
-<details class="panel" id="rigLabPanel" open><summary><span data-i18n="riglab.title">Rig Lab</span><span class="panel-chevron" aria-hidden="true"></span></summary><div class="panel-body riglab">
-<div class="buttons"><button id="rigEnter" class="primary" data-i18n="riglab.enter">Enter Rig Lab</button><button id="rigNeutral" data-i18n="riglab.neutral">Neutral</button></div>
-<small id="rigLabStatus" role="status" data-i18n="riglab.inactive">Inactive</small>
-<label for="rigPreset" data-i18n="riglab.preset">Pose preset</label><select id="rigPreset"></select>
-<h3 data-i18n="riglab.head">Head &amp; eyes</h3><small data-i18n="riglab.headNote">Original sprite · limited 2.5D view</small><div id="rigHeadControls"></div>
-<h3 data-i18n="riglab.ribbon">Ribbon controls</h3><select id="rigRibbon" data-i18n-aria="riglab.ribbon" aria-label="Ribbon"></select><div id="rigRibbonControls"></div>
-<small data-i18n="riglab.dragHint">Drag a middle or tip handle on the canvas.</small><div class="animation-meta"><span data-i18n="riglab.ikError">IK target error</span><span id="rigIKError" dir="ltr">—</span></div>
-<h3 data-i18n="riglab.motion">Pose blend &amp; motion</h3><div id="rigBlendControls"></div>
-<label class="check"><input type="checkbox" id="rigHandles" checked><span data-i18n="riglab.handles">Show handles</span></label>
-<label class="check"><input type="checkbox" id="rigDrive"><span data-i18n="riglab.drive">Swim test (click the stage)</span></label>
-</div></details>
-<details class="panel" id="animationPanel"><summary><span data-i18n="animations">Animation library</span><span class="panel-chevron" aria-hidden="true"></span></summary><div class="panel-body animation-controls">
-<label for="animationChoice" data-i18n="animation.choose">Choose animation</label><select id="animationChoice"></select>
-<div class="animation-meta"><span id="animationCount" dir="ltr">1 / 15</span><span id="animationTime" dir="ltr">0.00 / 2.80 s</span></div>
-<input id="animationTimeline" type="range" min="0" max="2.8" step=".01" value="0" disabled data-i18n-aria="animation.timeline" aria-label="Timeline">
-<div class="buttons"><button id="animationPlay" class="primary" data-i18n="animation.play">Play</button><button id="animationPause" data-i18n="pause">Pause</button><button id="animationStop" data-i18n="animation.stop">Stop</button><button id="animationReplay" data-i18n="animation.replay">Replay</button></div>
-<div class="buttons"><button id="animationPrevious" data-i18n="animation.previous">Previous</button><button id="animationNext" data-i18n="animation.next">Next</button></div>
-<div class="control"><label for="animationSpeed"><span data-i18n="animation.speed">Playback speed</span><output id="animationSpeedValue" dir="ltr">1.00×</output></label><input id="animationSpeed" type="range" min=".5" max="1.5" step=".05" value="1"></div>
-<label class="check"><input type="checkbox" id="animationRepeat"><span data-i18n="animation.repeat">Repeat</span></label>
-<button type="button" id="animationAll" data-i18n="animation.playAll">Play all</button>
-<button type="button" id="logoAll" data-i18n="logo.playAll">Play logo motions</button>
-<small id="animationStatus" role="status" data-i18n="animation.ready">Ready</small></div></details>
 <details class="panel" id="appearancePanel" open><summary><span data-i18n="appearance">Appearance</span><span class="panel-chevron" aria-hidden="true"></span></summary><div class="panel-body"><h2 data-i18n="color">Character color</h2><small data-i18n="palette">Vibrant Dark palette</small><div class="palette" id="palette" role="group" aria-label="Character color" data-i18n-aria="color"></div><div class="palette-label"><span id="colorName">Lilac</span><span id="colorHex" dir="ltr">#B9A0F5</span></div><div class="control"><label for="characterSize"><span data-i18n="characterSize">Character size</span><output id="characterSizeValue" for="characterSize" dir="ltr">100%</output></label><input type="range" id="characterSize" min="0.5" max="2" step="0.01" value="1"></div></div></details>
 <details class="panel" id="motionPanel"><summary><span data-i18n="controls">Motion controls</span><span class="panel-chevron" aria-hidden="true"></span></summary><div class="panel-body"><small data-i18n="controlHint">Change the physics in real time.</small><div id="controls"><div class="control-group"><h3 data-i18n="bodyMotion">Body & swimming</h3><div id="bodyControls"></div></div><div class="control-group"><h3 data-i18n="tentacleMotion">Tentacles</h3><div id="tentacleControls"></div></div><div class="control-group"><h3 data-i18n="environmentMotion">Fluid & depth</h3><div id="environmentControls"></div></div></div></div></details>
 <details class="panel" id="featuresPanel"><summary><span data-i18n="features">Features</span><span class="panel-chevron" aria-hidden="true"></span></summary><div class="panel-body"><div id="featureControls"></div></div></details>
 <details class="panel" id="behaviorPanel"><summary><span data-i18n="behavior">Behavior</span><span class="panel-chevron" aria-hidden="true"></span></summary><div class="panel-body"><div class="buttons"><button id="stop" data-i18n="stop">Glide / stop</button><button id="pose" data-i18n="pose">Original pose</button><button id="idle" data-i18n="idle">Idle</button></div></div></details>
 <details class="panel" id="diagnosticsPanel"><summary><span data-i18n="diagnostics">Diagnostics</span><span class="panel-chevron" aria-hidden="true"></span></summary><div class="panel-body"><h3 data-i18n="cycle">Swim cycle</h3><div class="phase" id="phase">Expansion</div><div class="phase-track"><span id="phaseProgress"></span></div><div class="metrics"><div class="metric"><b id="velocity">0</b><small data-i18n="velocity">Velocity · px/s</small></div><div class="metric"><b id="error">0%</b><small data-i18n="error">Max link error</small></div></div><label class="check"><input type="checkbox" id="rig"> <span data-i18n="rig">Show rig / velocity</span></label><label class="check"><input type="checkbox" id="referenceToggle"> <span data-i18n="reference">Show original reference</span></label><div class="reference" id="reference"><img class="ref" id="refImage" alt="Original Deklet character reference" data-i18n-alt="referenceAlt"></div></div></details>
-<div class="sidebar-bottom"><button id="reset" data-i18n="reset">Reset settings</button><div class="footer tiny"><span data-i18n="footer">Canvas 2D · fixed 120 Hz physics</span><span>v0.4.0</span></div></div>
+<div class="sidebar-bottom"><button id="reset" data-i18n="reset">Reset settings</button><div class="footer tiny"><span data-i18n="footer">Canvas 2D · fixed 120 Hz physics</span><span>v0.2.0</span></div></div>
 </aside></main>
 <script>
 (()=>{ 'use strict'; const modules=Object.create(null);
@@ -131,286 +102,27 @@ class Appearance {
 return { Appearance, PALETTE };
 })();
 
-modules["free-tentacles"] = (()=>{
-const { clamp, mix, smooth, wrap, N } = modules["core"];
-
-// Only the first two links receive additional guidance.
-const GUIDED_LINKS=2;
-function distalFreedom(index,amount){return amount*smooth((index-GUIDED_LINKS)/(N-GUIDED_LINKS));}
-function freeDirection(body,rootAngle,depth,rootX,time){
- const phase=depth*2.8+rootX*.035;
- const sway=.76*Math.sin(time*.69+phase)+.29*Math.sin(time*.31+phase*1.7);
- const speed=Math.hypot(body.vx,body.vy);
- const trailing=speed>1e-6?wrap(Math.atan2(-body.vy,-body.vx)-rootAngle):0;
- const travel=smooth(speed/85)*.83,fan=clamp(rootX/45,-1,1)*.30;
- return rootAngle+clamp(mix(sway,clamp(trailing,-1.35,1.35),travel)+fan,-1.35,1.35);
-}
-function freeSpring(index,amount){
- if(index<=GUIDED_LINKS)return 1+amount*.65;
- return mix(1,.24,distalFreedom(index,amount));
-}
-return { GUIDED_LINKS, distalFreedom, freeDirection, freeSpring };
-})();
-
-modules["water-current"] = (()=>{
-const { clamp, smooth, N } = modules["core"];
-const { GUIDED_LINKS } = modules["free-tentacles"];
-
-// Deterministic continuous, reversing water flow in world coordinates.
-// Body uses the broad flow; ribbons additionally sample local spatial shear.
-function sampleCurrent(time,x=0,y=0,depth=0){
- const phaseX=y*.0035+depth*.55,phaseY=x*.003+depth*.43;
- return {
-  x:9*Math.sin(time*.43+phaseX)+4*Math.sin(time*.81+1.2-phaseY),
-  y:6*Math.sin(time*.56+1.1+phaseY)+3*Math.sin(time*.97-phaseX)
- };
-}
-function bodyCurrent(time,amount,mode,distance,turning=false){
- if(amount<=0||mode==='settle'||turning)return {x:0,y:0};
- // Near a user-selected destination, give steering exclusive control.
- const authority=mode==='swim'?.30*smooth(distance/100):1;
- const flow=sampleCurrent(time),gain=1.35*clamp(amount,0,1)*authority;
- return {x:flow.x*gain,y:flow.y*gain};
-}
-function ribbonCurrentGain(index,amount){
- return 5*clamp(amount,0,1)*smooth((index-GUIDED_LINKS)/(N-GUIDED_LINKS));
-}
-return { sampleCurrent, bodyCurrent, ribbonCurrentGain };
-})();
-
-modules["independent-tentacles"] = (()=>{
-const { clamp, mix, smooth, N } = modules["core"];
-const { GUIDED_LINKS } = modules["free-tentacles"];
-
-// Distinct deterministic profiles: the short/light ribbon responds faster,
-// while longer ribbons exhibit delayed, more persistent motion.
-const PROFILES=Object.freeze({
- Shadow:Object.freeze({phase:.2,rate:1.08,response:.13,amplitude:.78,stiffness:1.12,drag:.92}),
- Left:Object.freeze({phase:1.85,rate:.86,response:.22,amplitude:1.02,stiffness:1.02,drag:.98}),
- Middle:Object.freeze({phase:3.6,rate:.65,response:.36,amplitude:1.15,stiffness:.84,drag:1.07}),
- Right:Object.freeze({phase:5.15,rate:.77,response:.29,amplitude:1.05,stiffness:.92,drag:1.02})
-});
-class IndependentTentacle {
- constructor(spec){this.profile=PROFILES[spec.name]??PROFILES.Middle;this.reset();}
- reset(){this.active=false;this.turn=0;this.effort=0;this.strength=0;this.time=0;}
- update(dt,body,effort,time,amount){
-  if(amount<=0){if(this.active)this.reset();return;}
-  const p=this.profile;
-  if(!this.active){this.turn=body.turnLag;this.effort=effort;this.active=true;}
-  const response=1-Math.exp(-Math.max(0,dt)/p.response);
-  this.turn=mix(this.turn,body.turnLag,response);
-  this.effort=mix(this.effort,effort,response);
-  this.strength=clamp(amount,0,1);this.time=time;
- }
- release(index){return this.strength*smooth((index-GUIDED_LINKS)/(N-GUIDED_LINKS));}
- offset(index,body){
-  const r=this.release(index);if(r===0)return 0;
-  const u=index/N,p=this.profile,t=this.time;
-  const sway=p.amplitude*(.29*Math.sin(t*p.rate+p.phase-u*2.8)+.11*Math.sin(t*(p.rate*.43)+p.phase*.73+u*1.9));
-  const lag=clamp((this.turn-body.turnLag)*.18,-.28,.28);
-  return r*(sway*(1-.45*this.effort)+lag);
- }
- stiffness(index){return mix(1,this.profile.stiffness,this.release(index));}
- drag(index){return mix(1,this.profile.drag,this.release(index));}
-}
-return { PROFILES, IndependentTentacle };
-})();
-
-modules["ribbon-constraints"] = (()=>{
-const { clamp, wrap } = modules["core"];
-
-// Limit variation of signed bend, not bend itself. Broad arcs stay free.
-const MAX_CURVATURE_DELTA=.12, EPS=1e-8;
-function projectLength(pts,lengths,s,i){
- const a=pts[i-1],b=pts[i],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||EPS;
- const c=(d-lengths[i-1]*s)/d,wa=i===1?0:.5,wb=1-wa;
- a.x+=dx*c*wa;a.y+=dy*c*wa;b.x-=dx*c*wb;b.y-=dy*c*wb;
-}
-// Symmetric gradient projection of a three-point bend, with fixed root.
-function projectBend(pts,lengths,widthScale,i){
- const a=pts[i-1],b=pts[i],c=pts[i+1],x=b.x-a.x,y=b.y-a.y,u=c.x-b.x,v=c.y-b.y;
- const aa=x*x+y*y,bb=u*u+v*v;if(aa<EPS||bb<EPS)return;
- const angle=Math.atan2(x*v-y*u,x*u+y*v),limit=Math.min(.48,1.45*Math.min(lengths[i-1],lengths[i])/(Math.max(a.w,b.w,c.w)*Math.max(1,widthScale)));
- const error=angle-clamp(angle,-limit,limit);if(Math.abs(error)<1e-6)return;
- const ax=-y/aa,ay=x/aa,cx=-v/bb,cy=u/bb,bx=-ax-cx,by=-ay-cy,wa=i===1?0:1;
- const den=wa*(ax*ax+ay*ay)+bx*bx+by*by+cx*cx+cy*cy,k=-error/den*.85;
- a.x+=wa*k*ax;a.y+=wa*k*ay;b.x+=k*bx;b.y+=k*by;c.x+=k*cx;c.y+=k*cy;
-}
-// Four-point gradient of theta2 - 2*theta1 + theta0.
-// Only excess signed curvature variation is corrected.
-function projectCurvature(pts,i){
- const a=pts[i-1],b=pts[i],c=pts[i+1],d=pts[i+2],x=b.x-a.x,y=b.y-a.y,u=c.x-b.x,v=c.y-b.y,m=d.x-c.x,n=d.y-c.y;
- const aa=x*x+y*y,bb=u*u+v*v,cc=m*m+n*n;if(Math.min(aa,bb,cc)<EPS)return;
- const delta=wrap(Math.atan2(u*n-v*m,u*m+v*n)-Math.atan2(x*v-y*u,x*u+y*v)),error=delta-clamp(delta,-MAX_CURVATURE_DELTA,MAX_CURVATURE_DELTA);
- if(Math.abs(error)<1e-6)return;
- const ax=y/aa,ay=-x/aa,bx=-y/aa-2*v/bb,by=x/aa+2*u/bb,cx=2*v/bb+n/cc,cy=-2*u/bb-m/cc,dx=-n/cc,dy=m/cc,wa=i===1?0:1;
- const den=wa*(ax*ax+ay*ay)+bx*bx+by*by+cx*cx+cy*cy+dx*dx+dy*dy,k=-error/den*.85;
- a.x+=wa*k*ax;a.y+=wa*k*ay;b.x+=k*bx;b.y+=k*by;c.x+=k*cx;c.y+=k*cy;d.x+=k*dx;d.y+=k*dy;
-}
-// Keep the first physical segment compatible with the hidden attachment collar.
-// The root and collar stay fixed; only excessive tangent mismatch is corrected.
-function projectCollar(pts,lengths,s,collar){
- const a=pts[0],b=pts[1],x=a.x-collar.x,y=a.y-collar.y,u=b.x-a.x,v=b.y-a.y;
- const angle=Math.atan2(x*v-y*u,x*u+y*v),error=angle-clamp(angle,-.45,.45);
- if(Math.abs(error)<1e-6)return;
- const theta=Math.atan2(v,u)-error*.85,L=lengths[0]*s;
- b.x=a.x+Math.cos(theta)*L;b.y=a.y+Math.sin(theta)*L;
-}
-function solveRibbonConstraints(pts,lengths,s,widthScale,passes,collar){
- const n=pts.length-1;
- // Alternate traversal to avoid the previous one-sided downstream correction.
- for(let pass=0;pass<passes;pass++){
-  const reverse=pass%2===1;
-  if(collar)projectCollar(pts,lengths,s,collar);
-  for(let j=1;j<=n;j++)projectLength(pts,lengths,s,reverse?n+1-j:j);
-  for(let j=1;j<n;j++)projectBend(pts,lengths,widthScale,reverse?n-j:j);
-  for(let j=1;j<n-1;j++)projectCurvature(pts,reverse?n-1-j:j);
- }
- for(let i=1;i<=n;i++)projectLength(pts,lengths,s,i);
-}
-return { MAX_CURVATURE_DELTA, solveRibbonConstraints };
-})();
-
-modules["soft-body"] = (()=>{
-const { clamp } = modules["core"];
-
-// A lightweight elastic affine bell deformation. Its determinant is one:
-// stretching one axis compensates on the other, preserving projected area.
-class SoftBody {
- constructor(){this.reset();}
- reset(body){this.stretch=this.shear=this.stretchVelocity=this.shearVelocity=0;if(body)delete body.deformation;}
- update(dt,body,previousVx,previousVy,amount){
-  if(amount<=0){this.reset(body);return;}
-  if(dt<=0)return;
-  const ax=(body.vx-previousVx)/dt,ay=(body.vy-previousVy)/dt;
-  const cs=Math.cos(body.angle),sn=Math.sin(body.angle);
-  const forward=ax*cs+ay*sn,lateral=-ax*sn+ay*cs;
-  const targetStretch=clamp(-forward/2200,-.055,.055);
-  const targetShear=clamp(lateral/2800+body.omega*.009,-.04,.04);
-  // Damped spring response at the engine's fixed 120 Hz step.
-  this.stretchVelocity+=(targetStretch-this.stretch)*78*dt-this.stretchVelocity*13*dt;
-  this.shearVelocity+=(targetShear-this.shear)*65*dt-this.shearVelocity*12*dt;
-  this.stretch=clamp(this.stretch+this.stretchVelocity*dt,-.065,.065);
-  this.shear=clamp(this.shear+this.shearVelocity*dt,-.045,.045);
-  const weight=clamp(amount,0,1)*body.calm,sx=1+this.stretch*weight;
-  const d=body.deformation??(body.deformation={sx:1,sy:1,shear:0});
-  d.sx=sx;d.sy=1/sx;d.shear=this.shear*weight;
- }
-}
-// Both head renderer and attachment targets apply this same local transform.
-function deformBellPoint(x,y,deformation){
- return deformation?{x:x*deformation.sx+y*deformation.shear,y:y*deformation.sy}:{x,y};
-}
-return { SoftBody, deformBellPoint };
-})();
-
-modules["dynamic-depth"] = (()=>{
-const { clamp, mix, smooth } = modules["core"];
-
-// Visual-only depth; never writes simulation coordinates, lengths or base depth.
-class DynamicDepth {
- constructor(spec){this.phase=spec.depth*2.7+spec.points[0][0]*.041;this.reset();}
- reset(){this.near=0;this.far=0;this.amount=0;}
- update(dt,body,time,amount,perspective){
-  if(amount<=0||perspective<=0){this.reset();return;}
-  this.amount=clamp(amount,0,1)*clamp(perspective,0,1.5)*body.calm;
-  const a=this.phase,t=time,rate=1-Math.exp(-Math.max(0,dt)*4);
-  const near=.22*Math.sin(t*.64+a)+.15*body.yaw;
-  const far=.55*Math.sin(t*.53+a+.8)+.23*Math.sin(t*.91+a*1.3)+.20*body.turnLag;
-  this.near=mix(this.near,clamp(near,-.4,.4),rate);
-  this.far=mix(this.far,clamp(far,-1,1),rate);
- }
- offset(u){return this.amount*mix(this.near,this.far,smooth(u))*smooth(u);}
- width(u){return 1+clamp(this.offset(u)*.095,-.10,.10);}
- opacity(){return clamp(this.offset(.65)*.065,-.07,.07);}
-}
-return { DynamicDepth };
-})();
-
-modules["expressive-pose"] = (()=>{
-const { clamp, mix, smooth, wrap } = modules["core"];
-// Smooth authored local pose from the fixed collar. Exact segment lengths,
-// bounded bend and curvature, independent distal gesture, no root displacement.
-function guideRibbonPose(pts,lengths,scale,widthScale,collar,lift,tip,weight){
- if(weight<=1e-5)return;
- const n=pts.length-1,root=pts[0],base=Math.atan2(root.y-collar.y,root.x-collar.x);
- let natural=base,angle=base,bendPrev=0;
- const angles=[];for(let i=1;i<=n;i++){const a=pts[i-1],b=pts[i];natural+=wrap(Math.atan2(b.y-a.y,b.x-a.x)-natural);angles.push(natural);}
- for(let i=1;i<=n;i++){
-  const u=i/n,desired=base+lift*smooth((u+.04)/.35)+tip*smooth((u-.62)/.38),aim=mix(angles[i-1],desired,weight);
-  const w=Math.max(pts[i-1].w,pts[i].w,pts[Math.min(n,i+1)].w);
-  const limit=i===1?.35:Math.min(.43,1.22*Math.min(lengths[i-1],lengths[Math.min(n-1,i)])/(w*Math.max(1,widthScale)));
-  let bend=clamp(aim-angle,-limit,limit);
-  if(i>1){const lo=Math.max(-limit,bendPrev-.10),hi=Math.min(limit,bendPrev+.10);if(lo<=hi)bend=clamp(bend,lo,hi);}
-  const theta=angle+bend,a=pts[i-1],b=pts[i],L=lengths[i-1]*scale,x=a.x+Math.cos(theta)*L,y=a.y+Math.sin(theta)*L;
-  b.ox+=x-b.x;b.oy+=y-b.y;b.x=x;b.y=y;angle=theta;bendPrev=bend;
- }
-}
-return { guideRibbonPose };
-})();
-
 modules["ribbon-rig"] = (()=>{
 const { TAU, clamp, mix, wrap, REST_HEADING, N, CURVE_SAMPLES, ROOT_OVERLAP } = modules["core"];
-const { GUIDED_LINKS, distalFreedom, freeDirection, freeSpring } = modules["free-tentacles"];
-const { IndependentTentacle } = modules["independent-tentacles"];
-const { sampleCurrent, ribbonCurrentGain } = modules["water-current"];
-const { solveRibbonConstraints } = modules["ribbon-constraints"];
-const { deformBellPoint } = modules["soft-body"];
-const { DynamicDepth } = modules["dynamic-depth"];
-const { guideRibbonPose } = modules["expressive-pose"];
 
 function cat(a,b,c,d,t){return .5*((2*b)+(-a+c)*t+(2*a-5*b+4*c-d)*t*t+(-a+3*b-3*c+d)*t*t*t)}
 function sampleRibbon(spec){const raw=[],p=spec.points,w=spec.width;let total=0;for(let i=0;i<p.length-1;i++)for(let j=0;j<12;j++){let t=j/12,a=p[Math.max(0,i-1)],b=p[i],c=p[i+1],d=p[Math.min(p.length-1,i+2)],x=cat(a[0],b[0],c[0],d[0],t)-157,y=cat(a[1],b[1],c[1],d[1],t)-110;if(raw.length)total+=Math.hypot(x-raw.at(-1).x,y-raw.at(-1).y);raw.push({x,y,w:mix(w[i],w[i+1],t),l:total})}let last=p.at(-1),q=raw.at(-1);total+=Math.hypot(last[0]-157-q.x,last[1]-110-q.y);raw.push({x:last[0]-157,y:last[1]-110,w:w.at(-1),l:total});let out=[],i=1;for(let j=0;j<=N;j++){let l=total*j/N;while(i<raw.length-1&&raw[i].l<l)i++;let a=raw[i-1],b=raw[i],t=(l-a.l)/(b.l-a.l||1);out.push({x:mix(a.x,b.x,t),y:mix(a.y,b.y,t),w:mix(a.w,b.w,t)})}return out}
 
-class RibbonRig {constructor(spec){this.spec=spec;this.independent=new IndependentTentacle(spec);this.dynamicDepth=new DynamicDepth(spec);this.rest=sampleRibbon(spec);this.points=this.rest.map(q=>({x:0,y:0,ox:0,oy:0,tx:0,ty:0,w:q.w}));this.lengths=this.rest.slice(1).map((q,i)=>Math.hypot(q.x-this.rest[i].x,q.y-this.rest[i].y));this.angles=this.rest.slice(1).map((q,i)=>Math.atan2(q.y-this.rest[i].y,q.x-this.rest[i].x));this.collar={x:0,y:0,w:this.rest[0].w};this.renderPoints=[this.collar,...this.points];this.edges=Array.from({length:N*CURVE_SAMPLES+3},()=>({x:0,y:0,nx:0,ny:0,w:0}));this.depth=spec.depth;this.scale=1;}
- targets(body,cycle,p,t,effort,exact=false,dt=0){let pts=this.points,r=this.rest,rot=body.angle-REST_HEADING,cs=Math.cos(rot),sn=Math.sin(rot),s=body.scale,root=r[0],yaw=body.yaw,depth=this.spec.depth;this.depth=depth*Math.cos(yaw*.85)+(root.x/42)*Math.sin(yaw)*p.perspective;this.scale=1+(this.depth*.065-Math.abs(yaw)*.045)*p.perspective;let yy=yaw*p.perspective,pp=body.pitch*p.perspective;const deformation=exact?null:body.deformation,breath=exact?null:body.breathing,bsx=(breath?.sx??1)*(exact?1:body.clipShape?.sx??1),bsy=(breath?.sy??1)*(exact?1:body.clipShape?.sy??1);
- const local=deformBellPoint(root.x*bsx,root.y*bsy,deformation);
- let ry=local.y*(1+.15*cycle.squeeze)*(1-.09*Math.abs(pp)),rx=local.x*(1-.13*cycle.squeeze)*(1-.10*Math.abs(yy))+local.y*yy*.10;let rc=Math.cos(rot+body.roll),rs=Math.sin(rot+body.roll);pts[0].tx=body.x+(rx*rc-ry*rs)*s;pts[0].ty=body.y+(rx*rs+ry*rc)*s;
+class RibbonRig {constructor(spec){this.spec=spec;this.rest=sampleRibbon(spec);this.points=this.rest.map(q=>({x:0,y:0,ox:0,oy:0,tx:0,ty:0,w:q.w}));this.lengths=this.rest.slice(1).map((q,i)=>Math.hypot(q.x-this.rest[i].x,q.y-this.rest[i].y));this.angles=this.rest.slice(1).map((q,i)=>Math.atan2(q.y-this.rest[i].y,q.x-this.rest[i].x));this.collar={x:0,y:0,w:this.rest[0].w};this.renderPoints=[this.collar,...this.points];this.edges=Array.from({length:N*CURVE_SAMPLES+3},()=>({x:0,y:0,nx:0,ny:0,w:0}));this.depth=spec.depth;this.scale=1;}
+ targets(body,cycle,p,t,effort,exact=false){let pts=this.points,r=this.rest,rot=body.angle-REST_HEADING,cs=Math.cos(rot),sn=Math.sin(rot),s=body.scale,root=r[0],yaw=body.yaw,depth=this.spec.depth;this.depth=depth*Math.cos(yaw*.85)+(root.x/42)*Math.sin(yaw)*p.perspective;this.scale=1+(this.depth*.065-Math.abs(yaw)*.045)*p.perspective;let yy=yaw*p.perspective,pp=body.pitch*p.perspective;let ry=root.y*(1+.15*cycle.squeeze)*(1-.09*Math.abs(pp)),rx=root.x*(1-.13*cycle.squeeze)*(1-.10*Math.abs(yy))+root.y*yy*.10;let rc=Math.cos(rot+body.roll),rs=Math.sin(rot+body.roll);pts[0].tx=body.x+(rx*rc-ry*rs)*s;pts[0].ty=body.y+(rx*rs+ry*rc)*s;
  // A short render-only collar lies under the opaque bell. No additional physics links are pinned.
- let {x:cx,y:cy}=deformBellPoint(root.x*.94*bsx,(root.y-ROOT_OVERLAP)*bsy,deformation);
+ let cx=root.x*.94,cy=root.y-ROOT_OVERLAP;
  let crx=cx*(1-.13*cycle.squeeze)*(1-.10*Math.abs(yy))+cy*yy*.10,cry=cy*(1+.15*cycle.squeeze)*(1-.09*Math.abs(pp));
- this.collar.x=body.x+(crx*rc-cry*rs)*s;this.collar.y=body.y+(crx*rs+cry*rc)*s;let prev=pts[0],gather=cycle.squeeze*.30*effort;
- this.dynamicDepth.update(dt,body,t,exact?0:(p.dynamicDepth??0),p.perspective);
- const freedom=exact?0:(p.freeTentacles??0)*body.calm;
- const independent=exact?0:(p.independentTentacles??0)*body.calm;
- this.independent.update(dt,body,effort,t,independent);
- const rootAngle=this.angles[0]+rot+body.roll;
- const direction=freedom>0?freeDirection(body,rootAngle,depth,root.x,t):0;
- for(let i=1;i<=N;i++){let u=i/N,lag=TAU*(cycle.phase-u*.57),wave=(Math.sin(lag+depth*.72)+.24*Math.sin(t*2.1-u*5+depth*2))*(.15+.85*u)*p.wave*(.23+.77*effort)*body.calm;let a=this.angles[i-1];if(!exact){a+=wave*(.53+.22*p.flexibility);a+=wrap(Math.PI/2-a)*gather*(.3+.7*u);a+=Math.sin(t*1.1+depth*2)*.035*u*(1-effort)*body.calm;a+=body.turnLag*.20*u;}let len=this.lengths[i-1]*s;let ang=a+rot;
- if(freedom>0){
-  if(i<=GUIDED_LINKS)ang+=body.roll*freedom;
-  else{
-   const release=distalFreedom(i,freedom);
-   const freeAngle=direction+wave*(.53+.22*p.flexibility)+.13*Math.sin(t*.92-u*3+depth*2)*u*body.calm;
-   ang+=wrap(freeAngle-ang)*release;
-  }
- }
- if(independent>0)ang+=this.independent.offset(i,body);
- if(!exact&&p.clipGesture){const index=['Shadow','Left','Middle','Right'].indexOf(this.spec.name),gesture=p.clipGesture['g'+index]??0;ang+=gesture*Math.sin(Math.PI*.5*u);}
- let q=pts[i];q.tx=prev.tx+Math.cos(ang)*len;q.ty=prev.ty+Math.sin(ang)*len;prev=q;}}
+ this.collar.x=body.x+(crx*rc-cry*rs)*s;this.collar.y=body.y+(crx*rs+cry*rc)*s;let prev=pts[0],gather=cycle.squeeze*.30*effort;for(let i=1;i<=N;i++){let u=i/N,lag=TAU*(cycle.phase-u*.57),wave=(Math.sin(lag+depth*.72)+.24*Math.sin(t*2.1-u*5+depth*2))*(.15+.85*u)*p.wave*(.23+.77*effort)*body.calm;let a=this.angles[i-1];if(!exact){a+=wave*(.53+.22*p.flexibility);a+=wrap(Math.PI/2-a)*gather*(.3+.7*u);a+=Math.sin(t*1.1+depth*2)*.035*u*(1-effort)*body.calm;a+=body.turnLag*.20*u;}let len=this.lengths[i-1]*s;let ang=a+rot;let q=pts[i];q.tx=prev.tx+Math.cos(ang)*len;q.ty=prev.ty+Math.sin(ang)*len;prev=q;}}
  reset(){for(const q of this.points){q.x=q.ox=q.tx;q.y=q.oy=q.ty;}}
- step(dt,body,p){let pts=this.points,s=body.scale,root=pts[0];if(p.clipGesture){const dx=root.tx-root.x,dy=root.ty-root.y,carry=clamp((Math.hypot(dx,dy)/dt-100)/440,0,.72);for(let i=1;i<=N;i++){const q=pts[i];q.x+=dx*carry;q.ox+=dx*carry;q.y+=dy*carry;q.oy+=dy*carry;}}root.x=root.ox=root.tx;root.y=root.oy=root.ty;const freedom=(p.freeTentacles??0)*body.calm;
- const current=(p.waterCurrent??0)*body.calm;
- const gesture=p.clipGesture,index=['Shadow','Left','Middle','Right'].indexOf(this.spec.name);
- // Two samples per ribbon per step; interpolate spatial shear along its length.
- const tip=pts[N];
- const rootFlow=current>0?sampleCurrent(p.currentTime??0,root.x,root.y,this.depth):null;
- const tipFlow=current>0?sampleCurrent(p.currentTime??0,tip.x,tip.y,this.depth):null;
- let drag=Math.exp(-dt*(3.3+4.0*p.damping+2*p.resistance)),k=28+44*(1-p.flexibility/1.5);for(let i=1;i<=N;i++){let q=pts[i],localDrag=this.independent.active?Math.pow(drag,this.independent.drag(i)):drag,vx=(q.x-q.ox)*localDrag,vy=(q.y-q.oy)*localDrag;q.ox=q.x;q.oy=q.y;let strength=k*(1.08-.40*i/N);
- if(freedom>0)strength*=freeSpring(i,freedom);
- if(this.independent.active)strength*=this.independent.stiffness(i);q.x+=vx+(q.tx-q.x)*strength*dt*dt;q.y+=vy+(q.ty-q.y)*strength*dt*dt;
- if(current>0){const gain=ribbonCurrentGain(i,current),u=i/N;q.x+=mix(rootFlow.x,tipFlow.x,u)*gain*dt*dt;q.y+=mix(rootFlow.y,tipFlow.y,u)*gain*dt*dt;}}
+ step(dt,body,p){let pts=this.points,s=body.scale,root=pts[0];root.x=root.ox=root.tx;root.y=root.oy=root.ty;let drag=Math.exp(-dt*(3.3+4.0*p.damping+2*p.resistance)),k=28+44*(1-p.flexibility/1.5);for(let i=1;i<=N;i++){let q=pts[i],vx=(q.x-q.ox)*drag,vy=(q.y-q.oy)*drag;q.ox=q.x;q.oy=q.y;let strength=k*(1.08-.40*i/N);q.x+=vx+(q.tx-q.x)*strength*dt*dt;q.y+=vy+(q.ty-q.y)*strength*dt*dt;}
  // PBD constraints. Each segment keeps its rest length; smooth angular bounds avoid kinks.
- // Additional iterations are used only while free dynamics have influence.
- const passes=8+Math.ceil(12*Math.max(freedom,this.independent.strength*.65,current*.65))+(p.clipGesture?30:0);
- solveRibbonConstraints(pts,this.lengths,s,this.scale,passes,this.collar);
- if(gesture)guideRibbonPose(pts,this.lengths,s,this.scale,this.collar,gesture['lift'+index]??0,gesture['tip'+index]??0,gesture['pose'+index]??0); }
-
+ for(let pass=0;pass<8;pass++){for(let i=1;i<=N;i++){let a=pts[i-1],b=pts[i],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||.0001,c=(d-this.lengths[i-1]*s)/d,wa=i===1?0:.5,wb=1-wa;a.x+=dx*c*wa;a.y+=dy*c*wa;b.x-=dx*c*wb;b.y-=dy*c*wb;}for(let i=1;i<N;i++){let a=pts[i-1],b=pts[i],c=pts[i+1],a1=Math.atan2(b.y-a.y,b.x-a.x),a2=Math.atan2(c.y-b.y,c.x-b.x),dif=wrap(a2-a1),max=Math.min(.48,1.45*Math.min(this.lengths[i-1],this.lengths[i])/(Math.max(a.w,b.w,c.w)*Math.max(1,this.scale)));if(Math.abs(dif)>max){let desired=a1+clamp(dif,-max,max),len=this.lengths[i]*s;c.x=mix(c.x,b.x+Math.cos(desired)*len,.45);c.y=mix(c.y,b.y+Math.sin(desired)*len,.45);}}} }
  geometry(body,p){
  // C1 quadratic B-spline through segment midpoints; evaluate the tangent analytically.
  // The two end half-segments are linear and share the adjacent curve tangents.
  const a=this.renderPoints,e=this.edges,last=a.length-1,k=.5*body.scale*this.scale;let j=0;
- const write=(x,y,dx,dy,w,u)=>{let d=Math.hypot(dx,dy);let q=e[j++];q.x=x;q.y=y;if(d>1e-6){q.nx=-dy/d;q.ny=dx/d;}else if(j>1){q.nx=e[j-2].nx;q.ny=e[j-2].ny;}else{q.nx=1;q.ny=0;}q.w=w*k*(1+.035*p.perspective*Math.sin(u*3+body.yaw+this.depth));if(this.dynamicDepth.amount>0)q.w*=this.dynamicDepth.width(u);};
+ const write=(x,y,dx,dy,w,u)=>{let d=Math.hypot(dx,dy);let q=e[j++];q.x=x;q.y=y;if(d>1e-6){q.nx=-dy/d;q.ny=dx/d;}else if(j>1){q.nx=e[j-2].nx;q.ny=e[j-2].ny;}else{q.nx=1;q.ny=0;}q.w=w*k*(1+.035*p.perspective*Math.sin(u*3+body.yaw+this.depth));};
  let first=a[0],next=a[1];write(first.x,first.y,next.x-first.x,next.y-first.y,first.w,0);
  for(let i=1;i<last;i++){let l=a[i-1],q=a[i],r=a[i+1],sx=(l.x+q.x)*.5,sy=(l.y+q.y)*.5,ex=(q.x+r.x)*.5,ey=(q.y+r.y)*.5,sw=(l.w+q.w)*.5,ew=(q.w+r.w)*.5;
  for(let m=0;m<CURVE_SAMPLES;m++){let t=m/CURVE_SAMPLES,v=1-t;write(v*v*sx+2*v*t*q.x+t*t*ex,v*v*sy+2*v*t*q.y+t*t*ey,2*(v*(q.x-sx)+t*(ex-q.x)),2*(v*(q.y-sy)+t*(ey-q.y)),v*v*sw+2*v*t*q.w+t*t*ew,clamp((i-1+t-.5)/N,0,1));}}
@@ -418,751 +130,35 @@ class RibbonRig {constructor(spec){this.spec=spec;this.independent=new Independe
 return { RibbonRig };
 })();
 
-modules["organic-idle"] = (()=>{
-const { clamp, smooth } = modules["core"];
-
-// Bounded, deterministic idle motion. No random frame jitter or direct position writes.
-class OrganicIdle {
- constructor(){this.reset();}
- reset(){this.anchor=null;this.elapsed=0;this.ax=this.ay=this.pitch=this.roll=0;}
- shift(dx,dy){if(this.anchor){this.anchor.x+=dx;this.anchor.y+=dy;}}
- update(dt,body,eligible,amount){
-  this.ax=this.ay=this.pitch=this.roll=0;
-  if(!eligible||amount<=0){this.anchor=null;this.elapsed=0;return false;}
-  if(!this.anchor){
-   // Wait for the glide to slow before choosing a new equilibrium.
-   if(Math.hypot(body.vx,body.vy)>12||Math.abs(body.omega)>.12)return false;
-   this.anchor={x:body.x,y:body.y};this.elapsed=0;
-  }
-  this.elapsed+=dt;
-  const t=this.elapsed,fade=smooth(t/1.4)*clamp(amount,0,1);
-  const scale=clamp(body.baseScale/.85,.45,1.2);
-  // Incommensurate slow oscillations produce a varied, locally bounded path.
-  const x=scale*fade*(6*Math.sin(.57*t)+3*Math.sin(.89*t));
-  const y=scale*fade*(11*Math.sin(.73*t)+3*Math.sin(.41*t));
-  // Accelerate toward a bounded target; the existing fluid drag integrates the motion.
-  this.ax=clamp((this.anchor.x+x-body.x)*4,-28,28)*fade;
-  this.ay=clamp((this.anchor.y+y-body.y)*4,-28,28)*fade;
-  this.roll=fade*(.034*Math.sin(.63*t)+.012*Math.sin(.97*t));
-  this.pitch=fade*(.042*Math.sin(.73*t+.3)+.012*Math.sin(.39*t));
-  return true;
- }
-}
-return { OrganicIdle };
-})();
-
-modules["organic-propulsion"] = (()=>{
-const { clamp, mix, smooth } = modules["core"];
-
-// The contraction's rising edge creates the jet; recovery is mostly passive.
-// A small continuous drive retains steering authority between pulses.
-function organicSqueeze(phase){
- return phase<.22?0:phase<.43?smooth((phase-.22)/.21):phase<.96?1-smooth((phase-.43)/.53):0;
-}
-function organicPulse(phase){
- return phase<=.22||phase>=.51?0:phase<.33?smooth((phase-.22)/.11):1-smooth((phase-.33)/.18);
-}
-function propulsionBlend(amount,distance){return clamp(amount,0,1)*smooth((distance-20)/85);}
-function organicThrust(goalSpeed,drag,phase){return goalSpeed*drag*(.12+4.3*organicPulse(phase));}
-function glideDrag(drag,phase,blend){return drag*mix(1,.72+.28*organicPulse(phase),blend);}
-return { organicSqueeze, organicPulse, propulsionBlend, organicThrust, glideDrag };
-})();
-
 modules["physics"] = (()=>{
 const { clamp, mix, smooth, wrap, REST_HEADING } = modules["core"];
-const { OrganicIdle } = modules["organic-idle"];
-const { bodyCurrent } = modules["water-current"];
-const { organicSqueeze, propulsionBlend, organicThrust, glideDrag } = modules["organic-propulsion"];
 
 // A continuous, asymmetric pulse. Rapid contraction, then long recovery/glide.
-class SwimCycle {constructor(){this.phase=.02;this.squeeze=0;this.thrust=0;this.label='Expansion'} update(dt,effort,p){this.phase=(this.phase+dt*(.41+.52*effort)*Math.sqrt(p.speed))%1;let t=this.phase;let c=t<.22?0:t<.41?smooth((t-.22)/.19):t<.54?1-smooth((t-.41)/.13)*.20: .8*(1-smooth((t-.54)/.46));const organic=(p.organicPropulsion??0)*smooth(effort/.25);
- if(organic>0)c=mix(c,organicSqueeze(t),organic);
- this.squeeze=c*p.contraction*(.18+.82*effort);this.thrust=t>.25&&t<.55?Math.sin(Math.PI*(t-.25)/.30)**1.5:0;this.label=t<.22?'Expansion':t<.41?'Contraction':t<.55?'Propulsion':'Recovery / glide';}}
+class SwimCycle {constructor(){this.phase=.02;this.squeeze=0;this.thrust=0;this.label='Expansion'} update(dt,effort,p){this.phase=(this.phase+dt*(.41+.52*effort)*Math.sqrt(p.speed))%1;let t=this.phase;let c=t<.22?0:t<.41?smooth((t-.22)/.19):t<.54?1-smooth((t-.41)/.13)*.20: .8*(1-smooth((t-.54)/.46));this.squeeze=c*p.contraction*(.18+.82*effort);this.thrust=t>.25&&t<.55?Math.sin(Math.PI*(t-.25)/.30)**1.5:0;this.label=t<.22?'Expansion':t<.41?'Contraction':t<.55?'Propulsion':'Recovery / glide';}}
 
 class Body {constructor(x,y,s){this.x=x;this.y=y;this.vx=0;this.vy=0;this.angle=REST_HEADING;this.omega=0;this.scale=this.baseScale=s;this.yaw=0;this.pitch=0;this.roll=0;this.turnLag=0;this.depth=0;this.effort=0;this.calm=1;}}
-class Behavior {constructor(body,p){this.body=body;this.p=p;this.mode='idle';this.target=null;this.angleTarget=null;this.lookTarget=null;this.idleMotion=new OrganicIdle();}
- update(dt,cycle){let b=this.body,p=this.p;let dx=this.target?this.target.x-b.x:0,dy=this.target?this.target.y-b.y:0,dist=Math.hypot(dx,dy),vel=Math.hypot(b.vx,b.vy);let active=this.mode==='swim'&&this.target;
- const floating=this.idleMotion.update(dt,b,this.mode==='idle'&&!this.target&&this.angleTarget===null,p.organicIdle??0);
- let desired=active?Math.atan2(dy,dx):this.angleTarget??b.angle;let maxSpeed=155*p.speed,brake=125+80*p.resistance;let goalSpeed=active?Math.min(maxSpeed,Math.sqrt(2*brake*Math.max(0,dist-5)),dist*2.3):0;let effort=active?clamp((goalSpeed-vel*.36)/maxSpeed,0,1):0;effort*=p.anticipationDrive??1;b.effort=mix(b.effort,effort,1-Math.exp(-dt*4));let error=wrap(desired-b.angle);let turnK=12*p.turning,turnD=5.8*Math.sqrt(p.turning);b.omega=clamp(b.omega+(error*turnK-b.omega*turnD)*dt,-3.3*p.turning,3.3*p.turning);b.angle+=b.omega*dt;b.turnLag=mix(b.turnLag,b.omega,1-Math.exp(-dt*3));b.calm=mix(b.calm,this.mode==='settle'?0:1,1-Math.exp(-dt*2));cycle.update(dt,b.effort,p);cycle.squeeze*=b.calm;let yawGoal=clamp(Math.sin(b.angle-REST_HEADING)*.85+b.omega*.12,-1,1),pitchGoal=clamp(-Math.cos(b.angle)*.24+vel/maxSpeed*.17,-.45,.45);if(floating)pitchGoal+=this.idleMotion.pitch;
- b.yaw=mix(b.yaw,yawGoal,1-Math.exp(-dt*4));b.pitch=mix(b.pitch,pitchGoal,1-Math.exp(-dt*3));b.roll=mix(b.roll,floating?b.omega*.07+this.idleMotion.roll:b.omega*.07,1-Math.exp(-dt*5));b.scale=mix(b.scale,b.baseScale*(1+b.depth*.22),1-Math.exp(-dt*3));let drag=1.12+1.55*p.resistance;let ax=0,ay=0;if(active&&dist>2){let ux=dx/dist,uy=dy/dist;let alignment=clamp((Math.cos(error)+.25)/1.25,0,1);let drive=goalSpeed*drag*.56+cycle.thrust*maxSpeed*drag*1.5;
- const organic=propulsionBlend(p.organicPropulsion??0,dist);
- if(organic>0)drive=mix(drive,organicThrust(goalSpeed,drag,cycle.phase),organic);
- let thrust=drive*p.propulsion*alignment*clamp(dist/62,0,1);let forward=b.vx*Math.cos(b.angle)+b.vy*Math.sin(b.angle);thrust*=clamp((goalSpeed*1.25-forward)/(Math.max(25,goalSpeed*.8)),0,1);ax=Math.cos(b.angle)*thrust;ay=Math.sin(b.angle)*thrust;let cross=-Math.sin(b.angle)*b.vx+Math.cos(b.angle)*b.vy;ax+=Math.sin(b.angle)*cross*1.15;ay-=Math.cos(b.angle)*cross*1.15;if(dist<85){ax+=(ux*goalSpeed-b.vx)*2.5;ay+=(uy*goalSpeed-b.vy)*2.5;}
- if(organic>0)drag=glideDrag(drag,cycle.phase,organic);
- const anticipation=p.anticipationDrive??1;if(anticipation!==1){ax*=anticipation;ay*=anticipation;}
- }else if(this.mode==='settle')drag+=4;
- if(floating){ax+=this.idleMotion.ax;ay+=this.idleMotion.ay;}
- if(p.waterCurrent>0){const force=bodyCurrent(p.currentTime??0,p.waterCurrent,this.mode,dist,this.angleTarget!==null);ax+=force.x;ay+=force.y;}
+class Behavior {constructor(body,p){this.body=body;this.p=p;this.mode='idle';this.target=null;this.angleTarget=null;this.lookTarget=null;}
+ update(dt,cycle){let b=this.body,p=this.p;let dx=this.target?this.target.x-b.x:0,dy=this.target?this.target.y-b.y:0,dist=Math.hypot(dx,dy),vel=Math.hypot(b.vx,b.vy);let active=this.mode==='swim'&&this.target;let desired=active?Math.atan2(dy,dx):this.angleTarget??b.angle;let maxSpeed=155*p.speed,brake=125+80*p.resistance;let goalSpeed=active?Math.min(maxSpeed,Math.sqrt(2*brake*Math.max(0,dist-5)),dist*2.3):0;let effort=active?clamp((goalSpeed-vel*.36)/maxSpeed,0,1):0;b.effort=mix(b.effort,effort,1-Math.exp(-dt*4));let error=wrap(desired-b.angle);let turnK=12*p.turning,turnD=5.8*Math.sqrt(p.turning);b.omega=clamp(b.omega+(error*turnK-b.omega*turnD)*dt,-3.3*p.turning,3.3*p.turning);b.angle+=b.omega*dt;b.turnLag=mix(b.turnLag,b.omega,1-Math.exp(-dt*3));b.calm=mix(b.calm,this.mode==='settle'?0:1,1-Math.exp(-dt*2));cycle.update(dt,b.effort,p);cycle.squeeze*=b.calm;let yawGoal=clamp(Math.sin(b.angle-REST_HEADING)*.85+b.omega*.12,-1,1),pitchGoal=clamp(-Math.cos(b.angle)*.24+vel/maxSpeed*.17,-.45,.45);b.yaw=mix(b.yaw,yawGoal,1-Math.exp(-dt*4));b.pitch=mix(b.pitch,pitchGoal,1-Math.exp(-dt*3));b.roll=mix(b.roll,b.omega*.07,1-Math.exp(-dt*5));b.scale=mix(b.scale,b.baseScale*(1+b.depth*.22),1-Math.exp(-dt*3));let drag=1.12+1.55*p.resistance;let ax=0,ay=0;if(active&&dist>2){let ux=dx/dist,uy=dy/dist;let alignment=clamp((Math.cos(error)+.25)/1.25,0,1);let thrust=(goalSpeed*drag*.56+cycle.thrust*maxSpeed*drag*1.5)*p.propulsion*alignment*clamp(dist/62,0,1);let forward=b.vx*Math.cos(b.angle)+b.vy*Math.sin(b.angle);thrust*=clamp((goalSpeed*1.25-forward)/(Math.max(25,goalSpeed*.8)),0,1);ax=Math.cos(b.angle)*thrust;ay=Math.sin(b.angle)*thrust;let cross=-Math.sin(b.angle)*b.vx+Math.cos(b.angle)*b.vy;ax+=Math.sin(b.angle)*cross*1.15;ay-=Math.cos(b.angle)*cross*1.15;if(dist<85){ax+=(ux*goalSpeed-b.vx)*2.5;ay+=(uy*goalSpeed-b.vy)*2.5;}}else if(this.mode==='settle')drag+=4;
  b.vx+=(ax-b.vx*drag)*dt;b.vy+=(ay-b.vy*drag)*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;if(active&&dist<6&&vel<10){this.mode='idle';this.target=null;} }
 }
 return { Body, Behavior, SwimCycle };
 })();
 
-modules["auto-blink"] = (()=>{
-const { clamp, smooth } = modules["core"];
-
-const CLOSE=.075,HOLD=.025,OPEN=.135,DURATION=CLOSE+HOLD+OPEN;
-function blinkClosure(t){
- if(t<0||t>=DURATION)return 0;
- if(t<CLOSE)return smooth(t/CLOSE);
- if(t<CLOSE+HOLD)return 1;
- return 1-smooth((t-CLOSE-HOLD)/OPEN);
-}
-class AutoBlink {
- constructor(){this.reset();}
- reset(){this.seed=0x3e6f291b;this.elapsed=-1;this.wait=2.8;this.doublePending=false;this.closure=0;}
- random(){this.seed=(Math.imul(this.seed,1664525)+1013904223)>>>0;return this.seed/4294967296;}
- update(dt,weight,rate){
-  if(weight<=0){this.reset();return;}
-  if(dt<=0)return;
-  if(this.elapsed<0){
-   this.wait-=dt*clamp(rate,.5,2);
-   if(this.wait<=0){this.elapsed=0;}
-  }else{
-   this.elapsed+=dt;
-   if(this.elapsed>=DURATION){
-    this.elapsed=-1;
-    if(this.doublePending){this.doublePending=false;this.wait=3+this.random()*3.8;}
-    else if(this.random()<.14){this.doublePending=true;this.wait=.16+.08*this.random();}
-    else this.wait=2.6+this.random()*4.2;
-   }
-  }
-  this.closure=blinkClosure(this.elapsed)*clamp(weight,0,1);
- }
-}
-// Eye bitmap is compressed around its original center, not replaced by new eyes.
-// Near full closure a small curved lid takes over the compressed highlight.
-function drawBlinkEye(ctx,image,x,y,w,h,closure,lidColor){
- const c=clamp(closure,0,1),height=h*(1-.94*c),centerY=y+h*.5;
- if(c===0){ctx.drawImage(image,x,y,w,h);return;}
- const lid=smooth((c-.78)/.22);
- ctx.save();
- const alpha=ctx.globalAlpha;
- if(lid<1){ctx.globalAlpha=alpha*(1-lid);ctx.drawImage(image,x,centerY-height*.5,w,height);}
- if(lid>0){
-  ctx.globalAlpha=alpha*lid;ctx.strokeStyle=lidColor;ctx.lineWidth=Math.max(1,h*.065);ctx.lineCap='round';
-  ctx.beginPath();ctx.moveTo(x+w*.18,centerY);
-  ctx.quadraticCurveTo(x+w*.50,centerY+h*.14,x+w*.82,centerY);ctx.stroke();
- }
- ctx.restore();
-}
-return { AutoBlink, blinkClosure, drawBlinkEye, DURATION };
-})();
-
-modules["eye-tracking"] = (()=>{
-const { clamp, mix, REST_HEADING } = modules["core"];
-
-// World-space target becomes a bounded gaze in the local bell coordinate system.
-function gazeOffset(body,target){
- if(!target||!Number.isFinite(target.x)||!Number.isFinite(target.y))return {x:0,y:0};
- const dx=target.x-body.x,dy=target.y-body.y,angle=body.angle-REST_HEADING+body.roll,cs=Math.cos(angle),sn=Math.sin(angle);
- const distance=Math.hypot(dx,dy),den=Math.max(55,distance);
- return {x:clamp((dx*cs+dy*sn)/den,-1,1)*5,y:clamp((-dx*sn+dy*cs)/den,-1,1)*3.2};
-}
-class EyeTracking {
- constructor(){this.reset();}
- reset(){this.x=0;this.y=0;this.weight=0;}
- update(dt,body,target,weight,intensity){
-  if(weight<=0){this.reset();return;}
-  const goal=gazeOffset(body,target),response=1-Math.exp(-Math.max(0,dt)*12);
-  this.x=mix(this.x,goal.x*clamp(intensity,0,1),response);
-  this.y=mix(this.y,goal.y*clamp(intensity,0,1),response);
-  this.weight=clamp(weight,0,1);
- }
-}
-// Legacy explicit lookAt remains available with tracking off. The new gaze
-// replaces (rather than stacks on) that offset during the feature transition.
-function combineGaze(legacyX,legacyY,tracking){
- const weight=tracking?.weight??0;
- if(weight<=0)return {x:legacyX,y:legacyY};
- return {x:mix(legacyX,tracking.x,weight),y:mix(legacyY,tracking.y,weight)};
-}
-return { EyeTracking, gazeOffset, combineGaze };
-})();
-
-modules["eye-expressions"] = (()=>{
-const { clamp, mix } = modules["core"];
-
-// Each profile changes the original eye sprites about their existing centers.
-// Values: near-eye width/height, far-eye width/height.
-const EYE_EXPRESSIONS=Object.freeze(['neutral','happy','surprised','tired','curious']);
-const PROFILES=Object.freeze([
- Object.freeze([1,1,1,1]),
- Object.freeze([1.04,.66,1.04,.66]),
- Object.freeze([1.045,1.14,1.04,1.11]),
- Object.freeze([.98,.48,.98,.48]),
- Object.freeze([1.025,1.08,.98,.72])
-]);
-class EyeExpressions {
- constructor(){this.reset();}
- reset(){this.current=[1,1,1,1];this.values=[1,1,1,1];this.active=false;}
- update(dt,index,weight,intensity){
-  if(weight<=0){this.reset();return;}
-  const goal=PROFILES[Math.round(clamp(index,0,PROFILES.length-1))]??PROFILES[0];
-  const response=1-Math.exp(-Math.max(0,dt)*12),amount=clamp(weight,0,1)*clamp(intensity,0,1);
-  for(let i=0;i<4;i++){
-   this.current[i]=mix(this.current[i],goal[i],response);
-   if(Math.abs(this.current[i]-goal[i])<1e-5)this.current[i]=goal[i];
-   this.values[i]=mix(1,this.current[i],amount);
-  }
-  this.active=this.values.some(v=>Math.abs(v-1)>1e-5);
- }
-}
-function expressionEye(x,y,w,h,expression,index){
- if(!expression?.active)return {x,y,w,h};
- const width=w*expression.values[index*2],height=h*expression.values[index*2+1];
- return {x:x+(w-width)/2,y:y+(h-height)/2,w:width,h:height};
-}
-return { EYE_EXPRESSIONS, EyeExpressions, expressionEye };
-})();
-
-modules["emotive-overlays"] = (()=>{
-const { clamp, mix } = modules["core"];
-
-// Independent render layer. Neutral has no accents; expressions crossfade.
-class EmotiveOverlays {
- constructor(){this.reset();}
- reset(){this.weights=[0,0,0,0,0];this.values=[0,0,0,0,0];this.playful=0;this.time=0;this.active=false;}
- update(dt,index,weight,intensity,style){
-  if(weight<=0){this.reset();return;}
-  const mode=Math.round(clamp(index,0,4)),response=1-Math.exp(-Math.max(0,dt)*12);
-  const amount=clamp(weight,0,1)*clamp(intensity,0,1);
-  this.time+=Math.max(0,dt);this.playful=mix(this.playful,clamp(style,0,1),response);
-  for(let i=1;i<5;i++){
-   const goal=i===mode?1:0;
-   this.weights[i]=mix(this.weights[i],goal,response);
-   if(Math.abs(this.weights[i]-goal)<1e-5)this.weights[i]=goal;
-   this.values[i]=this.weights[i]*amount;
-  }
-  this.active=this.values.some(v=>v>1e-5);
- }
-}
-function drawEmotiveOverlays(ctx,state,tint,eyeShift=0,eyeY=0){
- if(!state?.active)return;
- const base=ctx.globalAlpha,shift=clamp(eyeShift*.22,-2,2),rise=clamp(eyeY*.30,-1.5,1.5);
- const happy=state.values[1],surprised=state.values[2],tired=state.values[3],curious=state.values[4],playful=state.playful,t=state.time;
- ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
- function line(alpha,color,width,points){
-  if(alpha<=1e-5)return;
-  ctx.globalAlpha=base*clamp(alpha,0,1);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(points[0],points[1]);
-  if(points.length===4)ctx.lineTo(points[2],points[3]);else ctx.quadraticCurveTo(points[2],points[3],points[4],points[5]);
-  ctx.stroke();
- }
- function oval(alpha,color,x,y,rx,ry){
-  if(alpha<=1e-5)return;
-  ctx.globalAlpha=base*clamp(alpha,0,1);ctx.fillStyle=color;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fill();
- }
- function sparkle(alpha,x,y,r){
-  if(alpha<=1e-5)return;
-  ctx.globalAlpha=base*clamp(alpha,0,1);ctx.fillStyle='#FFF2BD';ctx.beginPath();
-  ctx.moveTo(x,y-r);ctx.quadraticCurveTo(x+r*.18,y-r*.18,x+r,y);
-  ctx.quadraticCurveTo(x+r*.18,y+r*.18,x,y+r);ctx.quadraticCurveTo(x-r*.18,y+r*.18,x-r,y);
-  ctx.quadraticCurveTo(x-r*.18,y-r*.18,x,y-r);ctx.closePath();ctx.fill();
- }
- const brow=tint('#48205F'),soft=tint('#703B90');
- // Cheeks are fixed to the bell, while brows follow a fraction of the gaze.
- if(happy>1e-5){
-  for(const [x,y,rx,ry] of [[-8,5,8,3.7],[49,7,6.5,3]]){
-   oval(happy*.24,'#FF76AB',x,y,rx,ry);oval(happy*.20,'#FF9ABC',x,y,rx*.68,ry*.7);
-  }
-  line(happy*.66,brow,1.7,[4+shift,-28+rise,12+shift,-33+rise,21+shift,-28+rise]);
-  sparkle(happy*(.55+.35*playful),-13,-19,2.6+.8*playful);
-  sparkle(happy*playful*(.72+.20*Math.sin(t*3)),65,-38+Math.sin(t*2)*1.4,4.4);
- }
- if(surprised>1e-5){
-  line(surprised*.92,brow,1.9,[3+shift,-31+rise,12+shift,-37+rise,22+shift,-31+rise]);
-  line(surprised*.76,brow,1.5,[35+shift,-27+rise,41+shift,-31+rise,47+shift,-26+rise]);
-  const a=surprised*(.68+.32*playful),y=-39+Math.sin(t*3)*playful*1.5;
-  line(a,'#FFE3A0',2,[68,y-7,68,y+1]);oval(a,'#FFE3A0',68,y+5,1.2,1.2);
-  line(surprised*playful*.8,'#FFE3A0',1.6,[60,y-4,56,y-9]);
- }
- if(tired>1e-5){
-  line(tired*.66,soft,1.4,[4+shift,3+rise,12+shift,6+rise,20+shift,3+rise]);
-  line(tired*.58,soft,1.2,[37+shift,4+rise,43+shift,7+rise,49+shift,4+rise]);
-  line(tired*.55,brow,1.5,[5+shift,-24+rise,12+shift,-25+rise,20+shift,-23+rise]);
-  const y=-40+Math.sin(t*1.6)*1.8,a=tired*playful*.7;
-  line(a,'#E7D8FF',1.7,[60,y,66,y]);line(a,'#E7D8FF',1.7,[66,y,60,y+7]);line(a,'#E7D8FF',1.7,[60,y+7,66,y+7]);
- }
- if(curious>1e-5){
-  line(curious*.9,brow,1.9,[3+shift,-30+rise,12+shift,-37+rise,22+shift,-29+rise]);
-  line(curious*.72,brow,1.5,[35+shift,-23+rise,41+shift,-24+rise,47+shift,-22+rise]);
-  const a=curious*(.68+.32*playful),y=-41+Math.sin(t*2.2)*playful*1.5;
-  line(a,'#E7D8FF',1.9,[63,y-3,68,y-10,72,y-3]);line(a,'#E7D8FF',1.9,[72,y-3,72,y+1,67,y+3]);
-  line(a,'#E7D8FF',1.9,[67,y+3,67,y+6]);oval(a,'#E7D8FF',67,y+10,1.15,1.15);
- }
- ctx.restore();
-}
-return { EmotiveOverlays, drawEmotiveOverlays };
-})();
-
-modules["anticipation"] = (()=>{
-const { clamp, smooth, wrap } = modules["core"];
-
-// A brief steering and gaze lead before thrust builds. Never delays stopping.
-class Anticipation {
- constructor(){this.reset();}
- reset(){this.target=null;this.elapsed=0;this.duration=0;this.drive=1;}
- update(dt,body,target,weight,intensity){
-  if(!target||weight<=0||intensity<=0){this.reset();return 1;}
-  if(target!==this.target){
-   this.target=target;this.elapsed=0;
-   const dx=target.x-body.x,dy=target.y-body.y,dist=Math.hypot(dx,dy);
-   const speed=Math.hypot(body.vx,body.vy),angle=Math.abs(wrap(Math.atan2(dy,dx)-body.angle));
-   this.duration=dist<35?0:clamp(intensity,0,1)*(.18+.22*smooth(angle/Math.PI))*(1-.75*smooth(speed/120));
-  }
-  this.elapsed+=Math.max(0,dt);
-  if(this.duration<=0){this.drive=1;return 1;}
-  const ramp=.12;
-  this.drive=1-clamp(weight,0,1)*(1-smooth((this.elapsed-this.duration)/ramp));
-  return this.drive;
- }
-}
-return { Anticipation };
-})();
-
-modules["autonomous-movement"] = (()=>{
-const { clamp, TAU } = modules["core"];
-
-// Self-directed swims use the same steering pipeline as manual commands.
-// Ownership is tracked by target identity so manual requests cannot be cancelled.
-class AutonomousMovement {
- constructor(){this.reset();}
- reset(suspended=false){this.seed=0x6f4bd219;this.wait=5;this.owner=null;this.age=0;this.suspended=suspended;this.wasEnabled=false;}
- random(){this.seed=(Math.imul(this.seed,1664525)+1013904223)>>>0;return this.seed/4294967296;}
- delay(){return 5+this.random()*5;}
- manual(suspended=false){this.owner=null;this.age=0;this.wait=this.delay();this.suspended=suspended;}
- cancel(behavior){
-  if(this.owner&&behavior.target===this.owner){behavior.target=null;behavior.mode='idle';}
-  this.owner=null;this.age=0;
- }
- destination(body,width,height,visualScale,activity){
-  if(!Number.isFinite(width+height)||width<240||height<260)return null;
-  // Generous margins for the head and long ribbons; no collision guarantee.
-  const margin=Math.max(55,Math.min(170,145*body.scale*visualScale));
-  const mx=Math.min(margin,width*.30),my=Math.min(margin,height*.31);
-  const radius=(65+100*activity)*Math.max(.65,Math.min(1.2,Math.min(width,height)/480));
-  for(let attempt=0;attempt<10;attempt++){
-   const angle=this.random()*TAU,r=radius*(.55+.45*this.random());
-   const x=clamp(body.x+Math.cos(angle)*r,mx,width-mx),y=clamp(body.y+Math.sin(angle)*r,my,height-my);
-   if(Math.hypot(x-body.x,y-body.y)>35)return {x,y};
-  }
-  return null;
- }
- update(dt,behavior,enabled,activity,width,height,visualScale=1){
-  if(!enabled){
-   if(this.wasEnabled)this.cancel(behavior);
-   this.wasEnabled=false;this.wait=5;return;
-  }
-  if(!this.wasEnabled){this.wasEnabled=true;this.suspended=false;this.wait=5;}
-  if(this.owner){
-   if(behavior.target!==this.owner){this.owner=null;this.age=0;this.wait=this.delay();}
-   else if((this.age+=dt)>14){this.cancel(behavior);this.wait=this.delay();}
-   else return;
-  }
-  if(this.suspended||behavior.mode!=='idle'||behavior.target||behavior.angleTarget!==null||behavior.lookTarget)return;
-  if(Math.hypot(behavior.body.vx,behavior.body.vy)>18)return;
-  this.wait-=Math.max(0,dt)*clamp(activity,.35,1.5);
-  if(this.wait>0)return;
-  const target=this.destination(behavior.body,width,height,visualScale,activity);
-  this.wait=this.delay();
-  if(target){this.owner=target;this.age=0;behavior.target=target;behavior.mode='swim';behavior.angleTarget=null;}
- }
-}
-return { AutonomousMovement };
-})();
-
-modules["breathing"] = (()=>{
-const { TAU, clamp, mix, smooth } = modules["core"];
-
-// Slow expansion during rest, independent of the swimming pulse and Soft Body.
-// The same local scale is applied to the head and its attachment coordinates.
-class Breathing {
- constructor(){this.reset();}
- reset(body){this.phase=0;this.envelope=0;if(body)delete body.breathing;}
- update(dt,body,idle,weight,intensity,rate){
-  if(weight<=0){this.reset(body);return;}
-  if(dt<=0)return;
-  const speed=Math.hypot(body.vx,body.vy);
-  const target=idle?(1-smooth(speed/35))*(1-smooth(body.effort/.4))*body.calm:0;
-  this.envelope=mix(this.envelope,target,1-Math.exp(-dt*3));
-  this.phase=(this.phase+dt*TAU*.25*clamp(rate,.5,1.5))%TAU;
-  const amplitude=this.envelope*clamp(weight,0,1)*clamp(intensity,0,1);
-  const wave=Math.sin(this.phase)*amplitude;
-  if(Math.abs(amplitude)<1e-7){delete body.breathing;return;}
-  const shape=body.breathing??(body.breathing={sx:1,sy:1});
-  shape.sx=1+.018*wave;shape.sy=1+.030*wave;
- }
-}
-return { Breathing };
-})();
-
 modules["renderer"] = (()=>{
 const { TAU, clamp, REST_HEADING } = modules["core"];
-const { drawBlinkEye } = modules["auto-blink"];
-const { combineGaze } = modules["eye-tracking"];
-const { expressionEye } = modules["eye-expressions"];
-const { drawEmotiveOverlays } = modules["emotive-overlays"];
 
 // Canvas renderer: smooth continuous paths, no 3D tentacle geometry or prerecorded frames.
 function edgePath(ctx,e,a,b){let n=e.length;function px(i,f){return e[i].x+e[i].nx*e[i].w*f}function py(i,f){return e[i].y+e[i].ny*e[i].w*f}function side(f,rev){let first=rev?n-1:0;ctx.lineTo(px(first,f),py(first,f));for(let j=1;j<n-1;j++){let i=rev?n-1-j:j,k=rev?i-1:i+1;ctx.quadraticCurveTo(px(i,f),py(i,f),(px(i,f)+px(k,f))*.5,(py(i,f)+py(k,f))*.5);}let last=rev?0:n-1;ctx.lineTo(px(last,f),py(last,f))}ctx.beginPath();ctx.moveTo(px(0,a),py(0,a));side(a,false);let tip=e[n-1],prev=e[n-2],dl=Math.hypot(tip.x-prev.x,tip.y-prev.y)||1,cap=tip.w*.75;ctx.quadraticCurveTo(tip.x+(tip.x-prev.x)/dl*cap,tip.y+(tip.y-prev.y)/dl*cap,px(n-1,b),py(n-1,b));side(b,true);ctx.closePath();}
 class Renderer {constructor(canvas,appearance){this.canvas=canvas;this.ctx=canvas.getContext('2d');this.appearance=appearance;this.debug=false;this.w=0;this.h=0;this.dpr=1;this.order=[];}
  resize(w,h){this.w=w;this.h=h;this.dpr=Math.min(devicePixelRatio||1,2);this.canvas.width=Math.round(w*this.dpr);this.canvas.height=Math.round(h*this.dpr);}
- ribbon(r,body,p,opacity=1){let c=this.ctx,e=r.geometry(body,p),a=r.points[0],b=e[e.length-1],d=r.depth,back=r.spec.dark,depthAlpha=r.dynamicDepth?.opacity()??0;let grad=c.createLinearGradient(a.x,a.y,b.x,b.y);if(back){grad.addColorStop(0,this.appearance.tint('#471083'));grad.addColorStop(.5,this.appearance.tint('#511292'));grad.addColorStop(1,this.appearance.tint('#482078'));}else{grad.addColorStop(0,this.appearance.tint('#4e0799'));grad.addColorStop(.25,this.appearance.tint('#7010b8'));grad.addColorStop(.55,this.appearance.tint('#a427eb'));grad.addColorStop(.8,this.appearance.tint('#bb3ff2'));grad.addColorStop(1,this.appearance.tint('#a42ce0'));}c.save();c.globalAlpha=opacity*(back?clamp(.83+depthAlpha,.76,.90):clamp(.95+d*.05+depthAlpha,.82,1));edgePath(c,e,-1,1);c.fillStyle=grad;c.fill();if(!back){let g=c.createLinearGradient(a.x,a.y,b.x,b.y);g.addColorStop(0,this.appearance.tint('#6921ba00'));g.addColorStop(.19,this.appearance.tint('#8e27d02b'));g.addColorStop(.48,this.appearance.tint('#e48cf3e8'));g.addColorStop(.67,this.appearance.tint('#f1a8f6'));g.addColorStop(.86,this.appearance.tint('#dc69f3a8'));g.addColorStop(1,this.appearance.tint('#ba43eb35'));c.fillStyle=g;c.globalAlpha*=.36;edgePath(c,e,-.50,.96);c.fill();edgePath(c,e,-.29,.91);c.fill();c.globalAlpha=opacity*clamp(.95+d*.05+depthAlpha,.82,1);edgePath(c,e,-.05,.83);c.fill();let g2=c.createLinearGradient(a.x,a.y,b.x,b.y);g2.addColorStop(0,this.appearance.tint('#f1a8ff00'));g2.addColorStop(.43,this.appearance.tint('#e8a3ff20'));g2.addColorStop(.66,this.appearance.tint('#f5b4ff75'));g2.addColorStop(1,this.appearance.tint('#e8a3ff00'));edgePath(c,e,.60,.91);c.fillStyle=g2;c.fill();}c.restore();}
- head(body,cycle,p,look,exact,blink=0,tracking=null,expression=null,overlays=null,clip=null,eyeReveal=1){let c=this.ctx,im=this.appearance.images,s=body.scale,yaw=exact?0:body.yaw*p.perspective,pitch=exact?0:body.pitch*p.perspective,rot=body.angle-REST_HEADING+body.roll,con=exact?0:cycle.squeeze;let sx=s*(1-.13*con)*(1-.10*Math.abs(yaw)),sy=s*(1+.15*con)*(1-.09*Math.abs(pitch));c.save();c.translate(body.x,body.y);c.rotate(rot);c.transform(sx,0,yaw*.10*s,sy,0,0);
- const deformation=exact?null:body.deformation;
- if(deformation)c.transform(deformation.sx,0,deformation.shear,deformation.sy,0,0);
- const breath=exact?null:body.breathing;if(breath)c.transform(breath.sx,0,0,breath.sy,0,0);
- const shape=exact?null:body.clipShape;if(shape)c.transform(shape.sx,0,0,shape.sy,0,0);
- let legacyX=0,legacyY=0;if(look){let dx=look.x-body.x,dy=look.y-body.y,cs=Math.cos(rot),sn=Math.sin(rot);legacyX=clamp((dx*cs+dy*sn)/100,-1,1)*3;legacyY=clamp((-dx*sn+dy*cs)/100,-1,1)*2;}const gaze=combineGaze(legacyX,legacyY,exact?null:tracking);let eyeShift=yaw*11+gaze.x,eyeY=pitch*8+gaze.y;
- if(tracking?.weight>0&&!exact){const weight=tracking.weight;eyeShift=eyeShift+(clamp(eyeShift,-9,9)-eyeShift)*weight;eyeY=eyeY+(clamp(eyeY,-5,5)-eyeY)*weight;}if(clip&&!exact){eyeShift=clamp(eyeShift+(clip.gazeX??0),-10,10);eyeY=clamp(eyeY+(clip.gazeY??0),-6,6);}if(exact||(eyeReveal===1&&blink===0&&!expression?.active&&Math.abs(eyeShift)+Math.abs(eyeY)<.65))c.drawImage(im.originalHead,-70,-44);else{c.drawImage(im.head,-70,-44);let eyeScale1=1-yaw*.12,eyeScale2=1+yaw*.13;const lid=blink>0?this.appearance.tint('#341049'):null;const e1=expressionEye(-4+eyeShift+(32-32*eyeScale1)*.5,-26+eyeY,32*eyeScale1,30,expression,0),e2=expressionEye(33+eyeShift*.72+(22-22*eyeScale2)*.5,-24+eyeY*.8,22*eyeScale2,28,expression,1);
- c.save();c.globalAlpha*=eyeReveal;drawBlinkEye(c,im.eye1,e1.x,e1.y,e1.w,e1.h,blink,lid);drawBlinkEye(c,im.eye2,e2.x,e2.y,e2.w,e2.h,blink,lid);c.restore();}
- if(!exact&&overlays?.active)drawEmotiveOverlays(c,overlays,hex=>this.appearance.tint(hex),eyeShift,eyeY);
- c.restore();}
- drawLogo(engine){
-  const c=this.ctx,b=engine.body,p=engine.params,f=engine.logoMotion.frame,scale=engine.getCharacterScale(),top=f.top??0,rot=b.angle-REST_HEADING;
-  c.save();c.translate(b.x,b.y);c.scale(scale,scale);c.translate(-b.x,-b.y);
-  this.order.length=0;for(const r of engine.rigs)this.order.push(r);this.order.sort((a,b)=>a.depth-b.depth);
-  // Project the trailing plane behind the opaque bell. Full links are retained.
-  c.save();c.translate(b.x,b.y);c.rotate(rot);c.scale(1-.65*top,1-.94*top);c.rotate(-rot);c.translate(-b.x,-b.y);
-  for(const r of this.order)this.ribbon(r,b,p);c.restore();
-  if(top<=1e-6)this.head(b,engine.cycle,p,null,f.settled,0,null,null,null,f,1);
-  else this.logoPitchHead(engine,top,rot);
-  c.restore();
- }
- // Illustrated 2.5D cap proxy; the eyes are occluded by the rolling horizon,
- // not animated as independently fading layers.
- logoPitchHead(engine,top,rot){
-  const c=this.ctx,b=engine.body,f=engine.logoMotion.frame,s=b.scale,cut=-45+91*top;
-  c.save();c.translate(b.x,b.y);c.rotate(rot);c.scale(s,s);c.beginPath();c.rect(-90,cut,180,100);c.clip();c.scale(1/s,1/s);c.rotate(-rot);c.translate(-b.x,-b.y);
-  this.head(b,engine.cycle,engine.params,null,false,0,null,null,null,f,1);c.restore();
-  c.save();c.translate(b.x,b.y);c.rotate(rot);c.scale(s,s);
-  const squash=b.clipShape;if(squash)c.transform(squash.sx,0,0,squash.sy,0,0);
-  const low=-43+89*top,mid=(-43+low)*.5,ry=Math.max(.01,(low+43)*.5);
-  c.globalAlpha*=Math.min(1,top/.16);
-  c.beginPath();c.ellipse(0,mid,68,ry,-.04,0,TAU);c.clip();
-  const tint=hex=>this.appearance.tint(hex),g=c.createRadialGradient(-24,mid-ry*.5,3,9,mid,Math.max(70,ry));
-  g.addColorStop(0,tint('#e5b5ff'));g.addColorStop(.31,tint('#b877f4'));g.addColorStop(.73,tint('#8c35d8'));g.addColorStop(1,tint('#4b146e'));
-  c.fillStyle=g;c.fillRect(-85,mid-ry-8,170,2*ry+16);
-  c.fillStyle=tint('#f5dcff');c.globalAlpha*=.82;c.beginPath();c.ellipse(-24,mid-ry*.43,25,Math.max(1,ry*.14),-.32,0,TAU);c.fill();
-  c.restore();
- }
- drawRigLab(engine){
-  const c=this.ctx,b=engine.body,p=engine.params,r=engine.rigLab,scale=engine.getCharacterScale();
-  c.save();c.translate(b.x,b.y);c.scale(scale,scale);c.translate(-b.x,-b.y);
-  this.order.length=0;for(const ribbon of engine.rigs)this.order.push(ribbon);this.order.sort((a,b)=>a.depth-b.depth);
-  for(const ribbon of this.order)this.ribbon(ribbon,b,p);
-  this.head(b,engine.cycle,p,null,false,engine.effectiveParams.clipGesture?.blink??0,null,null,null,engine.effectiveParams.clipGesture,1);
-  if(r.showHandles){
-   const ribbon=engine.rigs[r.selected];c.lineWidth=1.4/scale;c.strokeStyle='#b9a0f5';c.setLineDash([3/scale,4/scale]);c.beginPath();ribbon.points.forEach((q,i)=>i?c.lineTo(q.x,q.y):c.moveTo(q.x,q.y));c.stroke();c.setLineDash([]);
-   for(const h of r.handles(engine)){const selected=h.ribbon===r.selected;c.beginPath();c.arc(h.x,h.y,(selected?5.5:3.8)/scale,0,TAU);c.fillStyle=selected?'#e4ff83':'#b9a0f5';c.globalAlpha=selected?1:.62;c.fill();c.strokeStyle='#20182c';c.lineWidth=1.2/scale;c.stroke();}
-  }
-  c.restore();
-  if(r.target){c.save();c.strokeStyle='#b9a0f5';c.lineWidth=1;c.beginPath();c.arc(r.target.x,r.target.y,8,0,TAU);c.stroke();c.restore();}
- }
- draw(engine){let c=this.ctx,b=engine.body,p=engine.params;c.setTransform(this.dpr,0,0,this.dpr,0,0);c.clearRect(0,0,this.w,this.h);if(engine.rigLab?.active){this.drawRigLab(engine);return;}if(engine.logoMotion?.frame){this.drawLogo(engine);return;}if(engine.behavior.target&&!engine.isAutonomousSwimming?.()){let t=engine.behavior.target;c.save();c.strokeStyle='#bba0e58c';c.lineWidth=1;c.beginPath();c.arc(t.x,t.y,8,0,TAU);c.stroke();c.beginPath();c.moveTo(t.x-13,t.y);c.lineTo(t.x-6,t.y);c.moveTo(t.x+6,t.y);c.lineTo(t.x+13,t.y);c.moveTo(t.x,t.y-13);c.lineTo(t.x,t.y-6);c.moveTo(t.x,t.y+6);c.lineTo(t.x,t.y+13);c.stroke();c.restore();}
+ ribbon(r,body,p){let c=this.ctx,e=r.geometry(body,p),a=r.points[0],b=e[e.length-1],d=r.depth,back=r.spec.dark;let grad=c.createLinearGradient(a.x,a.y,b.x,b.y);if(back){grad.addColorStop(0,this.appearance.tint('#471083'));grad.addColorStop(.5,this.appearance.tint('#511292'));grad.addColorStop(1,this.appearance.tint('#482078'));}else{grad.addColorStop(0,this.appearance.tint('#4e0799'));grad.addColorStop(.25,this.appearance.tint('#7010b8'));grad.addColorStop(.55,this.appearance.tint('#a427eb'));grad.addColorStop(.8,this.appearance.tint('#bb3ff2'));grad.addColorStop(1,this.appearance.tint('#a42ce0'));}c.save();c.globalAlpha=back?.83:clamp(.95+d*.05,.82,1);edgePath(c,e,-1,1);c.fillStyle=grad;c.fill();if(!back){let g=c.createLinearGradient(a.x,a.y,b.x,b.y);g.addColorStop(0,this.appearance.tint('#6921ba00'));g.addColorStop(.19,this.appearance.tint('#8e27d02b'));g.addColorStop(.48,this.appearance.tint('#e48cf3e8'));g.addColorStop(.67,this.appearance.tint('#f1a8f6'));g.addColorStop(.86,this.appearance.tint('#dc69f3a8'));g.addColorStop(1,this.appearance.tint('#ba43eb35'));c.fillStyle=g;c.globalAlpha*=.36;edgePath(c,e,-.50,.96);c.fill();edgePath(c,e,-.29,.91);c.fill();c.globalAlpha=clamp(.95+d*.05,.82,1);edgePath(c,e,-.05,.83);c.fill();let g2=c.createLinearGradient(a.x,a.y,b.x,b.y);g2.addColorStop(0,this.appearance.tint('#f1a8ff00'));g2.addColorStop(.43,this.appearance.tint('#e8a3ff20'));g2.addColorStop(.66,this.appearance.tint('#f5b4ff75'));g2.addColorStop(1,this.appearance.tint('#e8a3ff00'));edgePath(c,e,.60,.91);c.fillStyle=g2;c.fill();}c.restore();}
+ head(body,cycle,p,look,exact){let c=this.ctx,im=this.appearance.images,s=body.scale,yaw=exact?0:body.yaw*p.perspective,pitch=exact?0:body.pitch*p.perspective,rot=body.angle-REST_HEADING+body.roll,con=exact?0:cycle.squeeze;let sx=s*(1-.13*con)*(1-.10*Math.abs(yaw)),sy=s*(1+.15*con)*(1-.09*Math.abs(pitch));c.save();c.translate(body.x,body.y);c.rotate(rot);c.transform(sx,0,yaw*.10*s,sy,0,0);let eyeShift=yaw*11,eyeY=pitch*8;if(look){let dx=look.x-body.x,dy=look.y-body.y,cs=Math.cos(rot),sn=Math.sin(rot);eyeShift+=clamp((dx*cs+dy*sn)/100,-1,1)*3;eyeY+=clamp((-dx*sn+dy*cs)/100,-1,1)*2;}if(Math.abs(eyeShift)+Math.abs(eyeY)<.65||exact)c.drawImage(im.originalHead,-70,-44);else{c.drawImage(im.head,-70,-44);let eyeScale1=1-yaw*.12,eyeScale2=1+yaw*.13;c.drawImage(im.eye1,-4+eyeShift+(32-32*eyeScale1)*.5,-26+eyeY,32*eyeScale1,30);c.drawImage(im.eye2,33+eyeShift*.72+(22-22*eyeScale2)*.5,-24+eyeY*.8,22*eyeScale2,28);}c.restore();}
+ draw(engine){let c=this.ctx,b=engine.body,p=engine.params;c.setTransform(this.dpr,0,0,this.dpr,0,0);c.clearRect(0,0,this.w,this.h);if(engine.behavior.target){let t=engine.behavior.target;c.save();c.strokeStyle='#bba0e58c';c.lineWidth=1;c.beginPath();c.arc(t.x,t.y,8,0,TAU);c.stroke();c.beginPath();c.moveTo(t.x-13,t.y);c.lineTo(t.x-6,t.y);c.moveTo(t.x+6,t.y);c.lineTo(t.x+13,t.y);c.moveTo(t.x,t.y-13);c.lineTo(t.x,t.y-6);c.moveTo(t.x,t.y+6);c.lineTo(t.x,t.y+13);c.stroke();c.restore();}
 // Scale the entire character around its bell center; leave physics and target marker in world coordinates.
 c.save();const scale=engine.getCharacterScale();if(scale!==1){c.translate(b.x,b.y);c.scale(scale,scale);c.translate(-b.x,-b.y);}
-this.order.length=0;for(let r of engine.rigs)this.order.push(r);this.order.sort((a,b)=>a.depth-b.depth);for(let r of this.order)this.ribbon(r,b,p);this.head(b,engine.cycle,p,engine.behavior.lookTarget,engine.exact,Math.max(engine.autoBlink?.closure??0,engine.effectiveParams?.clipGesture?.blink??0),engine.eyeTracking,engine.eyeExpressions,engine.emotiveOverlays,engine.effectiveParams?.clipGesture);if(this.debug){c.save();c.lineWidth=1;c.strokeStyle='#d3ffb5';c.fillStyle='#ddffc8';for(let r of engine.rigs){c.beginPath();r.points.forEach((q,i)=>i?c.lineTo(q.x,q.y):c.moveTo(q.x,q.y));c.stroke();for(let q of r.points){c.beginPath();c.arc(q.x,q.y,2,0,TAU);c.fill();}}c.strokeStyle='#f8d6ff';c.beginPath();c.arc(b.x,b.y,7,0,TAU);c.moveTo(b.x,b.y);c.lineTo(b.x+Math.cos(b.angle)*75,b.y+Math.sin(b.angle)*75);c.stroke();c.restore();}c.restore();if(this.debug){c.save();c.strokeStyle='#6cdbff';c.beginPath();c.moveTo(b.x,b.y);c.lineTo(b.x+b.vx*.5,b.y+b.vy*.5);c.stroke();c.restore();}}
+this.order.length=0;for(let r of engine.rigs)this.order.push(r);this.order.sort((a,b)=>a.depth-b.depth);for(let r of this.order)this.ribbon(r,b,p);this.head(b,engine.cycle,p,engine.behavior.lookTarget,engine.exact);if(this.debug){c.save();c.lineWidth=1;c.strokeStyle='#d3ffb5';c.fillStyle='#ddffc8';for(let r of engine.rigs){c.beginPath();r.points.forEach((q,i)=>i?c.lineTo(q.x,q.y):c.moveTo(q.x,q.y));c.stroke();for(let q of r.points){c.beginPath();c.arc(q.x,q.y,2,0,TAU);c.fill();}}c.strokeStyle='#f8d6ff';c.beginPath();c.arc(b.x,b.y,7,0,TAU);c.moveTo(b.x,b.y);c.lineTo(b.x+Math.cos(b.angle)*75,b.y+Math.sin(b.angle)*75);c.stroke();c.restore();}c.restore();if(this.debug){c.save();c.strokeStyle='#6cdbff';c.beginPath();c.moveTo(b.x,b.y);c.lineTo(b.x+b.vx*.5,b.y+b.vy*.5);c.stroke();c.restore();}}
 }
 return { Renderer };
-})();
-
-modules["animation-timeline"] = (()=>{
-const { clamp, mix, smooth } = modules["core"];
-const CHANNELS=Object.freeze({x:[-600,600],y:[-450,450],rotation:[-20,20],stretch:[-.30,.30],g0:[-1.8,1.8],g1:[-1.8,1.8],g2:[-1.8,1.8],g3:[-1.8,1.8],expression:[0,4],blink:[0,1],gazeX:[-6,6],gazeY:[-4,4],...Object.fromEntries(Array.from({length:4},(_,i)=>[[`lift${i}`,[-3.8,3.8]],[`tip${i}`,[-1.2,1.2]],[`pose${i}`,[0,1]]]).flat())});
-const EASE={flow:smooth,linear:t=>t,smooth,fast:t=>1-(1-t)**3,slow:t=>t**3,step:t=>t===1?1:0};
-function validateClip(c){
- if(!/^[a-z][a-z0-9-]+$/.test(c.id)||!Number.isFinite(c.duration)||c.duration<=0||!c.names?.en||!c.names?.fa||!c.intent||!c.beats?.length||!c.tracks)throw Error('Invalid clip');
- let prev=-1;for(const [t,b] of c.beats){if(!Number.isFinite(t)||t<=prev||t>c.duration||!b)throw Error('Invalid beat');prev=t;}
- for(const [k,keys] of Object.entries(c.tracks)){
-  if(!Object.hasOwn(CHANNELS,k)||keys.length<2||keys[0][0]!==0||keys.at(-1)[0]!==c.duration)throw Error('Invalid track '+k);
-  let last=-1;for(const [t,v,e='smooth'] of keys){if(!Number.isFinite(t)||t<=last||!Number.isFinite(v)||v<CHANNELS[k][0]||v>CHANNELS[k][1]||!Object.hasOwn(EASE,e)||(k==='expression'&&(!Number.isInteger(v)||e!=='step')))throw Error('Invalid key '+k);last=t;}
-  if(k!=='expression'&&k!=='rotation'&&(keys[0][1]!==0||(keys.at(-1)[1]!==0&&!(c.exit==='travel'&&(k==='x'||k==='y')))))throw Error('Non-neutral seam');
-  if(k==='rotation'&&(keys[0][1]!==0||Math.abs(Math.sin(keys.at(-1)[1]/2))>1e-8))throw Error('Rotation seam');
- }
- return c;
-}
-// Shape-preserving Hermite slopes retain speed at monotonic intermediate keys.
-function slope(keys,i){if(i===0||i===keys.length-1)return 0;const a=keys[i-1],b=keys[i],c=keys[i+1],h0=b[0]-a[0],h1=c[0]-b[0],d0=(b[1]-a[1])/h0,d1=(c[1]-b[1])/h1;if(d0*d1<=0)return 0;const w0=2*h1+h0,w1=h1+2*h0;return (w0+w1)/(w0/d0+w1/d1);}
-function flow(keys,i,t){const a=keys[i-1],b=keys[i],h=b[0]-a[0],q=clamp((t-a[0])/h,0,1),q2=q*q,q3=q2*q;const m0=a[2]==='flow'?slope(keys,i-1):0,m1=(i+1<keys.length&&keys[i+1][2]==='flow')?slope(keys,i):0;return (2*q3-3*q2+1)*a[1]+(q3-2*q2+q)*h*m0+(-2*q3+3*q2)*b[1]+(q3-q2)*h*m1;}
-function sampleTrack(keys,t){if(t<=keys[0][0])return keys[0][1];for(let i=1;i<keys.length;i++){const a=keys[i-1],b=keys[i];if(t<=b[0])return b[2]==='flow'?flow(keys,i,t):mix(a[1],b[1],EASE[b[2]??'smooth'](clamp((t-a[0])/(b[0]-a[0]),0,1)));}return keys.at(-1)[1];}
-function sampleClip(c,t){const p=Object.fromEntries(Object.keys(CHANNELS).map(k=>[k,k==='expression'?null:0]));for(const [k,keys] of Object.entries(c.tracks))p[k]=sampleTrack(keys,clamp(t,0,c.duration));return p;}
-function makeClip(id,names,duration,intent,beats,tracks,options={}){const out={};for(const [k,points] of Object.entries(tracks)){const e=k==='expression'?'step':'smooth',keys=points.map(p=>[p[0],p[1],k==='expression'?'step':p[2]??e]);if(keys[0][0]!==0)keys.unshift([0,0,e]);if(keys.at(-1)[0]!==duration)keys.push([duration,options.exit==='travel'&&(k==='x'||k==='y')?keys.at(-1)[1]:0,e]);out[k]=keys;}return validateClip({id,names,duration,intent,beats,tracks:out,...options});}
-return { CHANNELS, validateClip, sampleTrack, sampleClip, makeClip };
-})();
-
-modules["clip-wave-hello"] = (()=>{
-const { makeClip } = modules["animation-timeline"];
-const waveHello=makeClip("wave-hello",{"en":"Wave Hello","fa":"سلام کردن"},3.5,"Raise left ribbon above the bell, hold the upper arc, wave its tip twice, lower with follow-through.",[[0,"notice"],[0.24,"prepare"],[0.85,"raise"],[1.25,"first wave"],[1.85,"second wave"],[2.45,"lower"],[3.15,"settle"]],{"y":[[0.25,6],[0.85,-12],[2.4,-9],[3.1,3]],"rotation":[[0.25,-0.12],[0.85,0.08],[2.4,0.08],[3.1,-0.06]],"stretch":[[0.25,-0.12],[0.85,0.1],[2.4,0.04],[3.1,-0.03]],"lift1":[[0.24,0],[0.85,3.05],[2.4,3.05],[3.15,0]],"pose1":[[0.15,0],[0.55,1],[2.4,1],[3.2,0]],"tip1":[[0.85,0],[1.12,0.65],[1.4,-0.65],[1.68,0.65],[1.96,-0.65],[2.23,0.42],[2.4,0]],"gazeX":[[0.22,-3],[0.85,-4],[2.4,-3],[3.15,0]],"gazeY":[[0.85,-2],[2.4,-2]],"expression":[[0,0],[0.3,1],[3.1,0]]},{});
-return { waveHello };
-})();
-
-modules["clip-excitement-burst"] = (()=>{
-const { makeClip } = modules["animation-timeline"];
-const excitementBurst=makeClip("excitement-burst",{"en":"Excitement Burst","fa":"انفجار شادی"},4.6,"Recognition, deep coil, full circular dash and second buoyant rebound.",[[0,"recognize"],[0.28,"coil"],[0.65,"launch"],[1.45,"orbit"],[2.35,"complete circle"],[3.1,"rebound"],[4.15,"settle"]],{"x":[[0,0,"flow"],[0.28,-15,"flow"],[0.65,65,"flow"],[1.05,148,"flow"],[1.45,168,"flow"],[1.9,58,"flow"],[2.35,-125,"flow"],[2.75,-155,"flow"],[3.15,-52,"flow"],[3.55,55,"flow"],[4.05,-12,"flow"],[4.6,0,"flow"]],"y":[[0,0,"flow"],[0.28,16,"flow"],[0.65,-60,"flow"],[1.05,-145,"flow"],[1.45,-78,"flow"],[1.9,78,"flow"],[2.35,72,"flow"],[2.75,-30,"flow"],[3.15,-74,"flow"],[3.55,-32,"flow"],[4.05,8,"flow"],[4.6,0,"flow"]],"rotation":[[0,0,"flow"],[0.28,-0.24,"flow"],[0.65,0.32,"flow"],[1.05,1.2,"flow"],[1.45,2.35,"flow"],[1.9,3.75,"flow"],[2.35,4.9,"flow"],[2.75,5.75,"flow"],[3.15,6.55,"flow"],[3.55,6.05,"flow"],[4.05,6.42,"flow"],[4.6,6.283185307179586,"flow"]],"stretch":[[0.28,-0.24],[0.65,0.25],[1.05,0.09],[1.45,0.12],[1.9,-0.08],[2.35,0.12],[2.75,-0.12],[3.15,0.2],[3.55,-0.1],[4.05,0.04]],"g0":[[0.28,0.35],[1.05,-0.8],[2.35,0.65],[3.15,-0.45]],"g1":[[0.28,0.9],[1.05,-0.8],[2.35,1.2],[3.15,-0.55]],"g2":[[0.28,-0.55],[1.05,0.75],[2.35,-0.6],[3.15,0.5]],"g3":[[0.28,-0.9],[1.05,0.8],[2.35,-1.2],[3.15,0.55]],"gazeX":[[0.28,5],[1.05,4],[2.35,-5],[3.15,3],[4.05,0]],"gazeY":[[0.28,-3],[1.05,-2],[2.35,2],[3.15,-3]],"expression":[[0,2],[0.35,1],[4.2,0]]},{});
-return { excitementBurst };
-})();
-
-modules["clip-happy-dance"] = (()=>{
-const { makeClip } = modules["animation-timeline"];
-const happyDance=makeClip("happy-dance",{"en":"Happy Dance","fa":"رقص شادی"},4.7,"Syncopated sweeping hops, opposing raised ribbons, a held accent and a final flourish.",[[0,"dip"],[0.5,"left leap"],[1.05,"right leap"],[1.65,"freeze"],[2.1,"double hop"],[3.35,"flourish"],[4.25,"settle"]],{"x":[[0,0,"flow"],[0.3,10,"flow"],[0.72,-66,"flow"],[1.3,75,"flow"],[1.65,75,"flow"],[2.05,30,"flow"],[2.55,-81,"flow"],[3.05,-36,"flow"],[3.45,60,"flow"],[4,8,"flow"],[4.7,0,"flow"]],"y":[[0,0,"flow"],[0.3,16,"flow"],[0.72,-40,"flow"],[1.02,8,"flow"],[1.3,-55,"flow"],[1.65,-55,"flow"],[2.05,14,"flow"],[2.55,-48,"flow"],[2.85,7,"flow"],[3.45,-32,"flow"],[4,6,"flow"],[4.7,0,"flow"]],"rotation":[[0.3,0.16],[0.72,-0.48],[1.3,0.52],[1.65,0.52],[2.05,-0.15],[2.55,-0.55],[3.45,0.45],[4.2,-0.1]],"stretch":[[0.3,-0.2],[0.72,0.19],[1.02,-0.18],[1.3,0.2],[1.65,0.03],[2.05,-0.22],[2.55,0.22],[2.85,-0.16],[3.45,0.16]],"pose1":[[0.3,0.65],[0.72,0.9],[1.3,0.3],[2.05,0.65],[2.55,0.95],[3.45,0.75],[4.25,0]],"lift1":[[0.3,1.2],[0.72,2.5],[1.3,0.8],[2.55,2.6],[3.45,2],[4.25,0]],"tip1":[[0.72,0.35],[1.3,-0.3],[2.55,0.65],[3.45,-0.45]],"pose3":[[0.3,0.3],[0.72,0.2],[1.3,0.95],[1.65,0.95],[2.55,0.3],[3.45,0.9],[4.25,0]],"lift3":[[0.72,-0.8],[1.3,-2.6],[1.65,-2.6],[2.55,-0.8],[3.45,-2.2],[4.25,0]],"gazeX":[[0.72,-4],[1.3,5],[1.65,5],[2.55,-4],[3.45,3]],"expression":[[0,1],[4.25,0]]},{});
-return { happyDance };
-})();
-
-modules["clip-double-take"] = (()=>{
-const { makeClip } = modules["animation-timeline"];
-const doubleTake=makeClip("double-take",{"en":"Double Take","fa":"بازگشت ناگهانی نگاه"},3.8,"Glide past, eyes snap backwards, freeze, turn and dart back to inspect.",[[0,"pass"],[0.7,"eye snap"],[0.86,"recognition hold"],[1.2,"head snap"],[1.75,"return"],[2.55,"inspect"],[3.45,"release"]],{"x":[[0,0,"flow"],[0.7,105,"flow"],[0.86,112,"flow"],[1.12,112,"flow"],[1.5,65,"flow"],[2.1,-42,"flow"],[2.55,-58,"flow"],[3.8,-58,"flow"]],"y":[[0,0,"flow"],[0.7,-12,"flow"],[1.12,-12,"flow"],[1.5,-35,"flow"],[2.1,5,"flow"],[2.55,-6,"flow"],[3.8,-6,"flow"]],"rotation":[[0.7,0.3],[1.03,0.3],[1.42,-1.55],[1.75,-1.25],[2.55,-0.85],[3.45,-0.1]],"gazeX":[[0.55,4],[0.73,-5.5,"fast"],[1.12,-5.5],[1.6,-3],[2.55,-4],[3.45,0]],"gazeY":[[0.73,-2],[1.12,-2],[2.55,-1]],"stretch":[[0.7,0.08],[0.86,-0.18],[1.42,0.22],[1.75,0.1],[2.55,-0.09]],"g1":[[0.86,0.65],[1.42,-1.25],[2.1,0.65]],"g3":[[0.86,-0.55],[1.42,1.05],[2.1,-0.65]],"expression":[[0,0],[0.73,2],[1.6,4],[3.45,0]]},{"exit":"travel"});
-return { doubleTake };
-})();
-
-modules["clip-panic-escape"] = (()=>{
-const { makeClip } = modules["animation-timeline"];
-const panicEscape=makeClip("panic-escape",{"en":"Panic Escape","fa":"فرار وحشت‌زده"},3.8,"Startled freeze, tight recoil, rapid diagonal escape with a long braking glide; never return to danger.",[[0,"startle"],[0.2,"freeze"],[0.48,"coil"],[0.85,"launch"],[1.7,"escape"],[2.65,"brake"],[3.45,"recover"]],{"x":[[0,0,"flow"],[0.2,0,"flow"],[0.48,-22,"flow"],[0.85,75,"flow"],[1.25,182,"flow"],[1.7,280,"flow"],[2.2,322,"flow"],[2.65,335,"flow"],[3.8,335,"flow"]],"y":[[0,0,"flow"],[0.2,0,"flow"],[0.48,19,"flow"],[0.85,-55,"flow"],[1.25,-120,"flow"],[1.7,-153,"flow"],[2.2,-160,"flow"],[3.8,-160,"flow"]],"rotation":[[0.2,-0.08],[0.48,-0.36],[0.85,0.53],[1.7,0.64],[2.65,0.12],[3.45,0]],"stretch":[[0.2,-0.1],[0.48,-0.28],[0.85,0.28],[1.7,0.13],[2.65,-0.12],[3.45,0.03]],"pose1":[[0.2,0.3],[0.48,0.9],[0.85,0.1],[1.1,0]],"lift1":[[0.2,1],[0.48,2.1],[0.85,0]],"pose3":[[0.2,0.3],[0.48,0.9],[0.85,0.1],[1.1,0]],"lift3":[[0.2,-1],[0.48,-2.1],[0.85,0]],"g0":[[0.48,0.65],[0.85,-1.2],[1.7,-0.55],[2.65,0.4]],"g2":[[0.48,-0.65],[0.85,1.2],[1.7,0.55],[2.65,-0.4]],"gazeX":[[0.2,-5],[0.48,-5],[0.85,5],[2.65,3]],"gazeY":[[0.2,-2],[0.85,-3],[2.65,0]],"expression":[[0,2],[3.45,0]],"blink":[[0.3,0.75],[0.45,0]]},{"exit":"travel"});
-return { panicEscape };
-})();
-
-modules["clip-playful-loop"] = (()=>{
-const { makeClip } = modules["animation-timeline"];
-const playfulLoop=makeClip("playful-loop",{"en":"Playful Loop","fa":"حلقه بازیگوشانه"},4.8,"One large sweeping orbital loop with a continuous tangent-like turn and a soft exit.",[[0,"coil"],[0.5,"launch"],[1.2,"right arc"],[2,"crest"],[2.8,"left arc"],[3.6,"close loop"],[4.4,"settle"]],{"x":[[0,0,"flow"],[0.5,-10,"flow"],[0.9,70,"flow"],[1.35,154,"flow"],[1.8,120,"flow"],[2.25,0,"flow"],[2.7,-130,"flow"],[3.15,-160,"flow"],[3.6,-48,"flow"],[4,10,"flow"],[4.8,0,"flow"]],"y":[[0,0,"flow"],[0.5,15,"flow"],[0.9,-8,"flow"],[1.35,-90,"flow"],[1.8,-165,"flow"],[2.25,-195,"flow"],[2.7,-155,"flow"],[3.15,-75,"flow"],[3.6,3,"flow"],[4,16,"flow"],[4.8,0,"flow"]],"rotation":[[0,0,"flow"],[0.5,-0.12,"flow"],[0.9,0.72,"flow"],[1.35,-0.2,"flow"],[1.8,-1.4,"flow"],[2.25,-2.7,"flow"],[2.7,-3.65,"flow"],[3.15,-4.7,"flow"],[3.6,-5.8,"flow"],[4,-6.45,"flow"],[4.8,-6.283185307179586,"flow"]],"stretch":[[0.5,-0.19],[0.9,0.2],[1.8,0.11],[2.7,0.08],[3.6,-0.13],[4.2,0.04]],"g1":[[0.9,-0.75],[1.8,0.6],[2.7,-0.6],[3.6,0.55]],"g3":[[0.9,0.75],[1.8,-0.6],[2.7,0.6],[3.6,-0.55]],"gazeX":[[0.5,5],[1.35,3],[2.25,-5],[3.15,3]],"gazeY":[[0.5,-3],[2.25,-2],[3.15,2]],"expression":[[0,1],[4.4,0]]},{});
-return { playfulLoop };
-})();
-
-modules["clip-dizzy-spin"] = (()=>{
-const { makeClip } = modules["animation-timeline"];
-const dizzySpin=makeClip("dizzy-spin",{"en":"Dizzy Spin","fa":"چرخش و سرگیجه"},5.5,"Accelerate into two revolutions, hit a hard brake and wobble with diminishing amplitude.",[[0,"brace"],[0.45,"wind-up"],[1.2,"spin"],[2.9,"brake"],[3.6,"stagger"],[4.9,"recover"]],{"x":[[0,0,"flow"],[0.45,-8,"flow"],[1.15,26,"flow"],[1.85,-24,"flow"],[2.5,18,"flow"],[3,-12,"flow"],[3.6,22,"flow"],[4.15,-12,"flow"],[4.65,5,"flow"],[5.5,0,"flow"]],"y":[[0,0,"flow"],[0.45,7,"flow"],[1.15,-15,"flow"],[1.85,8,"flow"],[2.5,-15,"flow"],[3,3,"flow"],[3.6,10,"flow"],[4.2,-5,"flow"],[5.5,0,"flow"]],"rotation":[[0,0,"flow"],[0.45,-0.25,"flow"],[0.95,1.1,"flow"],[1.45,3.9,"flow"],[2.05,7.8,"flow"],[2.65,11.9,"flow"],[2.95,12.566370614359172,"flow"],[3.5,13.15,"flow"],[4,12.15,"flow"],[4.45,12.85,"flow"],[4.9,12.43,"flow"],[5.5,12.566370614359172,"flow"]],"stretch":[[0.45,-0.17],[1.45,0.13],[2.95,-0.2],[3.5,0.13],[4,-0.09],[4.9,0.02]],"g1":[[0.95,0.85],[2.65,0.7],[2.95,-1.05],[3.5,0.8],[4,-0.45],[4.65,0.2]],"g3":[[0.95,-0.85],[2.65,-0.7],[2.95,1.05],[3.5,-0.8],[4,0.45],[4.65,-0.2]],"gazeX":[[2.95,5],[3.5,-5],[4,3],[4.45,-2],[4.9,0]],"expression":[[0,1],[2.95,2],[3.5,4],[4.9,0]],"blink":[[3.12,0.85],[3.35,0],[3.72,0.8],[4,0]]},{});
-return { dizzySpin };
-})();
-
-modules["clip-sneaky-approach"] = (()=>{
-const { makeClip } = modules["animation-timeline"];
-const sneakyApproach=makeClip("sneaky-approach",{"en":"Sneaky Approach","fa":"نزدیک شدن مخفیانه"},4.6,"Low profile, two cautious creeping steps, suspicious look, explosive pounce and stay at new destination.",[[0,"scan"],[0.5,"creep"],[1.35,"hold"],[2.1,"creep"],[2.85,"coil"],[3.25,"pounce"],[4.15,"settle"]],{"x":[[0,0,"flow"],[0.5,10,"flow"],[1.35,48,"flow"],[1.85,48,"flow"],[2.5,89,"flow"],[2.85,82,"flow"],[3.25,175,"flow"],[3.75,192,"flow"],[4.6,190,"flow"]],"y":[[0,0,"flow"],[0.5,7,"flow"],[1.35,9,"flow"],[1.85,9,"flow"],[2.5,10,"flow"],[2.85,23,"flow"],[3.25,-55,"flow"],[3.75,-26,"flow"],[4.6,-20,"flow"]],"rotation":[[0.5,0.18],[1.35,0.25],[1.85,0.1],[2.85,-0.2],[3.25,0.53],[3.75,-0.14]],"stretch":[[0.5,-0.14],[1.35,-0.12],[2.5,-0.12],[2.85,-0.25],[3.25,0.28],[3.75,-0.11]],"pose1":[[0.5,0.7],[2.85,0.9],[3.25,0.1],[3.65,0]],"lift1":[[0.5,1.35],[2.85,1.8],[3.25,0]],"pose3":[[0.5,0.7],[2.85,0.9],[3.25,0.1],[3.65,0]],"lift3":[[0.5,-1.35],[2.85,-1.8],[3.25,0]],"gazeX":[[0.35,4],[1.35,5],[1.6,-5,"fast"],[1.85,4,"fast"],[2.85,5],[3.75,2]],"gazeY":[[0.5,2],[2.85,2],[3.25,-3]],"expression":[[0,4],[3.25,2],[4.15,0]]},{"exit":"travel"});
-return { sneakyApproach };
-})();
-
-modules["clip-peekaboo"] = (()=>{
-const { makeClip } = modules["animation-timeline"];
-const peekaboo=makeClip("peekaboo",{"en":"Peekaboo","fa":"قایم‌باشک"},7.5,"Move past the actual canvas edge, reveal the face twice, then pop back into the stage.",[[0,"approach edge"],[2.2,"hide"],[2.75,"peek"],[3.35,"hide"],[4.15,"reveal"],[5.1,"return"],[7.05,"settle"]],{"x":[[0,0,"flow"],[0.4,-10,"flow"],[2.2,-300,"flow"],[2.5,-300,"flow"],[2.85,-252,"flow"],[3.35,-300,"flow"],[3.7,-300,"flow"],[4.2,-205,"flow"],[4.8,-182,"flow"],[6.8,0,"flow"],[7.5,0,"flow"]],"y":[[0,0,"flow"],[2.2,12,"flow"],[2.85,-16,"flow"],[3.35,12,"flow"],[4.2,-30,"flow"],[4.8,-12,"flow"],[7.5,0,"flow"]],"rotation":[[2.2,-0.35],[2.85,0.42],[3.35,-0.35],[4.2,0.42],[4.8,-0.15]],"stretch":[[2.2,-0.15],[2.85,0.12],[3.35,-0.15],[4.2,0.22]],"g1":[[2.2,1.2],[2.85,-0.4],[3.35,1.2],[4.2,-0.4]],"gazeX":[[1,-4],[2.85,5],[3.35,-4],[4.2,5],[6.8,0]],"expression":[[0,4],[2.2,0],[2.75,4],[3.35,0],[4.15,1],[7.05,0]]},{"stageEdge":"left"});
-return { peekaboo };
-})();
-
-modules["clip-impatient-wiggle"] = (()=>{
-const { makeClip } = modules["animation-timeline"];
-const impatientWiggle=makeClip("impatient-wiggle",{"en":"Impatient Wiggle","fa":"تکان‌های بی‌قرار"},3.6,"Unpredictable shimmies increase in amplitude, then a sudden held stare and release.",[[0,"wait"],[0.4,"restless"],[1.35,"hold"],[1.85,"faster"],[2.65,"release"],[3.25,"settle"]],{"x":[[0.4,-14],[0.64,18],[0.94,-9],[1.18,22],[1.48,22],[1.83,-25],[2.02,29],[2.26,-31],[2.48,21],[2.75,-8],[3.1,4]],"y":[[0.4,4],[0.64,-8],[1.18,6],[1.48,6],[2.02,-12],[2.48,8],[2.75,-3]],"rotation":[[0.4,-0.22],[0.64,0.35],[0.94,-0.18],[1.18,0.36],[1.48,0.36],[1.83,-0.43],[2.02,0.48],[2.26,-0.52],[2.48,0.33],[2.75,-0.15]],"stretch":[[0.4,-0.08],[0.64,0.12],[1.18,-0.12],[2.02,0.16],[2.26,-0.17],[2.75,0.08]],"g1":[[0.4,0.9],[0.64,-0.5],[1.18,1.1],[1.48,0.4],[1.83,1.2],[2.02,-0.8],[2.26,1.4],[2.48,-0.6]],"g3":[[0.4,-0.9],[0.64,0.5],[1.18,-1.1],[1.48,-0.4],[1.83,-1.2],[2.02,0.8],[2.26,-1.4],[2.48,0.6]],"gazeX":[[0.4,4],[0.94,-4],[1.18,5],[1.48,5],[1.83,-5],[2.26,4],[2.75,0]],"expression":[[0,4],[1.35,3],[1.83,4],[3.25,0]]},{});
-return { impatientWiggle };
-})();
-
-modules["clip-victory-dash"] = (()=>{
-const { makeClip } = modules["animation-timeline"];
-const victoryDash=makeClip("victory-dash",{"en":"Victory Dash","fa":"جهش پیروزمندانه"},4.9,"Powerful vertical launch, held triumphant raised-ribbon pose at the crest, slow buoyant landing.",[[0,"prepare"],[0.45,"coil"],[1.15,"launch"],[1.8,"crest"],[2.6,"victory hold"],[3.6,"glide"],[4.55,"settle"]],{"x":[[0,0,"flow"],[0.45,-8,"flow"],[1.15,24,"flow"],[1.8,40,"flow"],[2.6,40,"flow"],[3.6,18,"flow"],[4.9,0,"flow"]],"y":[[0,0,"flow"],[0.45,22,"flow"],[1.15,-155,"flow"],[1.8,-220,"flow"],[2.6,-220,"flow"],[3.6,-80,"flow"],[4.4,12,"flow"],[4.9,0,"flow"]],"rotation":[[0.45,-0.16],[1.15,0.2],[1.8,0.05],[2.6,0.05],[3.6,-0.18]],"stretch":[[0.45,-0.27],[1.15,0.28],[1.8,0.09],[2.6,0.04],[3.6,0.08],[4.4,-0.17]],"pose1":[[1.15,0.2],[1.8,1],[2.6,1],[3.4,0]],"lift1":[[1.15,0.8],[1.8,2.85],[2.6,2.85],[3.4,0]],"pose3":[[1.15,0.2],[1.8,1],[2.6,1],[3.4,0]],"lift3":[[1.15,-0.8],[1.8,-2.85],[2.6,-2.85],[3.4,0]],"tip1":[[1.8,0.15],[2.6,-0.2],[3.4,0]],"tip3":[[1.8,-0.15],[2.6,0.2],[3.4,0]],"gazeY":[[0.45,-3],[1.15,-4],[2.6,-2],[3.6,1]],"expression":[[0,0],[0.45,1],[4.55,0]]},{});
-return { victoryDash };
-})();
-
-modules["clip-shake-off"] = (()=>{
-const { makeClip } = modules["animation-timeline"];
-const shakeOff=makeClip("shake-off",{"en":"Shake Off","fa":"تکاندن بدن"},3.6,"Short energetic head shake followed by staggered distal ribbon ripples and diminishing recovery.",[[0,"brace"],[0.35,"shake"],[1.4,"ripple"],[2.4,"damp"],[3.25,"settle"]],{"x":[[0.35,-9],[0.53,12],[0.71,-13],[0.89,12],[1.07,-10],[1.25,8],[1.48,-5],[1.8,3]],"rotation":[[0.35,-0.26],[0.53,0.38],[0.71,-0.38],[0.89,0.36],[1.07,-0.28],[1.25,0.23],[1.48,-0.13],[1.8,0.06]],"stretch":[[0.35,-0.12],[0.71,0.1],[1.07,-0.08],[1.48,0.04]],"g0":[[0.48,1.05],[0.77,-1],[1.06,0.8],[1.4,-0.5],[1.8,0.23]],"g1":[[0.62,1.3],[0.91,-1.2],[1.2,0.95],[1.54,-0.6],[1.94,0.25]],"g2":[[0.76,-1.3],[1.05,1.2],[1.34,-0.95],[1.68,0.6],[2.08,-0.25]],"g3":[[0.9,-1.25],[1.19,1.1],[1.48,-0.85],[1.82,0.55],[2.22,-0.22]],"pose1":[[0.6,0.55],[1.8,0.4],[2.5,0]],"lift1":[[0.6,1.3],[1.8,0.7],[2.5,0]],"tip1":[[0.85,0.95],[1.1,-0.9],[1.35,0.75],[1.6,-0.55],[1.9,0.32],[2.3,0]],"pose3":[[0.9,0.55],[2,0.4],[2.7,0]],"lift3":[[0.9,-1.3],[2,-0.7],[2.7,0]],"tip3":[[1.12,-0.95],[1.37,0.9],[1.62,-0.75],[1.87,0.55],[2.17,-0.32],[2.55,0]],"blink":[[0.35,0.9],[1.25,0.9],[1.65,0]],"expression":[[0,0],[0.35,3],[2.6,0]]},{});
-return { shakeOff };
-})();
-
-modules["animation-registry"] = (()=>{
-const { validateClip } = modules["animation-timeline"];
-const { waveHello } = modules["clip-wave-hello"];
-const { excitementBurst } = modules["clip-excitement-burst"];
-const { happyDance } = modules["clip-happy-dance"];
-const { doubleTake } = modules["clip-double-take"];
-const { panicEscape } = modules["clip-panic-escape"];
-const { playfulLoop } = modules["clip-playful-loop"];
-const { dizzySpin } = modules["clip-dizzy-spin"];
-const { sneakyApproach } = modules["clip-sneaky-approach"];
-const { peekaboo } = modules["clip-peekaboo"];
-const { impatientWiggle } = modules["clip-impatient-wiggle"];
-const { victoryDash } = modules["clip-victory-dash"];
-const { shakeOff } = modules["clip-shake-off"];
-const ANIMATION_CLIPS=Object.freeze([waveHello,excitementBurst,happyDance,doubleTake,panicEscape,playfulLoop,dizzySpin,sneakyApproach,peekaboo,impatientWiggle,victoryDash,shakeOff].map(validateClip));
-const byId=new Map(ANIMATION_CLIPS.map(c=>[c.id,c]));if(byId.size!==ANIMATION_CLIPS.length)throw Error('Duplicate animation ID');
-function getAnimation(id){const c=byId.get(id);if(!c)throw new RangeError('Unknown animation: '+id);return c;}
-return { ANIMATION_CLIPS, getAnimation };
-})();
-
-modules["animation-player"] = (()=>{
-const { clamp, smooth, wrap, mix } = modules["core"];
-const { sampleClip, CHANNELS } = modules["animation-timeline"];
-class AnimationPlayer {
- constructor(){this.speed=1;this.repeat=false;this.events=[];this.clear();}
- clear(){this.clip=null;this.time=0;this.paused=false;this.release=null;this.anchor=null;this.last=null;this.pendingSeek=false;this.entry=null;this.reanchor=false;this.viewport=null;this.prepare=null;}
- play(clip,body,w,h,scale=1){
-  const previous=this.last&&this.active?this.last:null;
-  this.clip=clip;this.time=0;this.paused=false;this.release=null;this.pendingSeek=false;this.events=[];
-  this.viewport={w,h,scale};this.fit(clip,body);this.reanchor=false;
-  this.entry=previous?{pose:previous,elapsed:0}:null;this.last=sampleClip(clip,0);this.events.push({type:'start',id:clip.id});
- }
- // Fit the complete authored envelope, rather than suppressing both directions
- // when the character starts against an edge. Relocate smoothly before playback.
- fit(clip,body){
-  const {w,h,scale}=this.viewport;
-  const fitAxis=(k,pos,size)=>{
-   const values=(clip.tracks[k]??[]).map(v=>v[1]),lo=Math.min(0,...values),hi=Math.max(0,...values);
-   if(hi-lo<1e-8)return {center:pos,travel:1};
-   const margin=Math.min(110,65*body.scale*scale,size*.22);
-   const mag=clamp((size-2*margin)/(hi-lo),0,1);
-   const candidate=sign=>{const a=Math.min(sign*lo,sign*hi)*mag,b=Math.max(sign*lo,sign*hi)*mag;return {center:clamp(pos,margin-a,Math.max(margin-a,size-margin-b)),travel:sign*mag};};
-   const a=candidate(1),b=candidate(-1);
-   return Math.abs(b.center-pos)+4<Math.abs(a.center-pos)?b:a;
-  };
-  const ax=fitAxis('x',body.x,w),ay=fitAxis('y',body.y,h);
-  if(clip.stageEdge==='left'){ax.center=body.x;const min=Math.min(-1,...(clip.tracks.x??[]).map(v=>v[1]));ax.travel=Math.max(0,(body.x+72*body.scale*scale)/-min);}
-  this.anchor={x:ax.center,y:ay.center,angle:body.angle,travelX:ax.travel,travelY:ay.travel};
-  const distance=Math.hypot(ax.center-body.x,ay.center-body.y);
-  this.prepare=distance>1e-5?{x:body.x,y:body.y,elapsed:0,duration:Math.max(.32,distance/180)}:null;
- }
- setSpeed(v){if(Number.isFinite(v))this.speed=clamp(v,.25,1.5);}
- seek(t){if(this.clip&&Number.isFinite(t)){this.time=clamp(t,0,this.clip.duration);this.pendingSeek=true;this.entry=null;this.prepare=null;}}
- stop(){if(this.clip){this.release={pose:this.last??sampleClip(this.clip,this.time),elapsed:0};this.events.push({type:'stop',id:this.clip.id});this.clip=null;this.paused=false;this.pendingSeek=false;this.entry=null;this.prepare=null;}}
- get active(){return Boolean(this.clip||this.release);}
- shift(dx,dy){if(this.anchor){this.anchor.x+=dx;this.anchor.y+=dy;}if(this.prepare){this.prepare.x+=dx;this.prepare.y+=dy;}}
- drainEvents(){return this.events.splice(0);}
- state(){return {id:this.clip?.id??null,time:this.time,duration:this.clip?.duration??0,paused:this.paused,preparing:Boolean(this.prepare),active:this.active,speed:this.speed,repeat:this.repeat};}
- advance(dt){
-  if(this.release){const r=this.release;r.elapsed+=dt;const w=1-smooth(r.elapsed/.28);if(w<=0){this.release=null;this.last=null;return null;}const pose={...r.pose,x:0,y:0,rotation:0,expression:w>.5?r.pose.expression:null};for(const k of Object.keys(CHANNELS))if(!['x','y','rotation','expression'].includes(k))pose[k]*=w;this.last=pose;return {pose,release:true};}
-  if(!this.clip)return null;
-  const c=this.clip,seek=this.pendingSeek,before=this.time;this.pendingSeek=false;
-  if(this.prepare&&!seek){const r=this.prepare;if(!this.paused)r.elapsed+=dt;const w=smooth(r.elapsed/r.duration),pose=sampleClip(c,0);pose.expression=null;if(this.entry){this.entry.elapsed+=dt;const k=1-smooth(this.entry.elapsed/.2);for(const channel of Object.keys(CHANNELS))if(!['x','y','rotation','expression'].includes(channel))pose[channel]=(this.entry.pose[channel]??0)*k;if(k<=0)this.entry=null;}this.last=pose;const position={x:mix(r.x,this.anchor.x,w),y:mix(r.y,this.anchor.y,w)};if(w>=1)this.prepare=null;return {pose,position,release:false,seek:false};}
-  if(!this.paused&&!seek)this.time=Math.min(c.duration,this.time+dt*this.speed);
-  if(!seek)for(const [t,beat] of c.beats)if(t>before&&t<=this.time)this.events.push({type:'beat',id:c.id,beat});
-  const pose=sampleClip(c,this.time);
-  if(this.entry){this.entry.elapsed+=dt;const w=smooth(this.entry.elapsed/.2);for(const k of Object.keys(CHANNELS))if(!['x','y','rotation','expression'].includes(k))pose[k]=mix(this.entry.pose[k]??0,pose[k],w);if(w>=1)this.entry=null;}
-  this.last=pose;
-  if(this.time>=c.duration&&!this.paused&&!seek){if(this.repeat){this.time=0;this.reanchor=true;this.events.push({type:'loop',id:c.id});}else{this.events.push({type:'end',id:c.id});this.clip=null;}}
-  if(this.events.length>128)this.events.splice(0,this.events.length-128);
-  return {pose,release:false,seek};
- }
- apply(body,frame,dt,previous){
-  const p=frame.pose;if(!frame.release){const a=this.anchor,x=frame.position?.x??(a.x+p.x*a.travelX),y=frame.position?.y??(a.y+p.y*a.travelY),angle=a.angle+p.rotation*(Math.sign(a.travelX*a.travelY)||1);body.vx=frame.seek?0:(x-previous.x)/dt;body.vy=frame.seek?0:(y-previous.y)/dt;body.omega=frame.seek?0:wrap(angle-previous.angle)/dt;body.x=x;body.y=y;body.angle=angle;if(this.reanchor&&this.clip){this.fit(this.clip,body);this.reanchor=false;}}
-  body.clipShape={sx:1/(1+p.stretch),sy:1+p.stretch};
- }
-}
-return { AnimationPlayer };
-})();
-
-modules["logo-motion"] = (()=>{
-const { clamp, mix, smooth, wrap, TAU, REST_HEADING } = modules["core"];
-
-const LOGO_CLIPS=Object.freeze([
- {id:'logo-orbit',names:{en:'Spiral Approach',fa:'شنای مارپیچی از عمق'},duration:4.3,intent:'Swim along a contracting spiral with tangent-led heading, approach from depth and settle.'},
- {id:'logo-pulse',names:{en:'Depth Approach',fa:'نزدیک شدن از عمق'},duration:3.8,intent:'Approach bell-first from depth, pitch to reveal the face and trailing ribbons.'},
- {id:'logo-peek',names:{en:'Curious Entrance',fa:'ورود کنجکاوانه'},duration:4.2,intent:'Peek, scan, recoil, propel along an arc, overshoot and settle.'}
-].map(c=>Object.freeze({...c,group:'logo'})));
-const getLogo=id=>LOGO_CLIPS.find(c=>c.id===id);
-const ramp=(t,a,b)=>smooth((t-a)/(b-a));
-// Monotone progress, alternating propulsion and glide; zero speed at ends.
-function swim(q){q=clamp(q,0,1);return smooth(q)+.018*Math.sin(TAU*3*q)*Math.sin(Math.PI*q)**2;}
-const bez=(a,b,c,d,t)=>{const u=1-t;return u*u*u*a+3*u*u*t*b+3*u*t*t*c+t*t*t*d;};
-function layoutLogo(w,h,base,visualScale){
- const size=Math.max(.001,base*visualScale),fit=Math.min(1,w*.72/(205*size),h*.76/(274*size)),s=size*fit;
- return {x:w*.5+30*s,y:h*.5-93*s,fit,w,h,s,r:Math.max(1,Math.min(w*.34,h*.37))};
-}
-function path(id,t,l){
- let x=l.x,y=l.y,z=0,top=0;
- if(id==='logo-orbit'){
-  const q=swim(t/3.28),theta=REST_HEADING+Math.PI-TAU*1.08*(1-q),r=l.r*(1-q);
-  x+=r*Math.cos(theta);y+=r*Math.sin(theta)*.72;z=6.4*(1-q)**1.55;top=.52*(1-ramp(t,.35,2.65));
- }else if(id==='logo-pulse'){
-  const q=swim(t/2.92),turn=ramp(t,1.25,2.68);
-  z=8.5*(1-q)**1.65;top=1-turn;
-  x+=l.r*(-.16*(1-q)+.17*Math.sin(Math.PI*q)*turn);
-  y+=l.r*(-.13*(1-q)-.09*Math.sin(Math.PI*q));
- }else{
-  const left=-90*l.s,peek=-19*l.s,look=ramp(t,.12,.66),recoil=ramp(t,1.19,1.49);
-  const a=swim((t-1.49)/1.52),settle=ramp(t,3.01,3.73);
-  const start=mix(left,peek,look)-24*l.s*recoil,overshoot=Math.min(l.w*.12,l.r*.36);
-  x=bez(start,start+l.r*.55,l.x+overshoot,l.x+overshoot,a);
-  y=bez(l.y+7*l.s,l.y-l.r*.65,l.y-l.r*.4,l.y+7*l.s,a);
-  x=mix(x,l.x,settle);y=mix(y,l.y,settle);z=.55*(1-a);top=.1*(1-a)*look;
- }
- return {x,y,z,top};
-}
-function velocity(id,t,l){const c=getLogo(id),a=Math.max(0,t-1/240),b=Math.min(c.duration,t+1/240),p=path(id,a,l),q=path(id,b,l),d=Math.max(1e-8,b-a);return {x:(q.x-p.x)/d,y:(q.y-p.y)/d,z:(q.z-p.z)/d};}
-function heading(id,t,l){
- if(id==='logo-orbit'){
-  const q=swim(t/3.28),theta=REST_HEADING+Math.PI-TAU*1.08*(1-q);
-  // Analytic tangent of the projected contracting spiral, including radial contraction.
-  const k=TAU*1.08*(1-q),dx=-Math.cos(theta)-k*Math.sin(theta),dy=.72*(-Math.sin(theta)+k*Math.cos(theta));
-  const ref=theta+Math.atan2(k,-1),direction=ref+wrap(Math.atan2(dy,dx)-ref);
-  return mix(direction-REST_HEADING,TAU,ramp(t,2.92,3.58));
- }
- if(id==='logo-pulse')return .13*Math.sin(Math.PI*ramp(t,1.2,2.9));
- const peek=-.18*ramp(t,.15,.65)+.10*Math.sin((t-.5)*6)*ramp(t,.5,.8)*(1-ramp(t,1.15,1.49));
- if(t<=1.49)return peek;
- const v=velocity(id,Math.min(t,2.88),l),lead=wrap(Math.atan2(v.y,v.x)-REST_HEADING);
- return mix(peek,lead,ramp(t,1.49,1.75))*(1-ramp(t,2.74,3.60));
-}
-function sampleLogo(id,t,l){
- const c=getLogo(id);if(!c)throw new RangeError('Unknown logo motion '+id);
- t=clamp(t,0,c.duration);const p=path(id,t,l),v=velocity(id,t,l),speed=Math.hypot(v.x,v.y),rotation=heading(id,t,l),settle=ramp(t,c.duration-.95,c.duration-.35);
- const stroke=(.075*Math.sin(TAU*2.05*t)-.025*Math.sin(TAU*4.1*t))*ramp(t,0,.17)*(1-settle);
- let stretch=stroke*clamp((speed+Math.abs(v.z)*35)/95,0,1),gazeX=0,gazeY=0;
- if(id==='logo-peek'){
-  stretch-=.18*ramp(t,1.16,1.45)*(1-ramp(t,1.49,1.76));
-  gazeX=4.4*Math.sin((t-.47)*6)*ramp(t,.42,.68)*(1-ramp(t,1.17,1.49));gazeY=-1.8*ramp(t,.43,.75)*(1-ramp(t,1.18,1.49));
- }else if(id==='logo-pulse'){gazeX=2.2*Math.sin(Math.PI*ramp(t,1.72,2.85));gazeY=-1.5*Math.sin(Math.PI*ramp(t,1.72,2.85));}
- else gazeX=2.4*Math.sin(rotation)*(1-settle);
- const scale=1/(1+p.z);
- const result={x:p.x,y:p.y,rotation,scale,stretch,eye:1,gazeX,gazeY,ribbons:[1,1,1,1],curl:0,alpha:1,top:p.top,trail:1-settle,settled:false};
- if(t>=c.duration-.35)return {...result,x:l.x,y:l.y,rotation:0,scale:1,stretch:0,gazeX:0,gazeY:0,top:0,trail:0,settled:true};
- result.x=mix(result.x,l.x,settle);result.y=mix(result.y,l.y,settle);result.scale=mix(result.scale,1,settle);result.rotation=id==='logo-orbit'?mix(result.rotation,TAU,settle):result.rotation*(1-settle);result.top*=1-settle;result.stretch*=1-settle;result.gazeX*=1-settle;result.gazeY*=1-settle;
- return result;
-}
-// Follow-through is derived from past travel direction, not a global sine
-// rotation. Angle reconstruction preserves the original link lengths.
-function followRibbon(r,b,c,t,l,p,index){
- const n=r.points.length-1,root=r.points[0],base=Math.atan2(root.y-r.collar.y,root.x-r.collar.x),rot=b.angle-REST_HEADING;
- let a=base,bendPrev=0;const angles=[];
- for(let j=1;j<=n;j++){
-  const u=j/n,delay=(.055+.38*u)*(1+.075*index),v=velocity(c.id,Math.max(0,t-delay),l),speed=Math.hypot(v.x,v.y);
-  const rest=r.angles[j-1]+rot,back=Math.atan2(-v.y,-v.x),lag=wrap(back-rest),weight=p.trail*ramp(speed,4,105)*smooth(u)*.84*(1-p.top*.8);
-  const pulse=.10*Math.sin(TAU*1.65*(t-delay)+index*.8)*Math.sin(Math.PI*u)*p.trail*ramp(speed,2,30);
-  const desired=rest+clamp(lag,-2.4,2.4)*weight+pulse,w=Math.max(r.points[j-1].w,r.points[j].w,r.points[Math.min(n,j+1)].w);
-  const limit=j===1?.36:Math.min(.43,1.22*Math.min(r.lengths[j-1],r.lengths[Math.min(n-1,j)])/(w*Math.max(1,r.scale)));
-  let bend=clamp(wrap(desired-a),-limit,limit);
-  if(j>1){const lo=Math.max(-limit,bendPrev-.10),hi=Math.min(limit,bendPrev+.10);if(lo<=hi)bend=clamp(bend,lo,hi);}
-  a+=bend;angles.push(a);bendPrev=bend;
- }
- for(let j=1;j<=n;j++){
-  const rest=r.angles[j-1]+rot,theta=rest+wrap(angles[j-1]-rest)*p.trail,prev=r.points[j-1],q=r.points[j],len=r.lengths[j-1]*b.scale;
-  q.x=q.ox=q.tx=prev.x+Math.cos(theta)*len;q.y=q.oy=q.ty=prev.y+Math.sin(theta)*len;
- }
-}
-class LogoMotion{
- constructor(){this.clear();this.speed=1;this.repeat=false;}
- clear(){this.clip=null;this.time=0;this.paused=false;this.held=false;this.frame=null;this.events=[];this.pendingSeek=false;}
- get active(){return Boolean(this.clip&&!this.held);}
- play(clip,{speed=1,repeat=false}={}){this.clear();this.clip=clip;this.setSpeed(speed);this.repeat=Boolean(repeat);this.events.push({type:'start',id:clip.id});}
- setSpeed(v){if(Number.isFinite(v))this.speed=clamp(v,.25,1.5);}
- seek(t){if(this.clip&&Number.isFinite(t)){this.time=clamp(t,0,this.clip.duration);this.pendingSeek=true;this.held=false;}}
- stop(){if(this.clip)this.events.push({type:'stop',id:this.clip.id});this.clip=null;this.frame=null;this.held=false;this.paused=false;this.pendingSeek=false;}
- state(){return {id:this.active?this.clip.id:null,time:this.time,duration:this.clip?.duration??0,paused:this.paused,active:this.active,speed:this.speed,repeat:this.repeat,held:this.held};}
- drainEvents(){return this.events.splice(0);}
- update(dt,engine){
-  if(!this.clip)return;
-  const c=this.clip,seek=this.pendingSeek;this.pendingSeek=false;
-  if(!this.held&&!this.paused&&!seek)this.time=Math.min(c.duration,this.time+dt*this.speed);
-  const b=engine.body,l=layoutLogo(engine.renderer.w,engine.renderer.h,b.baseScale,engine.getCharacterScale()),p=this.frame=sampleLogo(c.id,this.time,l),v=velocity(c.id,this.time,l);
-  b.x=p.x;b.y=p.y;b.vx=seek||p.settled?0:v.x*this.speed;b.vy=seek||p.settled?0:v.y*this.speed;
-  b.angle=REST_HEADING+p.rotation;b.scale=b.baseScale*l.fit*p.scale;
-  b.omega=b.yaw=b.pitch=b.roll=b.turnLag=b.effort=b.depth=0;b.calm=1;
-  delete b.deformation;delete b.breathing;delete b.clipShape;
-  if(!p.settled)b.clipShape={sx:1/(1+p.stretch),sy:1+p.stretch};
-  engine.cycle.squeeze=0;engine.cycle.phase=.02;
-  const params={...engine.params,wave:0,freeTentacles:0,independentTentacles:0,waterCurrent:0,dynamicDepth:0};
-  for(let i=0;i<engine.rigs.length;i++){
-   const r=engine.rigs[i];r.targets(b,engine.cycle,params,0,0,p.settled,0);r.reset();
-   if(!p.settled&&p.trail>1e-5)followRibbon(r,b,c,this.time,l,p,i);
-  }
-  engine.exact=p.settled;
-  if(this.time>=c.duration&&!this.held&&!this.paused&&!seek){if(this.repeat){this.time=0;this.events.push({type:'loop',id:c.id});}else{this.held=true;this.events.push({type:'end',id:c.id});}}
-  if(this.events.length>128)this.events.splice(0,this.events.length-128);
- }
-}
-return { LOGO_CLIPS, getLogo, layoutLogo, sampleLogo, LogoMotion };
 })();
 
 modules["feature-manager"] = (()=>{
@@ -1181,8 +177,7 @@ class FeatureManager {
   for(const [key,p] of Object.entries(parameters)){
    if(![p.min,p.max,p.default,p.step].every(Number.isFinite)||p.min>p.max||p.default<p.min||p.default>p.max||p.step<=0||typeof p.labelKey!=='string')throw new TypeError('Invalid feature parameter: '+id+'.'+key);
    if(p.binding!==undefined&&!Object.hasOwn(this._bound,p.binding))throw new Error('Unknown parameter binding: '+p.binding);
-   if(p.choices!==undefined&&(!Array.isArray(p.choices)||p.min!==0||p.step!==1||p.max!==p.choices.length-1||!Number.isInteger(p.default)||!p.choices.every(x=>typeof x==='string'&&x)))throw new TypeError('Invalid choices: '+id+'.'+key);
-   schema[key]=Object.freeze({...p,...(p.choices?{choices:Object.freeze([...p.choices])}:{})});values[key]=p.default;
+   schema[key]=Object.freeze({...p});values[key]=p.default;
   }
   this._records.set(id,{id,labelKey,defaultEnabled:enabled,enabled,transitionSeconds,schema:Object.freeze(schema),values,weight:enabled?1:0,from:enabled?1:0,elapsed:transitionSeconds});
   return this;
@@ -1208,7 +203,7 @@ class FeatureManager {
  setParameter(id,key,value){
   const r=this._record(id);if(!Object.hasOwn(r.schema,key))throw new RangeError('Unknown feature parameter: '+id+'.'+key);
   if(!Number.isFinite(value))throw new TypeError('Feature parameter must be finite');
-  const p=r.schema[key];let n=Math.max(p.min,Math.min(p.max,value));if(p.choices)n=Math.round(n);
+  const p=r.schema[key],n=Math.max(p.min,Math.min(p.max,value));
   if(p.binding===undefined)r.values[key]=n;else this._bound[p.binding]=n;
   return this;
  }
@@ -1240,134 +235,9 @@ const { DEFAULTS } = modules["core"];
 // Register only implemented effects. Future effects add their own engine consumer.
 const FEATURE_DEFINITIONS=Object.freeze([
  Object.freeze({id:'bellContraction',labelKey:'feature.bellContraction',enabled:true,transitionSeconds:.35,parameters:Object.freeze({intensity:Object.freeze({labelKey:'feature.intensity',min:0,max:1.5,step:.01,default:DEFAULTS.contraction,binding:'contraction'})})}),
- Object.freeze({id:'tentacleWave',labelKey:'feature.tentacleWave',enabled:true,transitionSeconds:.35,parameters:Object.freeze({intensity:Object.freeze({labelKey:'feature.intensity',min:0,max:1.5,step:.01,default:DEFAULTS.wave,binding:'wave'})})}),
- Object.freeze({id:'freeTentacles',labelKey:'feature.freeTentacles',enabled:true,transitionSeconds:.35,parameters:Object.freeze({intensity:Object.freeze({labelKey:'feature.intensity',min:0,max:1,step:.01,default:.85})})}),
- Object.freeze({id:'organicIdle',labelKey:'feature.organicIdle',enabled:true,transitionSeconds:.35,parameters:Object.freeze({intensity:Object.freeze({labelKey:'feature.intensity',min:0,max:1,step:.01,default:.75})})}),
- Object.freeze({id:'independentTentacles',labelKey:'feature.independentTentacles',enabled:true,transitionSeconds:.35,parameters:Object.freeze({intensity:Object.freeze({labelKey:'feature.intensity',min:0,max:1,step:.01,default:.7})})}),
- Object.freeze({id:'waterCurrent',labelKey:'feature.waterCurrent',enabled:true,transitionSeconds:.35,parameters:Object.freeze({intensity:Object.freeze({labelKey:'feature.intensity',min:0,max:1,step:.01,default:.65})})}),
- Object.freeze({id:'organicPropulsion',labelKey:'feature.organicPropulsion',enabled:true,transitionSeconds:.35,parameters:Object.freeze({intensity:Object.freeze({labelKey:'feature.intensity',min:0,max:1,step:.01,default:.8})})}),
- Object.freeze({id:'softBody',labelKey:'feature.softBody',enabled:true,transitionSeconds:.35,parameters:Object.freeze({intensity:Object.freeze({labelKey:'feature.intensity',min:0,max:1,step:.01,default:.65})})}),
- Object.freeze({id:'dynamicDepth',labelKey:'feature.dynamicDepth',enabled:true,transitionSeconds:.35,parameters:Object.freeze({intensity:Object.freeze({labelKey:'feature.intensity',min:0,max:1,step:.01,default:.65})})}),
- Object.freeze({id:'autoBlink',labelKey:'feature.autoBlink',enabled:true,transitionSeconds:.35,parameters:Object.freeze({rate:Object.freeze({labelKey:'feature.blinkRate',min:.5,max:2,step:.05,default:1})})}),
- Object.freeze({id:'eyeTracking',labelKey:'feature.eyeTracking',enabled:true,transitionSeconds:.35,parameters:Object.freeze({intensity:Object.freeze({labelKey:'feature.intensity',min:0,max:1,step:.01,default:.8})})}),
- Object.freeze({id:'eyeExpressions',labelKey:'feature.eyeExpressions',enabled:true,transitionSeconds:.35,parameters:Object.freeze({expression:Object.freeze({labelKey:'feature.expression',min:0,max:4,step:1,default:0,choices:Object.freeze(['expression.neutral','expression.happy','expression.surprised','expression.tired','expression.curious'])}),intensity:Object.freeze({labelKey:'feature.intensity',min:0,max:1,step:.01,default:.85})})}),
- Object.freeze({id:'emotiveOverlays',labelKey:'feature.emotiveOverlays',enabled:true,transitionSeconds:.35,parameters:Object.freeze({intensity:Object.freeze({labelKey:'feature.intensity',min:0,max:1,step:.01,default:.7}),style:Object.freeze({labelKey:'feature.overlayStyle',min:0,max:1,step:1,default:0,choices:Object.freeze(['overlay.minimal','overlay.playful'])})})}),
- Object.freeze({id:'anticipation',labelKey:'feature.anticipation',enabled:true,transitionSeconds:.35,parameters:Object.freeze({intensity:Object.freeze({labelKey:'feature.intensity',min:0,max:1,step:.01,default:.8})})}),
- Object.freeze({id:'autonomousMovement',labelKey:'feature.autonomousMovement',enabled:false,transitionSeconds:.35,parameters:Object.freeze({activity:Object.freeze({labelKey:'feature.activity',min:.35,max:1.5,step:.05,default:.8})})}),
- Object.freeze({id:'breathing',labelKey:'feature.breathing',enabled:true,transitionSeconds:.35,parameters:Object.freeze({intensity:Object.freeze({labelKey:'feature.intensity',min:0,max:1,step:.01,default:.75}),rate:Object.freeze({labelKey:'feature.breathingRate',min:.5,max:1.5,step:.05,default:1})})})
+ Object.freeze({id:'tentacleWave',labelKey:'feature.tentacleWave',enabled:true,transitionSeconds:.35,parameters:Object.freeze({intensity:Object.freeze({labelKey:'feature.intensity',min:0,max:1.5,step:.01,default:DEFAULTS.wave,binding:'wave'})})})
 ]);
 return { FEATURE_DEFINITIONS };
-})();
-
-modules["rig-lab"] = (()=>{
-const { clamp, mix, smooth, wrap, REST_HEADING } = modules["core"];
-
-const RIG_CHANNELS=Object.freeze({yaw:[-1,1,0],pitch:[-1,1,0],roll:[-180,180,0],stretch:[-.25,.25,0],gazeX:[-6,6,0],gazeY:[-4,4,0],blink:[0,1,0],blend:[0,1,1],physics:[0,1,.65]});
-const RAD=Math.PI/180;
-const RIBBON_CHANNELS=Object.freeze({root:[-155,155],middle:[-155,155],tip:[-155,155]});
-const PRESETS=Object.freeze({
- neutral:{},wave:{roll:-7,gazeX:-3,ribbons:[{}, {root:130,middle:45,tip:-30},{},{}]},
- gather:{stretch:-.17,ribbons:[{root:55,middle:65,tip:20},{root:65,middle:65,tip:10},{root:-60,middle:-65,tip:-20},{root:-70,middle:-60,tip:-15}]},
- reach:{roll:12,gazeX:4,ribbons:[{}, {},{root:-65,middle:-25,tip:20},{root:-105,middle:-40,tip:18}]},
- celebrate:{stretch:.14,ribbons:[{root:20,middle:30},{root:125,middle:40,tip:-15},{root:-95,middle:-55,tip:12},{root:-125,middle:-40,tip:15}]}
-});
-function neutralPose(){return {...Object.fromEntries(Object.entries(RIG_CHANNELS).map(([k,v])=>[k,v[2]])),ribbons:Array.from({length:4},()=>({root:0,middle:0,tip:0}))};}
-function posePreset(name){const p=neutralPose(),v=PRESETS[name];if(!v)throw new RangeError('Unknown pose '+name);for(const k of Object.keys(RIG_CHANNELS))if(Number.isFinite(v[k]))p[k]=v[k];if(v.ribbons)for(let i=0;i<4;i++)Object.assign(p.ribbons[i],v.ribbons[i]);return p;}
-function constrainAngle(r,i,prev,bend,desired){
- const n=r.points.length-1,w=Math.max(r.points[i-1].w,r.points[i].w,r.points[Math.min(n,i+1)].w);
- const limit=i===1?.35:Math.min(.43,1.18*Math.min(r.lengths[i-1],r.lengths[Math.min(n-1,i)])/(w*Math.max(1,r.scale)));
- let d=clamp(wrap(desired-prev),-limit,limit);
- if(i>1){const lo=Math.max(-limit,bend-.10),hi=Math.min(limit,bend+.10);if(lo<=hi)d=clamp(d,lo,hi);}
- return d;
-}
-// Pure FK: controls describe broad, overlapping curvature zones, not hard hinges.
-function desiredAngles(r,rot,controls,blend,trail=0,phase=0){
- const n=r.points.length-1,root=r.points[0],base=Math.atan2(root.ty-r.collar.y,root.tx-r.collar.x),out=[];
- let a=base,d=0;
- for(let i=1;i<=n;i++){
-  const u=i/n,rest=r.angles[i-1]+rot,
-   offset=RAD*blend*(controls.root*smooth(u/.28)+controls.middle*smooth((u-.18)/.45)+controls.tip*smooth((u-.58)/.42)),
-   goal=rest+offset+trail*smooth(u)+phase*Math.sin(Math.PI*u);
-  d=constrainAngle(r,i,a,d,goal);a+=d;out.push(a);
- }
- return out;
-}
-function endpoint(r,angles,scale,index){let x=r.points[0].tx,y=r.points[0].ty;for(let j=0;j<index;j++){x+=Math.cos(angles[j])*r.lengths[j]*scale;y+=Math.sin(angles[j])*r.lengths[j]*scale;}return {x,y};}
-// Bounded coordinate-descent IK over three curvature controls. The target is
-// best-effort, with the same length and curvature constraints as forward posing.
-function solveHandle(r,rot,controls,blend,scale,index,target){
- const keys=index<r.lengths.length*.7?['root','middle']:['root','middle','tip'];
- const best={...controls},cost=p=>{const q=endpoint(r,desiredAngles(r,rot,p,blend),scale,index);return (q.x-target.x)**2+(q.y-target.y)**2;};
- let error=cost(best);
- for(const step of [48,24,12,6,3,1,.25]){
-  for(let pass=0;pass<3;pass++)for(const key of keys){
-   let winner=best[key],score=error;
-   for(const direction of [-1,1]){const candidate={...best,[key]:clamp(best[key]+direction*step,...RIBBON_CHANNELS[key])},v=cost(candidate);if(v<score){score=v;winner=candidate[key];}}
-   best[key]=winner;error=score;
-  }
- }
- return {controls:best,error:Math.sqrt(error)};
-}
-class RigLab {
- constructor(){this.active=false;this.pose=neutralPose();this.current=neutralPose();this.memory=[];this.selected=1;this.target=null;this.drive=false;this.showHandles=true;this.ikError=null;this.phase=0;}
- enter(e){
-  if(this.active)return;
-  this.active=true;this.current=neutralPose();this.memory=[];this.phase=0;this.target=null;this.ikError=null;
-  const b=e.body;b.x=e.renderer.w*.5+30*b.baseScale*e.getCharacterScale();b.y=e.renderer.h*.5-75*b.baseScale*e.getCharacterScale();
-  b.angle=REST_HEADING;b.vx=b.vy=b.omega=0;b.scale=b.baseScale;
-  e.behavior.target=e.behavior.angleTarget=e.behavior.lookTarget=null;e.behavior.mode='idle';e.behavior.idleMotion.reset();e.softBody.reset(b);e.breathing.reset(b);e.cycle.squeeze=0;
-  e.exact=false;this.update(0,e,true);
- }
- exit(e){if(!this.active)return;this.active=false;this.target=null;this.memory=[];delete e.body.clipShape;e.effectiveParams.clipGesture=null;e.behavior.target=e.behavior.angleTarget=null;e.behavior.mode='idle';e.behavior.idleMotion.reset();}
- set(k,v){if(!Object.hasOwn(RIG_CHANNELS,k)||!Number.isFinite(v))return;const [min,max]=RIG_CHANNELS[k];this.pose[k]=clamp(v,min,max);}
- setRibbon(i,k,v){if(!Number.isInteger(i)||i<0||i>3||!Object.hasOwn(RIBBON_CHANNELS,k)||!Number.isFinite(v))return;this.pose.ribbons[i][k]=clamp(v,...RIBBON_CHANNELS[k]);}
- preset(name){const {physics,blend}=this.pose;this.pose=posePreset(name);this.pose.physics=physics;this.pose.blend=blend;this.ikError=null;}
- setTarget(x,y){if(Number.isFinite(x+y)){this.target={x,y};this.drive=true;}}
- setDrive(v){this.drive=Boolean(v);if(!v)this.target=null;}
- handles(e){return e.rigs.flatMap((r,i)=>[Math.floor(r.lengths.length*.5),r.lengths.length].map(j=>({ribbon:i,index:j,x:r.points[j].x,y:r.points[j].y})));}
- drag(e,ribbon,index,x,y){const r=e.rigs[ribbon];if(!r||!Number.isFinite(x+y)||![Math.floor(r.lengths.length*.5),r.lengths.length].includes(index))return;
-  this.selected=ribbon;this.pose.blend=1;const rot=e.body.angle-REST_HEADING+e.body.roll;
-  const result=solveHandle(r,rot,this.pose.ribbons[ribbon],1,e.body.scale,index,{x,y});this.pose.ribbons[ribbon]=result.controls;this.ikError=result.error;
- }
- update(dt,e,instant=false){
-  const p=this.pose,c=this.current,b=e.body,rate=instant?1:1-Math.exp(-dt*14);
-  for(const k of Object.keys(RIG_CHANNELS))c[k]=mix(c[k],p[k],rate);
-  for(let i=0;i<4;i++)for(const k of Object.keys(RIBBON_CHANNELS))c.ribbons[i][k]=mix(c.ribbons[i][k],p.ribbons[i][k],rate);
-  this.phase+=dt;
-  const params={...e.params,organicIdle:0,waterCurrent:0,independentTentacles:0,freeTentacles:0,dynamicDepth:0,wave:0};
-  if(this.drive&&(this.target||Math.hypot(b.vx,b.vy)>1)){
-   e.effectiveParams=Object.assign(e.effectiveParams,params);e.behavior.p=e.effectiveParams;
-   e.behavior.target=this.target;e.behavior.mode=this.target?'swim':'idle';e.behavior.update(dt,e.cycle);this.target=e.behavior.target;
-  }else{b.vx=b.vy=b.omega=b.turnLag=b.effort=0;e.cycle.squeeze=0;}
-  b.scale=b.baseScale;b.yaw=c.yaw*c.blend;b.pitch=c.pitch*c.blend;b.roll=c.roll*RAD*c.blend;b.calm=1;
-  const stretch=c.stretch*c.blend;b.clipShape={sx:1/(1+stretch),sy:1+stretch};
-  delete b.deformation;delete b.breathing;
-  e.effectiveParams.clipGesture={gazeX:c.gazeX*c.blend,gazeY:c.gazeY*c.blend,blink:c.blink*c.blend};
-  e.exact=false;
-  const rot=b.angle-REST_HEADING+b.roll,speed=Math.hypot(b.vx,b.vy);
-  for(let i=0;i<4;i++){
-   const r=e.rigs[i];r.targets(b,e.cycle,params,0,0,true,0);
-   // targets(exact=false) shares the exact same head squash/roll transform.
-   r.targets(b,e.cycle,params,0,0,false,0);
-   const root=r.points[0],controls=c.ribbons[i],motion=wrap(Math.atan2(-b.vy,-b.vx)-(r.angles.at(-1)+rot)),trail=clamp(motion,-1.8,1.8)*smooth(speed/110)*c.physics*.65;
-   const neutral=Object.values(controls).every(v=>Math.abs(v*c.blend)<1e-8)&&Math.abs(trail)<1e-8&&Math.abs(rot)<1e-8;
-   const target=neutral?r.angles.slice():desiredAngles(r,rot,controls,c.blend,trail,.07*c.physics*smooth(speed/45)*Math.sin(this.phase*5-i*.9));
-   const state=this.memory[i]??(this.memory[i]=target.map(a=>({a,v:0})));
-   root.x=root.ox=root.tx;root.y=root.oy=root.ty;
-   let a=Math.atan2(root.y-r.collar.y,root.x-r.collar.x),d=0;
-   for(let j=1;j<r.points.length;j++){
-    const m=state[j-1],goal=target[j-1],u=j/r.lengths.length,old=m.a;
-    if(instant||c.physics<.001){m.a=goal;m.v=0;}
-    else{const hz=mix(19,7.5-1.5*u,c.physics);m.v+=(wrap(goal-m.a)*hz*hz-2*hz*m.v)*dt;m.a+=m.v*dt;}
-    const natural=neutral&&Math.abs(wrap(m.a-goal))<1e-6;
-    if(natural){m.a=goal;d=wrap(m.a-a);}else{d=constrainAngle(r,j,a,d,m.a);const constrained=a+d;if(Math.abs(wrap(constrained-m.a))>.025)m.v*=.35;m.a=constrained;}
-    const prev=r.points[j-1],q=r.points[j],len=r.lengths[j-1]*b.scale;
-    q.ox=q.x;q.oy=q.y;q.x=prev.x+Math.cos(m.a)*len;q.y=prev.y+Math.sin(m.a)*len;q.tx=q.x;q.ty=q.y;a=m.a;
-   }
-  }
- }
-}
-return { RIG_CHANNELS, RIBBON_CHANNELS, PRESETS, neutralPose, posePreset, desiredAngles, endpoint, solveHandle, RigLab };
 })();
 
 modules["deklet"] = (()=>{
@@ -1378,91 +248,42 @@ const { Body, Behavior, SwimCycle } = modules["physics"];
 const { RibbonRig } = modules["ribbon-rig"];
 const { FeatureManager } = modules["feature-manager"];
 const { FEATURE_DEFINITIONS } = modules["feature-definitions"];
-const { SoftBody } = modules["soft-body"];
-const { AutoBlink } = modules["auto-blink"];
-const { EyeTracking } = modules["eye-tracking"];
-const { EyeExpressions, EYE_EXPRESSIONS } = modules["eye-expressions"];
-const { EmotiveOverlays } = modules["emotive-overlays"];
-const { Anticipation } = modules["anticipation"];
-const { AutonomousMovement } = modules["autonomous-movement"];
-const { Breathing } = modules["breathing"];
-const { AnimationPlayer } = modules["animation-player"];
-const { ANIMATION_CLIPS, getAnimation } = modules["animation-registry"];
-const { LOGO_CLIPS, getLogo, LogoMotion } = modules["logo-motion"];
-const { RigLab } = modules["rig-lab"];
 
 const CHARACTER_SCALE=Object.freeze({min:.5,max:2,default:1,step:.01});
 
 class Deklet {constructor(canvas){this.characterScale=CHARACTER_SCALE.default;this.params={...DEFAULTS};this.features=new FeatureManager(FEATURE_DEFINITIONS,this.params);this.effectiveParams={...this.params};this.appearance=new Appearance();this.renderer=new Renderer(canvas,this.appearance);this.body=new Body(0,0,.85);this.cycle=new SwimCycle();this.rigs=RIBBONS.map(r=>new RibbonRig(r));this.behavior=new Behavior(this.body,this.effectiveParams);this.time=0;this.exact=false;this.running=true;this.acc=0;this.fps=60;this.last=0;this.ready=this.appearance.ready;this.resize(canvas.clientWidth,canvas.clientHeight,true);this.restoreOriginalPose();this.exact=false;this.ready.then(()=>requestAnimationFrame(this.frame.bind(this)));}
- resize(w,h,first=false){let oldW=this.renderer.w,oldH=this.renderer.h;this.renderer.resize(w,h);let s=clamp(Math.min(w/650,h/520),.50,1.03)*.86;this.body.baseScale=s;if(first){this.body.x=w*.52;this.body.y=h*.38;this.body.scale=s;}else{let dx=(w-oldW)*.5,dy=(h-oldH)*.5;this.body.x+=dx;this.body.y+=dy;this.behavior.idleMotion.shift(dx,dy);this.animation?.shift(dx,dy);for(let r of this.rigs)for(let q of r.points){q.x+=dx;q.ox+=dx;q.y+=dy;q.oy+=dy;}}if(this.logoMotion?.clip)this.logoMotion.update(0,this);if(this.rigLab?.active)this.rigLab.update(0,this,true);}
- swimTo(x,y){if(!Number.isFinite(x+y))return this;this.stopAnimation();this.exact=false;this.autonomousMovement.manual();this.behavior.target={x,y};this.behavior.mode='swim';this.behavior.angleTarget=null;return this;}
- turnTo(angle){if(!Number.isFinite(angle))return this;this.stopAnimation();this.exact=false;this.autonomousMovement.manual(true);this.behavior.target=null;this.behavior.mode='idle';this.behavior.angleTarget=angle;return this;}
- lookAt(x,y){if(!Number.isFinite(x)||!Number.isFinite(y))return this;this.exact=false;this.behavior.lookTarget={x,y};return this;}
- clearLook(){this.behavior.lookTarget=null;return this;}
- setEyeExpression(name){const index=EYE_EXPRESSIONS.indexOf(name);if(index<0)throw new RangeError('Unknown eye expression: '+name);this.features.setParameter('eyeExpressions','expression',index);return this;}
- getEyeExpression(){return EYE_EXPRESSIONS[this.features.getParameter('eyeExpressions','expression')];}
+ resize(w,h,first=false){let oldW=this.renderer.w,oldH=this.renderer.h;this.renderer.resize(w,h);let s=clamp(Math.min(w/650,h/520),.50,1.03)*.86;this.body.baseScale=s;if(first){this.body.x=w*.52;this.body.y=h*.38;this.body.scale=s;}else{let dx=(w-oldW)*.5,dy=(h-oldH)*.5;this.body.x+=dx;this.body.y+=dy;for(let r of this.rigs)for(let q of r.points){q.x+=dx;q.ox+=dx;q.y+=dy;q.oy+=dy;}}}
+ swimTo(x,y){if(!Number.isFinite(x+y))return this;this.exact=false;this.behavior.target={x,y};this.behavior.mode='swim';this.behavior.angleTarget=null;return this;}
+ turnTo(angle){if(!Number.isFinite(angle))return this;this.exact=false;this.behavior.target=null;this.behavior.mode='idle';this.behavior.angleTarget=angle;return this;}
+ lookAt(x,y){this.exact=false;this.behavior.lookTarget={x,y};return this;}
  setColor(value){this.appearance.setColor(value);return this;}
  setSpeed(v){this.params.speed=clamp(Number(v)||1,.25,2.5);return this;}
  setDepth(v){this.exact=false;this.body.depth=clamp(Number(v)||0,-1,1);return this;}
- stop(){this.stopAnimation();this.exact=false;this.autonomousMovement.manual(true);this.behavior.mode='idle';this.behavior.target=null;this.behavior.angleTarget=null;return this;}
- idle(){this.stop();this.autonomousMovement.manual(false);return this;}
+ stop(){this.exact=false;this.behavior.mode='idle';this.behavior.target=null;this.behavior.angleTarget=null;return this;}
+ idle(){return this.stop();}
  settle(){this.stop();this.behavior.mode='settle';return this;}
- restoreOriginalPose(){this.rigLab??=new RigLab();this.rigLab.exit(this);this.logoMotion??=new LogoMotion();this.logoMotion.clear();this.animation??=new AnimationPlayer();this.animation.clear();this.animation.events=[];delete this.body.clipShape;this.effectiveParams.clipGesture=null;this.breathing??=new Breathing();this.breathing.reset(this.body);this.autonomousMovement??=new AutonomousMovement();this.autonomousMovement.reset(true);this.autonomousMovement.wasEnabled=this.features.isEnabled('autonomousMovement');this.anticipation??=new Anticipation();this.anticipation.reset();this.emotiveOverlays??=new EmotiveOverlays();this.emotiveOverlays.reset();this.eyeExpressions??=new EyeExpressions();this.eyeExpressions.reset();this.features.setParameter('eyeExpressions','expression',0);this.eyeTracking??=new EyeTracking();this.eyeTracking.reset();this.autoBlink??=new AutoBlink();this.autoBlink.reset();this.behavior.idleMotion.reset();this.softBody??=new SoftBody();this.softBody.reset(this.body);let b=this.body;b.vx=b.vy=b.omega=b.yaw=b.pitch=b.roll=b.turnLag=b.effort=0;b.angle=REST_HEADING;b.depth=0;b.calm=1;b.scale=b.baseScale;this.behavior.target=this.behavior.angleTarget=this.behavior.lookTarget=null;this.behavior.mode='idle';this.cycle.phase=.02;this.cycle.squeeze=0;this.exact=true;for(let r of this.rigs){r.targets(b,this.cycle,this.params,0,0,true);r.reset();}return this;}
- listAnimations(){return [...ANIMATION_CLIPS,...LOGO_CLIPS].map(c=>({id:c.id,names:c.names,duration:c.duration,intent:c.intent,group:c.group??'character'}));}
- playAnimation(id,{speed=this.animation.speed,repeat=false}={}){this.rigLab?.exit(this);const logo=getLogo(id);if(logo){this.animation.clear();this.animation.events=[];this.effectiveParams.clipGesture=null;this.behavior.target=this.behavior.angleTarget=null;this.behavior.mode='idle';this.autonomousMovement.manual(true);this.running=true;this.logoMotion.play(logo,{speed,repeat});this.logoMotion.update(0,this);return this;}const clip=getAnimation(id);this.stopLogoMotion();this.logoMotion.drainEvents();this.exact=false;this.running=true;this.behavior.target=this.behavior.angleTarget=null;this.behavior.mode='idle';this.autonomousMovement.manual(true);this.animation.setSpeed(speed);this.animation.repeat=Boolean(repeat);this.animation.play(clip,this.body,this.renderer?.w??800,this.renderer?.h??600,this.characterScale??1);return this;}
- stopLogoMotion(){if(this.logoMotion?.clip){this.logoMotion.stop();this.exact=false;const b=this.body;b.x=clamp(b.x,0,this.renderer.w);b.y=clamp(b.y,0,this.renderer.h);b.scale=b.baseScale;b.vx=b.vy=b.omega=0;b.angle=REST_HEADING;delete b.clipShape;this.softBody.reset(b);this.breathing.reset(b);this.behavior.idleMotion.reset();for(const r of this.rigs){r.targets(b,this.cycle,this.params,0,0,true);r.reset();}}return this;}
- stopAnimation(){this.rigLab?.exit(this);this.stopLogoMotion();this.animation?.stop();return this;}
- pauseAnimation(value=true){if(this.logoMotion?.active){this.logoMotion.paused=Boolean(value);return this;}if(this.animation.clip)this.animation.paused=Boolean(value);return this;}
- seekAnimation(time){if(this.logoMotion?.clip){this.logoMotion.seek(time);this.logoMotion.update(0,this);return this;}this.animation.seek(time);if(!this.running&&this.animation.pendingSeek)this.update(FIXED);return this;}
- setAnimationSpeed(v){this.logoMotion?.setSpeed(v);this.animation.setSpeed(v);return this;}
- setAnimationRepeat(v){if(this.logoMotion)this.logoMotion.repeat=Boolean(v);this.animation.repeat=Boolean(v);return this;}
- getAnimationState(){return this.logoMotion?.clip?this.logoMotion.state():this.animation.state();}
- drainAnimationEvents(){return [...this.animation.drainEvents(),...(this.logoMotion?.drainEvents()??[])];}
- enterRigLab(){if(this.rigLab.active)return this;this.stopAnimation();this.animation.clear();this.animation.events=[];this.logoMotion.clear();this.autonomousMovement.manual(true);this.running=true;this.rigLab.enter(this);return this;}
- exitRigLab(){if(this.rigLab.active){this.rigLab.exit(this);this.restoreOriginalPose();}return this;}
+ restoreOriginalPose(){let b=this.body;b.vx=b.vy=b.omega=b.yaw=b.pitch=b.roll=b.turnLag=b.effort=0;b.angle=REST_HEADING;b.depth=0;b.calm=1;b.scale=b.baseScale;this.behavior.target=this.behavior.angleTarget=this.behavior.lookTarget=null;this.behavior.mode='idle';this.cycle.phase=.02;this.cycle.squeeze=0;this.exact=true;for(let r of this.rigs){r.targets(b,this.cycle,this.params,0,0,true);r.reset();}return this;}
  getColor(){return this.appearance.color;}
  onColorChange(listener){this.appearance.onColorChange=listener;return this;}
  getParameter(key){return this.params[key];}
  setParameter(key,value){if(Object.hasOwn(DEFAULTS,key)&&Number.isFinite(value))this.params[key]=value;return this;}
  // Visual size is independent of the simulation scale and viewport size.
- setCharacterScale(value){if(Number.isFinite(value))this.characterScale=clamp(value,CHARACTER_SCALE.min,CHARACTER_SCALE.max);if(this.logoMotion?.clip)this.logoMotion.update(0,this);return this;}
+ setCharacterScale(value){if(Number.isFinite(value))this.characterScale=clamp(value,CHARACTER_SCALE.min,CHARACTER_SCALE.max);return this;}
  getCharacterScale(){return this.characterScale;}
  getSize(){return {width:this.renderer.w,height:this.renderer.h};}
- isAutonomousSwimming(){return Boolean(this.autonomousMovement.owner&&this.behavior.target===this.autonomousMovement.owner);}
  setRunning(value){this.running=Boolean(value);return this;}
  isRunning(){return this.running;}
  setDebug(value){this.renderer.debug=Boolean(value);return this;}
  getState(){const b=this.body;let max=0;for(const r of this.rigs)for(let i=1;i<=N;i++){const a=r.points[i-1],q=r.points[i],l=r.lengths[i-1]*b.scale;max=Math.max(max,Math.abs(Math.hypot(q.x-a.x,q.y-a.y)-l)/l);}return {fps:this.fps,exact:this.exact,running:this.running,mode:this.behavior.mode,phase:this.cycle.label,phaseProgress:this.cycle.phase,speed:Math.hypot(b.vx,b.vy),maxLinkError:max};}
  update(dt){
-  if(this.rigLab?.active){this.rigLab.update(dt,this);return;}
-  if(this.logoMotion?.clip){if(!this.logoMotion.paused||this.logoMotion.pendingSeek)this.logoMotion.update(dt,this);return;}
-  if(this.exact||this.animation.paused&&!this.animation.pendingSeek)return;
+  if(this.exact)return;
   this.features.advance(dt);
   // Preserve the public base parameters; only simulation consumers see weighted values.
   const p=Object.assign(this.effectiveParams,this.params);
   p.contraction*=this.features.weight('bellContraction');
   p.wave*=this.features.weight('tentacleWave');
-  p.freeTentacles=this.features.weight('freeTentacles')*this.features.getParameter('freeTentacles','intensity');
-  p.organicIdle=this.features.weight('organicIdle')*this.features.getParameter('organicIdle','intensity');
-  p.independentTentacles=this.features.weight('independentTentacles')*this.features.getParameter('independentTentacles','intensity');
-  p.waterCurrent=this.features.weight('waterCurrent')*this.features.getParameter('waterCurrent','intensity');
-  p.organicPropulsion=this.features.weight('organicPropulsion')*this.features.getParameter('organicPropulsion','intensity');
-  p.softBody=this.features.weight('softBody')*this.features.getParameter('softBody','intensity');
-  p.dynamicDepth=this.features.weight('dynamicDepth')*this.features.getParameter('dynamicDepth','intensity');
-  const previousVx=this.body.vx,previousVy=this.body.vy;
-  this.time+=dt;p.currentTime=this.time;
-  const anim=this.animation.advance(dt);delete this.body.clipShape;p.clipGesture=null;const previousPose=anim?{x:this.body.x,y:this.body.y,angle:this.body.angle}:null;
-  if(!this.animation.active&&!anim)this.autonomousMovement.update(dt,this.behavior,this.features.isEnabled('autonomousMovement'),this.features.getParameter('autonomousMovement','activity'),this.renderer?.w??0,this.renderer?.h??0,this.getCharacterScale()??1);
-  p.anticipationDrive=this.anticipation.update(dt,this.body,this.behavior.mode==='swim'?this.behavior.target:null,this.features.weight('anticipation'),this.features.getParameter('anticipation','intensity'));
-  this.behavior.update(dt,this.cycle);
-  if(anim){this.animation.apply(this.body,anim,dt,previousPose);p.clipGesture=anim.pose;if(!anim.release){this.body.yaw=clamp(Math.sin(this.body.angle-REST_HEADING)*.85,-1,1);this.body.roll=0;this.body.turnLag=0;}}
-  this.softBody.update(dt,this.body,previousVx,previousVy,p.softBody);
-  this.breathing.update(dt,this.body,this.behavior.mode==='idle'&&this.behavior.angleTarget===null,this.features.weight('breathing'),this.features.getParameter('breathing','intensity'),this.features.getParameter('breathing','rate'));
-  this.autoBlink.update(dt,this.features.weight('autoBlink'),this.features.getParameter('autoBlink','rate'));
-  this.eyeTracking.update(dt,this.body,this.behavior.lookTarget??this.behavior.target,this.features.weight('eyeTracking'),this.features.getParameter('eyeTracking','intensity'));
-  this.eyeExpressions.update(dt,anim?.pose.expression??this.features.getParameter('eyeExpressions','expression'),this.features.weight('eyeExpressions'),this.features.getParameter('eyeExpressions','intensity'));
-  this.emotiveOverlays.update(dt,anim?.pose.expression??this.features.getParameter('eyeExpressions','expression'),this.features.weight('emotiveOverlays'),this.features.getParameter('emotiveOverlays','intensity'),this.features.getParameter('emotiveOverlays','style'));
-  for(const r of this.rigs){r.targets(this.body,this.cycle,p,this.time,this.body.effort,false,dt);if(anim?.seek){r.reset();r.step(dt,this.body,p);}else r.step(dt,this.body,p);}
+  this.time+=dt;this.behavior.update(dt,this.cycle);
+  for(const r of this.rigs){r.targets(this.body,this.cycle,p,this.time,this.body.effort);r.step(dt,this.body,p);}
  }
  frame(now){if(!this.last)this.last=now;let dt=clamp((now-this.last)/1000,0,.05);this.last=now;if(dt>0)this.fps=mix(this.fps,1/dt,.05);if(this.running){this.acc+=dt;while(this.acc>=FIXED){this.update(FIXED);this.acc-=FIXED;}}this.renderer.draw(this);requestAnimationFrame(this.frame.bind(this));}}
 return { Deklet, CHARACTER_SCALE };
@@ -1472,62 +293,6 @@ modules["i18n"] = (()=>{
 // UI translation tokens. Add the same keys to every supported locale.
 const TRANSLATIONS=Object.freeze({
   "en": {
-    "riglab.title": "Rig Lab",
-    "riglab.enter": "Enter Rig Lab",
-    "riglab.exit": "Exit Rig Lab",
-    "riglab.neutral": "Neutral",
-    "riglab.inactive": "Inactive · use controls to enter",
-    "riglab.active": "RIG LAB",
-    "riglab.preset": "Pose preset",
-    "riglab.head": "Head & eyes",
-    "riglab.headNote": "Original sprite · limited 2.5D view",
-    "riglab.ribbon": "Ribbon controls",
-    "riglab.ribbon0": "Shadow ribbon",
-    "riglab.ribbon1": "Left ribbon",
-    "riglab.ribbon2": "Middle ribbon",
-    "riglab.ribbon3": "Right ribbon",
-    "riglab.dragHint": "Drag a middle or tip handle on the canvas.",
-    "riglab.ikError": "IK target error",
-    "riglab.motion": "Pose blend & motion",
-    "riglab.handles": "Show handles",
-    "riglab.drive": "Swim test (click the stage)",
-    "riglab.yaw": "Yaw",
-    "riglab.pitch": "Pitch",
-    "riglab.roll": "Roll (°)",
-    "riglab.stretch": "Squash / stretch",
-    "riglab.gazeX": "Gaze X",
-    "riglab.gazeY": "Gaze Y",
-    "riglab.blink": "Blink",
-    "riglab.blend": "Pose blend",
-    "riglab.physics": "Inertia",
-    "riglab.root": "Root bend (°)",
-    "riglab.middle": "Middle bend (°)",
-    "riglab.tip": "Tip bend (°)",
-    "riglab.pose.neutral": "Neutral",
-    "riglab.pose.wave": "Wave",
-    "riglab.pose.gather": "Gather",
-    "riglab.pose.reach": "Reach",
-    "riglab.pose.celebrate": "Celebrate",
-    "logo.prefix": "Logo",
-    "logo.playAll": "Play logo motions",
-    "animations": "Animation library",
-    "animation.choose": "Choose animation",
-    "animation.timeline": "Animation timeline",
-    "animation.play": "Play",
-    "animation.stop": "Stop",
-    "animation.replay": "Replay",
-    "animation.previous": "Previous",
-    "animation.next": "Next",
-    "animation.speed": "Playback speed",
-    "animation.repeat": "Repeat",
-    "animation.playAll": "Play all",
-    "animation.stopAll": "Stop sequence",
-    "animation.ready": "Ready",
-    "animation.playing": "Playing",
-    "animation.paused": "Paused",
-    "animation.finished": "Finished",
-    "animation.sequence": "Sequence: {current} of {total}",
-    "state.animation": "ANIMATION PLAYBACK",
     "title": "Deklet — Motion Lab",
     "lab": "Motion Lab",
     "subtitle": "Procedural character engine · 2.5D",
@@ -1542,32 +307,6 @@ const TRANSLATIONS=Object.freeze({
     "features": "Features",
     "feature.bellContraction": "Bell contraction",
     "feature.tentacleWave": "Tentacle wave",
-    "feature.freeTentacles": "Free tentacles",
-    "feature.organicIdle": "Organic idle",
-    "feature.independentTentacles": "Independent tentacles",
-    "feature.waterCurrent": "Water current",
-    "feature.organicPropulsion": "Organic propulsion",
-    "feature.softBody": "Soft body",
-    "feature.dynamicDepth": "Dynamic depth",
-    "feature.autoBlink": "Auto blink",
-    "feature.eyeTracking": "Eye tracking",
-    "feature.eyeExpressions": "Eye expressions",
-    "feature.emotiveOverlays": "Emotive overlays",
-    "feature.anticipation": "Anticipation",
-    "feature.autonomousMovement": "Autonomous movement",
-    "feature.breathing": "Breathing",
-    "feature.breathingRate": "Breathing rate",
-    "feature.activity": "Activity level",
-    "feature.overlayStyle": "Overlay style",
-    "overlay.minimal": "Minimal",
-    "overlay.playful": "Playful",
-    "feature.expression": "Expression",
-    "expression.neutral": "Neutral",
-    "expression.happy": "Happy",
-    "expression.surprised": "Surprised",
-    "expression.tired": "Tired",
-    "expression.curious": "Curious",
-    "feature.blinkRate": "Blink frequency",
     "feature.intensity": "Intensity",
     "settings": "Settings",
     "collapseSections": "Collapse all",
@@ -1625,62 +364,6 @@ const TRANSLATIONS=Object.freeze({
     "color.Indigo": "Indigo"
   },
   "fa": {
-    "riglab.title": "آزمایشگاه ریگ",
-    "riglab.enter": "ورود به ریگ",
-    "riglab.exit": "خروج از ریگ",
-    "riglab.neutral": "ژست مرجع",
-    "riglab.inactive": "غیرفعال · با کنترل‌ها وارد شوید",
-    "riglab.active": "آزمایشگاه ریگ",
-    "riglab.preset": "ژست آماده",
-    "riglab.head": "سر و چشم‌ها",
-    "riglab.headNote": "تصویر اصلی · پرسپکتیو محدود ۲٫۵بعدی",
-    "riglab.ribbon": "کنترل شاخک",
-    "riglab.ribbon0": "شاخک پشتی",
-    "riglab.ribbon1": "شاخک چپ",
-    "riglab.ribbon2": "شاخک میانی",
-    "riglab.ribbon3": "شاخک راست",
-    "riglab.dragHint": "نقطه میانی یا نوک شاخک را روی بوم بکشید.",
-    "riglab.ikError": "خطای رسیدن به هدف",
-    "riglab.motion": "ترکیب ژست و حرکت",
-    "riglab.handles": "نمایش دستگیره‌ها",
-    "riglab.drive": "آزمایش شنا (کلیک روی بوم)",
-    "riglab.yaw": "چرخش افقی",
-    "riglab.pitch": "چرخش عمودی",
-    "riglab.roll": "چرخش محوری (درجه)",
-    "riglab.stretch": "فشردگی و کشیدگی",
-    "riglab.gazeX": "نگاه افقی",
-    "riglab.gazeY": "نگاه عمودی",
-    "riglab.blink": "پلک",
-    "riglab.blend": "ترکیب ژست",
-    "riglab.physics": "اینرسی",
-    "riglab.root": "خم ریشه (درجه)",
-    "riglab.middle": "خم میانه (درجه)",
-    "riglab.tip": "خم نوک (درجه)",
-    "riglab.pose.neutral": "مرجع",
-    "riglab.pose.wave": "سلام",
-    "riglab.pose.gather": "جمع شدن",
-    "riglab.pose.reach": "دست دراز کردن",
-    "riglab.pose.celebrate": "شادی",
-    "logo.prefix": "لوگوموشن",
-    "logo.playAll": "اجرای سه لوگوموشن",
-    "animations": "کتابخانه انیمیشن",
-    "animation.choose": "انتخاب انیمیشن",
-    "animation.timeline": "نوار زمان انیمیشن",
-    "animation.play": "پخش",
-    "animation.stop": "توقف",
-    "animation.replay": "اجرای دوباره",
-    "animation.previous": "قبلی",
-    "animation.next": "بعدی",
-    "animation.speed": "سرعت پخش",
-    "animation.repeat": "تکرار",
-    "animation.playAll": "اجرای همه",
-    "animation.stopAll": "توقف اجرای همه",
-    "animation.ready": "آماده",
-    "animation.playing": "در حال پخش",
-    "animation.paused": "مکث",
-    "animation.finished": "پایان اجرا",
-    "animation.sequence": "اجرای {current} از {total}",
-    "state.animation": "در حال اجرای انیمیشن",
     "title": "دکلت — آزمایشگاه حرکت",
     "lab": "آزمایشگاه حرکت",
     "subtitle": "موتور انیمیشن رویه‌ای کاراکتر · ۲٫۵ بعدی",
@@ -1695,32 +378,6 @@ const TRANSLATIONS=Object.freeze({
     "features": "قابلیت‌ها",
     "feature.bellContraction": "انقباض سر",
     "feature.tentacleWave": "موج شاخک‌ها",
-    "feature.freeTentacles": "حرکت آزاد شاخک‌ها",
-    "feature.organicIdle": "شناوری طبیعی بدن",
-    "feature.independentTentacles": "حرکت مستقل شاخک‌ها",
-    "feature.waterCurrent": "جریان آب",
-    "feature.organicPropulsion": "پیشرانش طبیعی",
-    "feature.softBody": "انعطاف ژله‌ای سر",
-    "feature.dynamicDepth": "عمق پویای شاخک‌ها",
-    "feature.autoBlink": "پلک زدن خودکار",
-    "feature.eyeTracking": "دنبال کردن هدف با چشم",
-    "feature.eyeExpressions": "حالت‌های چشم",
-    "feature.emotiveOverlays": "المان‌های احساسی",
-    "feature.anticipation": "آمادگی پیش از حرکت",
-    "feature.autonomousMovement": "شنای خودمختار",
-    "feature.breathing": "تنفس طبیعی",
-    "feature.breathingRate": "سرعت تنفس",
-    "feature.activity": "میزان فعالیت",
-    "feature.overlayStyle": "سبک المان‌ها",
-    "overlay.minimal": "مینیمال",
-    "overlay.playful": "بازیگوش",
-    "feature.expression": "حالت چشم",
-    "expression.neutral": "عادی",
-    "expression.happy": "شاد",
-    "expression.surprised": "متعجب",
-    "expression.tired": "خسته",
-    "expression.curious": "کنجکاو",
-    "feature.blinkRate": "تعداد پلک زدن",
     "feature.intensity": "شدت",
     "settings": "تنظیمات",
     "collapseSections": "بستن همه",
@@ -1784,59 +441,12 @@ function translate(locale,key,values={}){const token=TRANSLATIONS[normalizeLocal
 return { TRANSLATIONS, LOCALES, normalizeLocale, translate };
 })();
 
-modules["rig-lab-ui"] = (()=>{
-const { RIG_CHANNELS, RIBBON_CHANNELS, PRESETS } = modules["rig-lab"];
-// All controls and handle dragging are live; never mutate the normal feature
-// manager or animation registry. The lab can be closed without changing presets.
-function mountRigLab(engine,canvas,$,t,onEnter){
- const r=engine.rigLab,fields=[],selector=$('rigRibbon'),preset=$('rigPreset');
- for(const name of Object.keys(PRESETS)){const o=document.createElement('option');o.value=name;o.dataset.i18n='riglab.pose.'+name;o.textContent=t(o.dataset.i18n);preset.append(o);}
- for(let i=0;i<4;i++){const o=document.createElement('option');o.value=String(i);o.dataset.i18n='riglab.ribbon'+i;o.textContent=t(o.dataset.i18n);selector.append(o);}selector.value=String(r.selected);
- function add(parent,key,bounds,read,write,step){
-  const row=document.createElement('div');row.className='control';
-  const label=document.createElement('label'),name=document.createElement('span'),out=document.createElement('output'),input=document.createElement('input');
-  name.dataset.i18n='riglab.'+key;name.textContent=t(name.dataset.i18n);input.id='riglab-'+key;label.htmlFor=input.id;input.type='range';input.min=bounds[0];input.max=bounds[1];input.step=step;label.append(name,out);row.append(label,input);$(parent).append(row);
-  input.oninput=()=>{activate();write(Number(input.value));preset.value='';refresh();};fields.push({input,out,read,step});
- }
- function activate(){if(!r.active){onEnter();engine.enterRigLab();}engine.setRunning(true);}
- for(const [k,bounds] of Object.entries(RIG_CHANNELS))add(['blend','physics'].includes(k)?'rigBlendControls':'rigHeadControls',k,bounds,()=>r.pose[k],v=>r.set(k,v),k==='roll'?1:.01);
- for(const [k,bounds] of Object.entries(RIBBON_CHANNELS))add('rigRibbonControls',k,bounds,()=>r.pose.ribbons[r.selected][k],v=>r.setRibbon(r.selected,k,v),1);
- $('rigEnter').onclick=()=>{if(r.active)engine.exitRigLab();else activate();refresh();};
- $('rigNeutral').onclick=()=>{activate();r.preset('neutral');preset.value='neutral';refresh();};
- preset.onchange=()=>{activate();if(Object.hasOwn(PRESETS,preset.value))r.preset(preset.value);refresh();};
- selector.onchange=()=>{r.selected=Number(selector.value);refresh();};
- $('rigDrive').onchange=()=>{activate();r.setDrive($('rigDrive').checked);refresh();};
- $('rigHandles').onchange=()=>{r.showHandles=$('rigHandles').checked;refresh();};
- let drag=null;
- const point=e=>{const rect=canvas.getBoundingClientRect(),x=e.clientX-rect.left,y=e.clientY-rect.top,b=engine.body,s=engine.getCharacterScale();return {x,y,wx:b.x+(x-b.x)/s,wy:b.y+(y-b.y)/s};};
- function pointerDown(e){
-  if(!r.active)return false;
-  const p=point(e),s=engine.getCharacterScale();let best=null,distance=14;
-  if(r.showHandles)for(const h of r.handles(engine)){const d=Math.hypot(h.x-p.wx,h.y-p.wy)*s;if(d<distance){best=h;distance=d;}}
-  if(best){drag=best;r.selected=best.ribbon;canvas.setPointerCapture?.(e.pointerId);engine.setRunning(true);refresh();}
-  else if(r.drive){r.setTarget(p.x,p.y);engine.setRunning(true);}
-  return true;
- }
- canvas.addEventListener('pointermove',e=>{if(!r.active||!drag)return;const p=point(e);r.drag(engine,drag.ribbon,drag.index,p.wx,p.wy);preset.value='';refresh();});
- function end(){drag=null;}canvas.addEventListener('pointerup',end);canvas.addEventListener('pointercancel',end);canvas.addEventListener('lostpointercapture',end);
- function refresh(){
-  $('rigEnter').textContent=t(r.active?'riglab.exit':'riglab.enter');$('rigDrive').checked=r.drive;$('rigHandles').checked=r.showHandles;selector.value=String(r.selected);
-  $('rigLabStatus').textContent=t(r.active?'riglab.active':'riglab.inactive');
-  $('rigIKError').textContent=r.ikError===null?'—':r.ikError.toFixed(1)+' px';
-  for(const f of fields){const v=f.read();if(Math.abs(Number(f.input.value)-v)>.001)f.input.value=v;f.out.value=v.toFixed(f.step===1?0:2);}
- }
- refresh();return {pointerDown,refresh};
-}
-return { mountRigLab };
-})();
-
 modules["lab"] = (()=>{
 const { DEFAULTS } = modules["core"];
 const { ASSETS } = modules["assets"];
 const { PALETTE } = modules["appearance"];
 const { Deklet, CHARACTER_SCALE } = modules["deklet"];
 const { LOCALES, normalizeLocale, translate } = modules["i18n"];
-const { mountRigLab } = modules["rig-lab-ui"];
 
 const $=id=>document.getElementById(id),canvas=$('canvas'),deklet=new Deklet(canvas);window.deklet=deklet;const swatches=[];
 const LANGUAGE_KEY='deklet.motionLab.language';
@@ -1858,29 +468,22 @@ for(const feature of deklet.features.list()){
  const parameters=[];
  for(const [key,schema] of Object.entries(feature.parameters)){
   const group=document.createElement('div');group.className='control feature-parameter';
-  const row=document.createElement('label'),name=document.createElement('span'),out=document.createElement('output'),input=document.createElement(schema.choices?'select':'input');
+  const row=document.createElement('label'),name=document.createElement('span'),out=document.createElement('output'),input=document.createElement('input');
   name.dataset.i18n=schema.labelKey;name.textContent=t(schema.labelKey);
-  input.id='feature-'+feature.id+'-'+key;row.htmlFor=input.id;
-  if(schema.choices){
-   for(const [index,token] of schema.choices.entries()){const option=document.createElement('option');option.value=String(index);option.dataset.i18n=token;option.textContent=t(token);input.append(option);}
-   input.addEventListener('change',()=>{deklet.features.setParameter(feature.id,key,Number(input.value));syncFeatures();});
-   row.append(name);
-  }else{
-   input.type='range';input.min=schema.min;input.max=schema.max;input.step=schema.step;
-   input.addEventListener('input',()=>{deklet.features.setParameter(feature.id,key,Number(input.value));syncFeatures();});
-   row.append(name,out);
-  }
-  group.append(row,input);card.append(group);parameters.push({key,input,out,group,choices:schema.choices});
+  input.type='range';input.id='feature-'+feature.id+'-'+key;row.htmlFor=input.id;
+  input.min=schema.min;input.max=schema.max;input.step=schema.step;
+  input.addEventListener('input',()=>{deklet.features.setParameter(feature.id,key,Number(input.value));syncFeatures();});
+  row.append(name,out);group.append(row,input);card.append(group);parameters.push({key,input,out,group});
  }
  $('featureControls').append(card);featureControls.push({id:feature.id,toggle,parameters});
 }
 function syncFeatures(){
  for(const {id,toggle,parameters} of featureControls){
   const state=deklet.features.get(id);toggle.checked=state.enabled;
-  for(const {key,input,out,group,choices} of parameters){
+  for(const {key,input,out,group} of parameters){
    const value=state.parameters[key];
    if(Number(input.value)!==value)input.value=value;
-   if(!choices)out.value=value.toFixed(2);input.disabled=!state.enabled;group.classList.toggle('inactive',!state.enabled);
+   out.value=value.toFixed(2);input.disabled=!state.enabled;group.classList.toggle('inactive',!state.enabled);
   }
  }
 }
@@ -1893,55 +496,8 @@ syncCharacterSize();
 function reset(){deklet.features.reset();syncFeatures();deklet.setCharacterScale(CHARACTER_SCALE.default);syncCharacterSize();deklet.setColor("Lilac");for(let k in DEFAULTS){deklet.setParameter(k,DEFAULTS[k]);if(inputs[k]){inputs[k].input.value=DEFAULTS[k];inputs[k].out.value=DEFAULTS[k].toFixed(2)}}}
 new ResizeObserver(()=>{let r=canvas.getBoundingClientRect();const size=deklet.getSize();if(Math.abs(r.width-size.width)>1||Math.abs(r.height-size.height)>1)deklet.resize(r.width,r.height)}).observe($('stage'));
 let demo=false,step=0,lastDemo=0;function nextDemo(){let {width:w,height:h}=deklet.getSize(),targets=[[.73,.31],[.73,.70],[.28,.69],[.27,.29],[.51,.39]];let v=targets[step++%targets.length];deklet.swimTo(w*v[0],h*v[1]);lastDemo=performance.now();}function endDemo(){demo=false;$('demo').textContent=t('demo');}
-// Animation UI is registry-driven. No clip IDs or choreography in the inspector.
-const clips=deklet.listAnimations(),choice=$('animationChoice'),timeline=$('animationTimeline');
-let sequence=null,finished=false;
-const logoIndices=clips.map((c,i)=>c.group==='logo'?i:-1).filter(i=>i>=0);
-const clipName=c=>c.group==='logo'?t('logo.prefix')+' · '+c.names[locale]:c.names[locale];
-for(const c of clips){const option=document.createElement('option');option.value=c.id;option.textContent=clipName(c);choice.append(option);}
-function selectedIndex(){return Math.max(0,clips.findIndex(c=>c.id===choice.value));}
-function translateClips(){for(const option of choice.options){const c=clips.find(x=>x.id===option.value);option.textContent=clipName(c);}}
-function cancelSequence(){sequence=null;finished=false;}
-function startClip(index,all=false){if(!all)cancelSequence();endDemo();const c=clips[index];choice.value=c.id;finished=false;deklet.playAnimation(c.id,{speed:Number($('animationSpeed').value),repeat:!all&&$('animationRepeat').checked});$('pause').textContent=t('pause');syncAnimation();}
-function syncAnimation(){
- const s=deklet.getAnimationState(),playing=s.id!==null,paused=playing&&(s.paused||!deklet.isRunning());
- if(playing&&choice.value!==s.id)choice.value=s.id;
- const selected=clips[selectedIndex()],duration=playing?s.duration:selected.duration,time=playing?s.time:finished?duration:0;
- timeline.max=duration;timeline.value=time;timeline.disabled=!playing&&!s.held;
- $('animationCount').textContent=(selectedIndex()+1)+' / '+clips.length;
- $('animationTime').textContent=time.toFixed(2)+' / '+duration.toFixed(2)+' s';
- $('animationSpeedValue').value=Number($('animationSpeed').value).toFixed(2)+'×';
- $('animationPause').disabled=!playing;$('animationPause').textContent=t(paused?'resume':'pause');
- $('animationStop').disabled=!s.active&&!s.held&&!sequence;$('animationRepeat').disabled=Boolean(sequence);
- $('animationAll').textContent=t(sequence&&!sequence.logos?'animation.stopAll':'animation.playAll');$('logoAll').textContent=t(sequence?.logos?'animation.stopAll':'logo.playAll');
- $('animationStatus').textContent=sequence?t('animation.sequence',{current:sequence.cursor+1,total:sequence.indices.length}):t(playing?(paused?'animation.paused':'animation.playing'):finished?'animation.finished':'animation.ready');
-}
-choice.addEventListener('change',()=>startClip(selectedIndex()));
-$('animationPlay').onclick=()=>startClip(selectedIndex());
-$('animationReplay').onclick=()=>startClip(selectedIndex());
-$('animationPrevious').onclick=()=>startClip((selectedIndex()+clips.length-1)%clips.length);
-$('animationNext').onclick=()=>startClip((selectedIndex()+1)%clips.length);
-$('animationPause').onclick=()=>{const s=deklet.getAnimationState();if(!s.id)return;if(!deklet.isRunning()){deklet.setRunning(true);deklet.pauseAnimation(false);$('pause').textContent=t('pause');}else deklet.pauseAnimation(!s.paused);syncAnimation();};
-$('animationStop').onclick=()=>{cancelSequence();deklet.stopAnimation();syncAnimation();};
-$('animationSpeed').oninput=()=>{deklet.setAnimationSpeed(Number($('animationSpeed').value));syncAnimation();};
-$('animationRepeat').onchange=()=>deklet.setAnimationRepeat($('animationRepeat').checked);
-timeline.oninput=()=>deklet.seekAnimation(Number(timeline.value));
-$('animationAll').onclick=()=>{if(sequence){cancelSequence();deklet.stopAnimation();syncAnimation();return;}sequence={indices:clips.map((_,i)=>i),cursor:0,logos:false};$('animationRepeat').checked=false;startClip(0,true);};
-$('logoAll').onclick=()=>{if(sequence){cancelSequence();deklet.stopAnimation();syncAnimation();return;}sequence={indices:logoIndices,cursor:0,logos:true};$('animationRepeat').checked=false;startClip(logoIndices[0],true);};
-function advanceSequence(){
- const events=deklet.drainAnimationEvents();
- for(const event of events){
-  if(event.type==='stop'){cancelSequence();continue;}
-  if(event.type!=='end')continue;
-  if(sequence&&clips[sequence.indices[sequence.cursor]].id===event.id){if(sequence.cursor+1<sequence.indices.length){sequence.cursor++;startClip(sequence.indices[sequence.cursor],true);}else{sequence=null;finished=true;}}
-  else if(!deklet.getAnimationState().id)finished=true;
- }
- if(sequence&&!deklet.getAnimationState().id&&!events.some(e=>e.type==='end'))cancelSequence();
-}
-
-const rigUI=mountRigLab(deklet,canvas,$,t,()=>{cancelSequence();endDemo();});
-canvas.addEventListener('pointerdown',e=>{if(rigUI.pointerDown(e))return;cancelSequence();endDemo();let r=canvas.getBoundingClientRect();deklet.swimTo(e.clientX-r.left,e.clientY-r.top)});$('demo').onclick=()=>{cancelSequence();if(demo){endDemo();deklet.stop()}else{demo=true;step=0;$('demo').textContent=t('endDemo');nextDemo()}};$('stop').onclick=()=>{cancelSequence();endDemo();deklet.stop()};$('pose').onclick=()=>{cancelSequence();endDemo();deklet.restoreOriginalPose()};$('idle').onclick=()=>{cancelSequence();endDemo();deklet.idle()};$('pause').onclick=()=>{deklet.setRunning(!deklet.isRunning());$('pause').textContent=t(deklet.isRunning()?'pause':'resume')};$('reset').onclick=()=>{cancelSequence();deklet.stopAnimation();reset();};$('rig').onchange=e=>deklet.setDebug(e.target.checked);$('refImage').src=ASSETS.reference;$('referenceToggle').onchange=e=>$('reference').classList.toggle('open',e.target.checked);
-function renderStatus(state=deklet.getState()){rigUI.refresh();syncAnimation();syncFeatures();syncCharacterSize();$('fps').textContent=t('fps',{value:Math.round(state.fps)});$('phase').textContent=t(state.exact?'pose':phaseKeys[state.phase]??'phase.expansion');$('phaseProgress').style.width=(state.exact?0:state.phaseProgress*100)+'%';$('velocity').textContent=Math.round(state.speed);$('error').textContent=(state.maxLinkError*100).toFixed(1)+'%';$('state').textContent=t(deklet.rigLab.active?'riglab.active':state.exact?'state.reference':!state.running||deklet.getAnimationState().paused?'state.paused':deklet.getAnimationState().id?'state.animation':state.mode==='swim'?'state.swim':state.speed>8?'state.glide':'state.idle');}
+canvas.addEventListener('pointerdown',e=>{endDemo();let r=canvas.getBoundingClientRect();deklet.swimTo(e.clientX-r.left,e.clientY-r.top)});$('demo').onclick=()=>{if(demo){endDemo();deklet.stop()}else{demo=true;step=0;$('demo').textContent=t('endDemo');nextDemo()}};$('stop').onclick=()=>{endDemo();deklet.stop()};$('pose').onclick=()=>{endDemo();deklet.restoreOriginalPose()};$('idle').onclick=()=>{endDemo();deklet.idle()};$('pause').onclick=()=>{deklet.setRunning(!deklet.isRunning());$('pause').textContent=t(deklet.isRunning()?'pause':'resume')};$('reset').onclick=reset;$('rig').onchange=e=>deklet.setDebug(e.target.checked);$('refImage').src=ASSETS.reference;$('referenceToggle').onchange=e=>$('reference').classList.toggle('open',e.target.checked);
+function renderStatus(state=deklet.getState()){syncFeatures();syncCharacterSize();$('fps').textContent=t('fps',{value:Math.round(state.fps)});$('phase').textContent=t(state.exact?'pose':phaseKeys[state.phase]??'phase.expansion');$('phaseProgress').style.width=(state.exact?0:state.phaseProgress*100)+'%';$('velocity').textContent=Math.round(state.speed);$('error').textContent=(state.maxLinkError*100).toFixed(1)+'%';$('state').textContent=t(state.exact?'state.reference':!state.running?'state.paused':state.mode==='swim'?'state.swim':state.speed>8?'state.glide':'state.idle');}
 function applyLanguage(value){
  locale=normalizeLocale(value);
  document.documentElement.lang=locale;document.documentElement.dir=LOCALES[locale].dir;
@@ -1950,13 +506,13 @@ function applyLanguage(value){
  document.querySelectorAll('[data-i18n-alt]').forEach(el=>el.setAttribute('alt',t(el.dataset.i18nAlt)));
  $('language').value=locale;
  $('demo').textContent=t(demo?'endDemo':'demo');$('pause').textContent=t(deklet.isRunning()?'pause':'resume');
- translateClips();syncColor(deklet.getColor());renderStatus();
+ syncColor(deklet.getColor());renderStatus();
  try{localStorage.setItem(LANGUAGE_KEY,locale);}catch{}
 }
 $('collapseSections').addEventListener('click',()=>{document.querySelectorAll('.side details.panel').forEach(panel=>{panel.open=false;});});
 $('language').addEventListener('change',e=>applyLanguage(e.target.value));
 applyLanguage(locale);
-setInterval(()=>{advanceSequence();const state=deklet.getState();renderStatus(state);if(demo&&state.running&&(state.mode==='idle'||performance.now()-lastDemo>9000))nextDemo()},150);
+setInterval(()=>{const state=deklet.getState();renderStatus(state);if(demo&&state.running&&(state.mode==='idle'||performance.now()-lastDemo>9000))nextDemo()},150);
 return {  };
 })();
 })();
