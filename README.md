@@ -181,3 +181,7 @@ Stage fitting now preserves the authored motion envelope and gently moves to a f
 Three logo reveals in the Animation Library, with a separate Play logo motions action. See [logo motion choreography and validation](docs/logo-motion.md).
 
 Natural logo-motion revision v0.3.6: tangent-aligned spiral, projected top-view depth approach, and curved curious entrance. See docs/logo-motion.md.
+
+## Rig Lab v0.4.0
+
+Independent head and ribbon controls, constrained handle IK, pose blending, persistent angular inertia, swim testing and five pose presets. [Scope and checks](docs/rig-lab.md).

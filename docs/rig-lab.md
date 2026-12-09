@@ -1,0 +1,7 @@
+# Rig Lab v0.4.0 — foundation, not a choreography release
+
+Existing artwork and 15 clips are retained. Enter Rig Lab via the sidebar or any pose control. Select a ribbon, adjust root/middle/tip curvature, or drag its middle/tip handles. IK is bounded coordinate descent over three curvature zones, not unconstrained per-joint IK. Pose blend mixes the authored gesture with reference. Inertia controls persistent per-link angular springs; length reconstruction and curvature limits preserve the ribbon silhouette. Swim test reuses existing Behavior propulsion; click a destination on the stage. Five test poses are provided. Exit returns to reference pose. No new clips or logo motion changes.
+
+Head yaw/pitch are the original sprite-based limited 2.5D controls, roll is axial; not a new multi-view model. Full top/back view artwork, true eye surface occlusion, collision handling between ribbons/head, unified director migration of old clips, and visual acceptance are future work. IK reports best-effort target error and cannot guarantee a reachable point under all constraints. No new mascot image was invented. 
+
+Validation: 1680 fixed steps across five poses, handle IK and swim test. Maximum segment relative error 7.993605777301127e-15, root error 0, sampled edge reversals 0. IK target error from 65.19 to 22.67 px. Inactive normal swimming exact parity for 600 steps. Ownership transitions exercised. Bundle parses and static translation keys resolved. Full Node runner, real browser rendering and CPU/FPS not yet verified.

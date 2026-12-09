@@ -47,7 +47,20 @@ class Renderer {constructor(canvas,appearance){this.canvas=canvas;this.ctx=canva
   c.fillStyle=tint('#f5dcff');c.globalAlpha*=.82;c.beginPath();c.ellipse(-24,mid-ry*.43,25,Math.max(1,ry*.14),-.32,0,TAU);c.fill();
   c.restore();
  }
- draw(engine){let c=this.ctx,b=engine.body,p=engine.params;c.setTransform(this.dpr,0,0,this.dpr,0,0);c.clearRect(0,0,this.w,this.h);if(engine.logoMotion?.frame){this.drawLogo(engine);return;}if(engine.behavior.target&&!engine.isAutonomousSwimming?.()){let t=engine.behavior.target;c.save();c.strokeStyle='#bba0e58c';c.lineWidth=1;c.beginPath();c.arc(t.x,t.y,8,0,TAU);c.stroke();c.beginPath();c.moveTo(t.x-13,t.y);c.lineTo(t.x-6,t.y);c.moveTo(t.x+6,t.y);c.lineTo(t.x+13,t.y);c.moveTo(t.x,t.y-13);c.lineTo(t.x,t.y-6);c.moveTo(t.x,t.y+6);c.lineTo(t.x,t.y+13);c.stroke();c.restore();}
+ drawRigLab(engine){
+  const c=this.ctx,b=engine.body,p=engine.params,r=engine.rigLab,scale=engine.getCharacterScale();
+  c.save();c.translate(b.x,b.y);c.scale(scale,scale);c.translate(-b.x,-b.y);
+  this.order.length=0;for(const ribbon of engine.rigs)this.order.push(ribbon);this.order.sort((a,b)=>a.depth-b.depth);
+  for(const ribbon of this.order)this.ribbon(ribbon,b,p);
+  this.head(b,engine.cycle,p,null,false,engine.effectiveParams.clipGesture?.blink??0,null,null,null,engine.effectiveParams.clipGesture,1);
+  if(r.showHandles){
+   const ribbon=engine.rigs[r.selected];c.lineWidth=1.4/scale;c.strokeStyle='#b9a0f5';c.setLineDash([3/scale,4/scale]);c.beginPath();ribbon.points.forEach((q,i)=>i?c.lineTo(q.x,q.y):c.moveTo(q.x,q.y));c.stroke();c.setLineDash([]);
+   for(const h of r.handles(engine)){const selected=h.ribbon===r.selected;c.beginPath();c.arc(h.x,h.y,(selected?5.5:3.8)/scale,0,TAU);c.fillStyle=selected?'#e4ff83':'#b9a0f5';c.globalAlpha=selected?1:.62;c.fill();c.strokeStyle='#20182c';c.lineWidth=1.2/scale;c.stroke();}
+  }
+  c.restore();
+  if(r.target){c.save();c.strokeStyle='#b9a0f5';c.lineWidth=1;c.beginPath();c.arc(r.target.x,r.target.y,8,0,TAU);c.stroke();c.restore();}
+ }
+ draw(engine){let c=this.ctx,b=engine.body,p=engine.params;c.setTransform(this.dpr,0,0,this.dpr,0,0);c.clearRect(0,0,this.w,this.h);if(engine.rigLab?.active){this.drawRigLab(engine);return;}if(engine.logoMotion?.frame){this.drawLogo(engine);return;}if(engine.behavior.target&&!engine.isAutonomousSwimming?.()){let t=engine.behavior.target;c.save();c.strokeStyle='#bba0e58c';c.lineWidth=1;c.beginPath();c.arc(t.x,t.y,8,0,TAU);c.stroke();c.beginPath();c.moveTo(t.x-13,t.y);c.lineTo(t.x-6,t.y);c.moveTo(t.x+6,t.y);c.lineTo(t.x+13,t.y);c.moveTo(t.x,t.y-13);c.lineTo(t.x,t.y-6);c.moveTo(t.x,t.y+6);c.lineTo(t.x,t.y+13);c.stroke();c.restore();}
 // Scale the entire character around its bell center; leave physics and target marker in world coordinates.
 c.save();const scale=engine.getCharacterScale();if(scale!==1){c.translate(b.x,b.y);c.scale(scale,scale);c.translate(-b.x,-b.y);}
 this.order.length=0;for(let r of engine.rigs)this.order.push(r);this.order.sort((a,b)=>a.depth-b.depth);for(let r of this.order)this.ribbon(r,b,p);this.head(b,engine.cycle,p,engine.behavior.lookTarget,engine.exact,Math.max(engine.autoBlink?.closure??0,engine.effectiveParams?.clipGesture?.blink??0),engine.eyeTracking,engine.eyeExpressions,engine.emotiveOverlays,engine.effectiveParams?.clipGesture);if(this.debug){c.save();c.lineWidth=1;c.strokeStyle='#d3ffb5';c.fillStyle='#ddffc8';for(let r of engine.rigs){c.beginPath();r.points.forEach((q,i)=>i?c.lineTo(q.x,q.y):c.moveTo(q.x,q.y));c.stroke();for(let q of r.points){c.beginPath();c.arc(q.x,q.y,2,0,TAU);c.fill();}}c.strokeStyle='#f8d6ff';c.beginPath();c.arc(b.x,b.y,7,0,TAU);c.moveTo(b.x,b.y);c.lineTo(b.x+Math.cos(b.angle)*75,b.y+Math.sin(b.angle)*75);c.stroke();c.restore();}c.restore();if(this.debug){c.save();c.strokeStyle='#6cdbff';c.beginPath();c.moveTo(b.x,b.y);c.lineTo(b.x+b.vx*.5,b.y+b.vy*.5);c.stroke();c.restore();}}
