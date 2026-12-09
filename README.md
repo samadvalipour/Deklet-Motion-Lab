@@ -175,3 +175,7 @@ See the [animation design standard](docs/animation-principles.md) and [four-phas
 Expressive revision: wider motion, full circular excitement, independently guided ribbon lift/tip, gaze channels, flow interpolation and travel endpoints. See updated acting sheets and validation report.
 
 Stage fitting now preserves the authored motion envelope and gently moves to a feasible start position when necessary. A preparatory relocation can add time before timeline playback.
+
+## Logo Motion (v0.3.5)
+
+Three logo reveals in the Animation Library, with a separate Play logo motions action. See [logo motion choreography and validation](docs/logo-motion.md).

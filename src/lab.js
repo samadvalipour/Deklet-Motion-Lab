@@ -62,23 +62,25 @@ let demo=false,step=0,lastDemo=0;function nextDemo(){let {width:w,height:h}=dekl
 // Animation UI is registry-driven. No clip IDs or choreography in the inspector.
 const clips=deklet.listAnimations(),choice=$('animationChoice'),timeline=$('animationTimeline');
 let sequence=null,finished=false;
-for(const c of clips){const option=document.createElement('option');option.value=c.id;option.textContent=c.names[locale];choice.append(option);}
+const logoIndices=clips.map((c,i)=>c.group==='logo'?i:-1).filter(i=>i>=0);
+const clipName=c=>c.group==='logo'?t('logo.prefix')+' · '+c.names[locale]:c.names[locale];
+for(const c of clips){const option=document.createElement('option');option.value=c.id;option.textContent=clipName(c);choice.append(option);}
 function selectedIndex(){return Math.max(0,clips.findIndex(c=>c.id===choice.value));}
-function translateClips(){for(const option of choice.options){const c=clips.find(x=>x.id===option.value);option.textContent=c.names[locale];}}
+function translateClips(){for(const option of choice.options){const c=clips.find(x=>x.id===option.value);option.textContent=clipName(c);}}
 function cancelSequence(){sequence=null;finished=false;}
 function startClip(index,all=false){if(!all)cancelSequence();endDemo();const c=clips[index];choice.value=c.id;finished=false;deklet.playAnimation(c.id,{speed:Number($('animationSpeed').value),repeat:!all&&$('animationRepeat').checked});$('pause').textContent=t('pause');syncAnimation();}
 function syncAnimation(){
  const s=deklet.getAnimationState(),playing=s.id!==null,paused=playing&&(s.paused||!deklet.isRunning());
  if(playing&&choice.value!==s.id)choice.value=s.id;
  const selected=clips[selectedIndex()],duration=playing?s.duration:selected.duration,time=playing?s.time:finished?duration:0;
- timeline.max=duration;timeline.value=time;timeline.disabled=!playing;
+ timeline.max=duration;timeline.value=time;timeline.disabled=!playing&&!s.held;
  $('animationCount').textContent=(selectedIndex()+1)+' / '+clips.length;
  $('animationTime').textContent=time.toFixed(2)+' / '+duration.toFixed(2)+' s';
  $('animationSpeedValue').value=Number($('animationSpeed').value).toFixed(2)+'×';
  $('animationPause').disabled=!playing;$('animationPause').textContent=t(paused?'resume':'pause');
- $('animationStop').disabled=!s.active&&!sequence;$('animationRepeat').disabled=Boolean(sequence);
- $('animationAll').textContent=t(sequence?'animation.stopAll':'animation.playAll');
- $('animationStatus').textContent=sequence?t('animation.sequence',{current:sequence.index+1,total:clips.length}):t(playing?(paused?'animation.paused':'animation.playing'):finished?'animation.finished':'animation.ready');
+ $('animationStop').disabled=!s.active&&!s.held&&!sequence;$('animationRepeat').disabled=Boolean(sequence);
+ $('animationAll').textContent=t(sequence&&!sequence.logos?'animation.stopAll':'animation.playAll');$('logoAll').textContent=t(sequence?.logos?'animation.stopAll':'logo.playAll');
+ $('animationStatus').textContent=sequence?t('animation.sequence',{current:sequence.cursor+1,total:sequence.indices.length}):t(playing?(paused?'animation.paused':'animation.playing'):finished?'animation.finished':'animation.ready');
 }
 choice.addEventListener('change',()=>startClip(selectedIndex()));
 $('animationPlay').onclick=()=>startClip(selectedIndex());
@@ -90,13 +92,14 @@ $('animationStop').onclick=()=>{cancelSequence();deklet.stopAnimation();syncAnim
 $('animationSpeed').oninput=()=>{deklet.setAnimationSpeed(Number($('animationSpeed').value));syncAnimation();};
 $('animationRepeat').onchange=()=>deklet.setAnimationRepeat($('animationRepeat').checked);
 timeline.oninput=()=>deklet.seekAnimation(Number(timeline.value));
-$('animationAll').onclick=()=>{if(sequence){cancelSequence();deklet.stopAnimation();syncAnimation();return;}sequence={index:0};$('animationRepeat').checked=false;startClip(0,true);};
+$('animationAll').onclick=()=>{if(sequence){cancelSequence();deklet.stopAnimation();syncAnimation();return;}sequence={indices:clips.map((_,i)=>i),cursor:0,logos:false};$('animationRepeat').checked=false;startClip(0,true);};
+$('logoAll').onclick=()=>{if(sequence){cancelSequence();deklet.stopAnimation();syncAnimation();return;}sequence={indices:logoIndices,cursor:0,logos:true};$('animationRepeat').checked=false;startClip(logoIndices[0],true);};
 function advanceSequence(){
  const events=deklet.drainAnimationEvents();
  for(const event of events){
   if(event.type==='stop'){cancelSequence();continue;}
   if(event.type!=='end')continue;
-  if(sequence&&clips[sequence.index].id===event.id){if(sequence.index+1<clips.length){sequence.index++;startClip(sequence.index,true);}else{sequence=null;finished=true;}}
+  if(sequence&&clips[sequence.indices[sequence.cursor]].id===event.id){if(sequence.cursor+1<sequence.indices.length){sequence.cursor++;startClip(sequence.indices[sequence.cursor],true);}else{sequence=null;finished=true;}}
   else if(!deklet.getAnimationState().id)finished=true;
  }
  if(sequence&&!deklet.getAnimationState().id&&!events.some(e=>e.type==='end'))cancelSequence();

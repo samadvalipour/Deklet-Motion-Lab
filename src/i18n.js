@@ -1,6 +1,8 @@
 // UI translation tokens. Add the same keys to every supported locale.
 const TRANSLATIONS=Object.freeze({
   "en": {
+    "logo.prefix": "Logo",
+    "logo.playAll": "Play logo motions",
     "animations": "Animation library",
     "animation.choose": "Choose animation",
     "animation.timeline": "Animation timeline",
@@ -116,6 +118,8 @@ const TRANSLATIONS=Object.freeze({
     "color.Indigo": "Indigo"
   },
   "fa": {
+    "logo.prefix": "لوگوموشن",
+    "logo.playAll": "اجرای سه لوگوموشن",
     "animations": "کتابخانه انیمیشن",
     "animation.choose": "انتخاب انیمیشن",
     "animation.timeline": "نوار زمان انیمیشن",
