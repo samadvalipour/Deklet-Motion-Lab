@@ -20,11 +20,32 @@ class Renderer {constructor(canvas,appearance){this.canvas=canvas;this.ctx=canva
  if(!exact&&overlays?.active)drawEmotiveOverlays(c,overlays,hex=>this.appearance.tint(hex),eyeShift,eyeY);
  c.restore();}
  drawLogo(engine){
-  const c=this.ctx,b=engine.body,p=engine.params,frame=engine.logoMotion.frame,scale=engine.getCharacterScale();
-  c.save();c.globalAlpha=frame.alpha;c.translate(b.x,b.y);c.scale(scale,scale);c.translate(-b.x,-b.y);
+  const c=this.ctx,b=engine.body,p=engine.params,f=engine.logoMotion.frame,scale=engine.getCharacterScale(),top=f.top??0,rot=b.angle-REST_HEADING;
+  c.save();c.translate(b.x,b.y);c.scale(scale,scale);c.translate(-b.x,-b.y);
   this.order.length=0;for(const r of engine.rigs)this.order.push(r);this.order.sort((a,b)=>a.depth-b.depth);
-  for(const r of this.order){const reveal=frame.ribbons[engine.rigs.indexOf(r)];if(reveal<=.001)continue;const root=r.points[0];c.save();c.translate(root.x,root.y);c.scale(reveal,reveal);c.translate(-root.x,-root.y);c.globalAlpha*=Math.min(1,reveal*3);this.ribbon(r,b,p,frame.alpha*Math.min(1,reveal*3));c.restore();}
-  this.head(b,engine.cycle,p,null,frame.settled,0,null,null,null,frame,frame.eye);c.restore();
+  // Project the trailing plane behind the opaque bell. Full links are retained.
+  c.save();c.translate(b.x,b.y);c.rotate(rot);c.scale(1-.65*top,1-.94*top);c.rotate(-rot);c.translate(-b.x,-b.y);
+  for(const r of this.order)this.ribbon(r,b,p);c.restore();
+  if(top<=1e-6)this.head(b,engine.cycle,p,null,f.settled,0,null,null,null,f,1);
+  else this.logoPitchHead(engine,top,rot);
+  c.restore();
+ }
+ // Illustrated 2.5D cap proxy; the eyes are occluded by the rolling horizon,
+ // not animated as independently fading layers.
+ logoPitchHead(engine,top,rot){
+  const c=this.ctx,b=engine.body,f=engine.logoMotion.frame,s=b.scale,cut=-45+91*top;
+  c.save();c.translate(b.x,b.y);c.rotate(rot);c.scale(s,s);c.beginPath();c.rect(-90,cut,180,100);c.clip();c.scale(1/s,1/s);c.rotate(-rot);c.translate(-b.x,-b.y);
+  this.head(b,engine.cycle,engine.params,null,false,0,null,null,null,f,1);c.restore();
+  c.save();c.translate(b.x,b.y);c.rotate(rot);c.scale(s,s);
+  const squash=b.clipShape;if(squash)c.transform(squash.sx,0,0,squash.sy,0,0);
+  const low=-43+89*top,mid=(-43+low)*.5,ry=Math.max(.01,(low+43)*.5);
+  c.globalAlpha*=Math.min(1,top/.16);
+  c.beginPath();c.ellipse(0,mid,68,ry,-.04,0,TAU);c.clip();
+  const tint=hex=>this.appearance.tint(hex),g=c.createRadialGradient(-24,mid-ry*.5,3,9,mid,Math.max(70,ry));
+  g.addColorStop(0,tint('#e5b5ff'));g.addColorStop(.31,tint('#b877f4'));g.addColorStop(.73,tint('#8c35d8'));g.addColorStop(1,tint('#4b146e'));
+  c.fillStyle=g;c.fillRect(-85,mid-ry-8,170,2*ry+16);
+  c.fillStyle=tint('#f5dcff');c.globalAlpha*=.82;c.beginPath();c.ellipse(-24,mid-ry*.43,25,Math.max(1,ry*.14),-.32,0,TAU);c.fill();
+  c.restore();
  }
  draw(engine){let c=this.ctx,b=engine.body,p=engine.params;c.setTransform(this.dpr,0,0,this.dpr,0,0);c.clearRect(0,0,this.w,this.h);if(engine.logoMotion?.frame){this.drawLogo(engine);return;}if(engine.behavior.target&&!engine.isAutonomousSwimming?.()){let t=engine.behavior.target;c.save();c.strokeStyle='#bba0e58c';c.lineWidth=1;c.beginPath();c.arc(t.x,t.y,8,0,TAU);c.stroke();c.beginPath();c.moveTo(t.x-13,t.y);c.lineTo(t.x-6,t.y);c.moveTo(t.x+6,t.y);c.lineTo(t.x+13,t.y);c.moveTo(t.x,t.y-13);c.lineTo(t.x,t.y-6);c.moveTo(t.x,t.y+6);c.lineTo(t.x,t.y+13);c.stroke();c.restore();}
 // Scale the entire character around its bell center; leave physics and target marker in world coordinates.

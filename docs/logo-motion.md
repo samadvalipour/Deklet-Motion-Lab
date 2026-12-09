@@ -14,3 +14,16 @@ Three reusable deterministic logo reveals use the current Deklet head and four t
 Common final geometry verified exactly at both stage sizes. Inactive swim compared for 600 steps. Pause, seek, repeat, manual swim cancellation and reset checked in bundled simulation. Full browser visual and FPS/CPU tests, complete npm test/build and reference-image pixel comparison have not been performed. The logo lock is the existing rig's original pose.
 
 UI event harness: all 15 choices, three-logo sequence, held final state, starting Play All after logo completion, pause, seek, stop, and Persian label verified. Two logo-specific tests executed through a JavaScript assertion harness (not Node's complete test runner).
+
+## Natural swimming revision v0.3.6
+
+Spiral Approach (4.3 s) uses the analytic tangent of the contracting projected orbit and perspective depth. Depth Approach (3.8 s) uses a bell-first cap proxy, geometric face clipping and foreshortening of the trailing plane. Curious Entrance (4.2 s) adds hesitation, recoil, a curved swim, overshoot and recovery. No organ fades or artificial ribbon growth; all four original chains are retained. Delayed travel direction drives the articulated ribbons, with bounded curvature and exact segment lengths. Common reference-pose hold 350 ms. The cap is an illustrated 2.5D approximation, not a true 3D surface or exact reference-view reconstruction.
+
+Verified against the actual v0.3.5 bundled engine: 6 fixed-step runs at 900x650 (1x) and 360x280 (2x), 240 Hz path sampling, identical terminal poses, zero sampled edge reversals, zero pinned root error, segment length error within floating-point tolerance. Inactive normal swim identical for 600 fixed steps. Three logo-specific test cases executed against bundled modules in a JS assertion harness. Full npm test/build and real browser visual/FPS review are not performed. Numerical tests do not establish visual naturalness.
+
+- logo-orbit 900×650: maximum sample turn 0.0221 rad, travel step 2.077 px, edge reversals 0.
+- logo-pulse 900×650: maximum sample turn 0.0010 rad, travel step 0.242 px, edge reversals 0.
+- logo-peek 900×650: maximum sample turn 0.0182 rad, travel step 3.610 px, edge reversals 0.
+- logo-orbit 360×280: maximum sample turn 0.0221 rad, travel step 0.895 px, edge reversals 0.
+- logo-pulse 360×280: maximum sample turn 0.0010 rad, travel step 0.104 px, edge reversals 0.
+- logo-peek 360×280: maximum sample turn 0.0182 rad, travel step 1.651 px, edge reversals 0.

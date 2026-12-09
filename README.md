@@ -179,3 +179,5 @@ Stage fitting now preserves the authored motion envelope and gently moves to a f
 ## Logo Motion (v0.3.5)
 
 Three logo reveals in the Animation Library, with a separate Play logo motions action. See [logo motion choreography and validation](docs/logo-motion.md).
+
+Natural logo-motion revision v0.3.6: tangent-aligned spiral, projected top-view depth approach, and curved curious entrance. See docs/logo-motion.md.
