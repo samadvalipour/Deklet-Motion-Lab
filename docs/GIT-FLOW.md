@@ -1,15 +1,11 @@
 # Motion Lab Git Flow
 
-- `main`: approved stable releases only.
-- `develop`: active integration baseline; initialized from the validated selected baseline (ef2cea1).
-- `feature/*`, `fix/*`: branch from current develop, merge back through reviewed PRs after tests and visual acceptance where relevant.
-- `release/*`: branch from develop, validate, merge into main and back into develop; tag stable releases.
-- `hotfix/*`: branch from main, merge into main and develop.
-- `gh-pages`: deployment only, publish explicitly selected builds; never merge back into source branches.
-- `archive/*`: frozen research; `integration/*`: historical or temporary integration work.
+Permanent branches: `develop` (approved integration), `gh-pages` (manual staging), `main` (stable approved source).
 
-## Existing branches
-All existing branches are retained. Historical feature branches are snapshots, not starting points for new work. The eight approved research features and rebuilt Dynamic Perspective are present in develop. Eye Tracking, Eye Expressions, Emotive Overlays, Living Character and animation-library research remain excluded from the active baseline. No historical branch should be merged wholesale without review.
+All new work starts from current develop on `feature/*`, `fix/*`, `refactor/*`, `experiment/*`, or `docs/*`. No direct development on develop or main. Merge via PR only after tests and explicit feature approval. Keep all branches, including rejected and historical work. Never force-push shared branches.
 
-## Acceptance
-Run `npm test`, `npm run build`, and `git diff --exit-code -- index.html` before integration. Motion changes also require visual review. Do not delete historical branches or force-push shared branches. Use unique feature branch names for new work.
+Staging is manual: publish the built output from an exact develop commit to gh-pages and record its full source SHA. After visual approval and successful CI, promote exactly that source snapshot to main, preserving main history. Never merge gh-pages into main. Do not automatically publish or promote. If develop advances, approval remains tied to the staged SHA.
+
+Historical feature, archive and integration branches are retained, not new development bases. Animation research and rejected features remain excluded. No release branch is required for routine work.
+
+Run npm test, npm run build and git diff --exit-code -- index.html before integration. Motion changes require visual review. Main and develop should require PRs and passing CI; disable automatic branch deletion in repository settings.
