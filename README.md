@@ -2,6 +2,14 @@
 
 Offline procedural animation sandbox. Open the generated `index.html` directly in a browser.
 
+## Project status — animation research frozen (2026-12-09)
+
+The selected integration baseline is v0.2.9 through Auto Blink. Retain the original mascot, palette, character-size controls, English/Persian UI, basic swimming, existing feature manager and the eight explicitly approved features. Dedicated animation authoring, advanced procedural movement experiments, character acting, the Animation Library, logo-motion sequences and Rig Lab are out of the active scope.
+
+All research through v0.4.0 is preserved at [archive/animation-engine](https://github.com/samadvalipour/Deklet-Motion-Lab/tree/archive/animation-engine), snapshot `57e62beba5bbb6b10bcc78cbda8104626a96d1b5`. Stacked PRs #8–#21 were closed without merging; their branches and commit history remain intact. Only the eight explicitly approved features through Auto Blink are selected for integration; other archived experiments remain out of scope.
+
+`gh-pages` is a deployment-only branch: publish only the selected generated `index.html` and `.nojekyll`. Its current selected build is v0.2.0, not the archived v0.4.0. Development pushes must not automatically promote experimental builds. GitHub Pages settings and live deployment are managed separately.
+
 ## Development
 
 Node.js 18+; no dependencies or install step. Run `npm test` for the headless physics smoke test and `npm run build` after editing source. Commit the generated `index.html` alongside its sources. Do not edit it directly. The build uses an explicit module order and supports named imports/export lists only.
