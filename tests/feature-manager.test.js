@@ -28,3 +28,17 @@ test('unbound future feature parameters, instant transitions and registry valida
  assert.throws(()=>f.register({id:'example',labelKey:'example'}));
  assert.throws(()=>f.advance(-1),RangeError);
 });
+
+test('dynamic perspective preserves intensity and is independent of depth',()=>{
+ const params={...DEFAULTS},f=new FeatureManager(FEATURE_DEFINITIONS,params);
+ assert.equal(params.perspective,.68);
+ assert.equal(f.weight('dynamicPerspective'),1);
+ f.setParameter('dynamicPerspective','intensity',1.2);
+ f.set('dynamicPerspective',false).advance(.175);
+ assert.equal(f.weight('dynamicPerspective'),.5);
+ assert.equal(f.weight('dynamicDepth'),1);
+ f.advance(.175);assert.equal(params.perspective*f.weight('dynamicPerspective'),0);
+ f.set('dynamicPerspective',true).advance(.35);
+ assert.equal(params.perspective*f.weight('dynamicPerspective'),1.2);
+ f.reset().advance(.35);assert.equal(params.perspective,.68);
+});
