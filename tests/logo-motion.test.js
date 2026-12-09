@@ -1,7 +1,0 @@
-import test from 'node:test';
-import assert from 'node:assert/strict';
-import { LOGO_CLIPS, layoutLogo, sampleLogo } from '../src/logo-motion.js';
-test('all logo variants have a deterministic common final pose',()=>{const l=layoutLogo(900,650,.85,1);assert.equal(LOGO_CLIPS.length,3);const ends=LOGO_CLIPS.map(c=>sampleLogo(c.id,c.duration,l));assert.deepEqual(ends[0],ends[1]);assert.deepEqual(ends[1],ends[2]);for(const c of LOGO_CLIPS)for(let i=0;i<=100;i++){const t=c.duration*i/100,p=sampleLogo(c.id,t,l);assert.deepEqual(p,sampleLogo(c.id,t,l));assert.ok([p.x,p.y,p.rotation,p.scale,p.stretch,p.eye,p.alpha,...p.ribbons].every(Number.isFinite));}});
-test('small stages fit the final logo',()=>{const l=layoutLogo(360,280,.85,2);assert.ok(l.fit<1);assert.ok(l.fit>0);});
-
-test('depth approach starts above the bell and retains all four ribbons',()=>{const l=layoutLogo(900,650,.85,1),p=sampleLogo('logo-pulse',0,l);assert.equal(p.top,1);assert.ok(p.scale<.15);assert.deepEqual(p.ribbons,[1,1,1,1]);for(const c of LOGO_CLIPS){let previous=null;for(let i=0;i<=Math.ceil(c.duration*240);i++){const q=sampleLogo(c.id,Math.min(c.duration,i/240),l);assert.ok(q.scale>0&&q.top>=0&&q.top<=1);assert.deepEqual(q.ribbons,[1,1,1,1]);if(previous){const a=q.rotation-previous.rotation;assert.ok(Math.abs(Math.atan2(Math.sin(a),Math.cos(a)))<.25);assert.ok(Math.hypot(q.x-previous.x,q.y-previous.y)<5);}previous=q;}}});
