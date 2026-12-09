@@ -19,7 +19,7 @@ class Deklet {constructor(canvas){this.characterScale=CHARACTER_SCALE.default;th
  stop(){this.exact=false;this.behavior.mode='idle';this.behavior.target=null;this.behavior.angleTarget=null;return this;}
  idle(){return this.stop();}
  settle(){this.stop();this.behavior.mode='settle';return this;}
- restoreOriginalPose(){let b=this.body;b.vx=b.vy=b.omega=b.yaw=b.pitch=b.roll=b.turnLag=b.effort=0;b.angle=REST_HEADING;b.depth=0;b.calm=1;b.scale=b.baseScale;this.behavior.target=this.behavior.angleTarget=this.behavior.lookTarget=null;this.behavior.mode='idle';this.cycle.phase=.02;this.cycle.squeeze=0;this.exact=true;for(let r of this.rigs){r.targets(b,this.cycle,this.params,0,0,true);r.reset();}return this;}
+ restoreOriginalPose(){let b=this.body;b.vx=b.vy=b.omega=b.yaw=b.pitch=b.roll=b.turnLag=b.effort=0;b.angle=REST_HEADING;b.depth=0;b.calm=1;b.scale=b.baseScale;this.behavior.target=this.behavior.angleTarget=this.behavior.lookTarget=null;this.behavior.mode='idle';this.cycle.phase=.02;this.cycle.squeeze=0;this.exact=true;const p=Object.assign(this.effectiveParams,this.params);p.perspective*=this.features.weight('dynamicPerspective');for(let r of this.rigs){r.targets(b,this.cycle,p,0,0,true);r.reset();}return this;}
  getColor(){return this.appearance.color;}
  onColorChange(listener){this.appearance.onColorChange=listener;return this;}
  getParameter(key){return this.params[key];}
@@ -39,6 +39,7 @@ class Deklet {constructor(canvas){this.characterScale=CHARACTER_SCALE.default;th
   const p=Object.assign(this.effectiveParams,this.params);
   p.contraction*=this.features.weight('bellContraction');
   p.wave*=this.features.weight('tentacleWave');
+  p.perspective*=this.features.weight('dynamicPerspective');
   this.time+=dt;this.behavior.update(dt,this.cycle);
   for(const r of this.rigs){r.targets(this.body,this.cycle,p,this.time,this.body.effort);r.step(dt,this.body,p);}
  }

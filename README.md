@@ -4,7 +4,7 @@ Offline procedural animation sandbox. Open the generated `index.html` directly i
 
 ## Project status — animation research frozen (2026-12-09)
 
-The active product baseline is v0.2.0 on `main`. Retain the original mascot, palette, character-size controls, English/Persian UI, basic swimming and existing feature manager. Dedicated animation authoring, advanced procedural movement experiments, character acting, the Animation Library, logo-motion sequences and Rig Lab are out of the active scope.
+The active product line is v0.5.0 (based on v0.2.0) on `main`. Retain the original mascot, palette, character-size controls, English/Persian UI, basic swimming and existing feature manager. Dedicated animation authoring, advanced procedural movement experiments, character acting, the Animation Library, logo-motion sequences and Rig Lab are out of the active scope.
 
 All research through v0.4.0 is preserved at [archive/animation-engine](https://github.com/samadvalipour/Deklet-Motion-Lab/tree/archive/animation-engine), snapshot `57e62beba5bbb6b10bcc78cbda8104626a96d1b5`. Stacked PRs #8–#21 were closed without merging; their branches and commit history remain intact. Do not merge these experiments into main or resume animation work unless the project owner explicitly changes the scope.
 
@@ -49,3 +49,7 @@ deklet.features.set('bellContraction', true);
 deklet.features.setParameter('bellContraction', 'intensity', 0.8);
 deklet.features.get('bellContraction');
 ```
+
+## v0.5.0 — active scope: optional perspective
+
+Dynamic perspective is a third optional feature, enabled by default with the existing intensity 0.68 and range 0–1.4. It retains the chosen intensity during the 350 ms toggle transition. Both ribbon rig and renderer consume the same effective parameter; disabled equals the legacy manual perspective value of zero (base shading, physical roll and explicit look remain). Six motion parameters remain independent. No archived animation modules are restored. Version 0.5.0 distinguishes this active line from archived v0.2.1–v0.4.0. Validation: 600 fixed steps each for enabled baseline and disabled-vs-zero exact parity, transition/reset checks, renderer parameter spy and feature manager assertions; real browser visual and full Node suite pending. Publishing is manual.

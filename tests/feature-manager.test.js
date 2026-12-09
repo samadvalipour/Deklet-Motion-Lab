@@ -28,3 +28,13 @@ test('unbound future feature parameters, instant transitions and registry valida
  assert.throws(()=>f.register({id:'example',labelKey:'example'}));
  assert.throws(()=>f.advance(-1),RangeError);
 });
+
+test('dynamic perspective retains intensity while disabled and blends independently',()=>{
+ const p={...DEFAULTS},f=new FeatureManager(FEATURE_DEFINITIONS,p);
+ assert.equal(f.weight('dynamicPerspective'),1);assert.equal(f.getParameter('dynamicPerspective','intensity'),DEFAULTS.perspective);
+ f.setParameter('dynamicPerspective','intensity',1.1).set('dynamicPerspective',false).advance(.175);
+ assert.equal(f.weight('dynamicPerspective'),.5);assert.equal(f.weight('tentacleWave'),1);assert.equal(f.weight('bellContraction'),1);
+ f.advance(.175);assert.equal(f.weight('dynamicPerspective'),0);assert.equal(p.perspective,1.1);
+ f.set('dynamicPerspective',true).advance(.35);assert.equal(f.weight('dynamicPerspective'),1);assert.equal(p.perspective,1.1);
+ f.reset().advance(.35);assert.equal(p.perspective,DEFAULTS.perspective);
+});
